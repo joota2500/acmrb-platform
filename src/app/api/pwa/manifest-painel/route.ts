@@ -6,8 +6,9 @@
  * para ninguém usar esta rota para adivinhar o endereço.
  * O endereço em si não fica em arquivo, env pública, sitemap, robots
  * nem no pacote JS: vem só do parâmetro, conferido aqui na hora.
- * start_url é o login secreto; o escopo é "/" para, depois do login,
- * o painel (/admin) e a verificação em duas etapas continuarem no app.
+ * start_url é o login secreto (URL absoluta). O escopo é a origem ("/"),
+ * também absoluta, para o /admin e o MFA continuarem dentro do app, sem a
+ * barra do navegador. id estável (não usa o endereço secreto).
  */
 
 import { NextResponse } from "next/server";
@@ -20,6 +21,7 @@ export const dynamic = "force-dynamic";
 const ICONES = [
   { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
   { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+  { src: "/icons/icon-192-maskable.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
   { src: "/icons/icon-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 ];
 
@@ -67,16 +69,21 @@ export async function GET(req: Request) {
   const deus = rotaSecreta(process.env.ROTA_SECRETA_DEUS);
   if (!mesmoCaminho(caminho, admin) && !mesmoCaminho(caminho, deus)) return naoEncontrado();
 
+  // URLs absolutas: o manifesto vive em /api/pwa/..., e alguns navegadores
+  // resolvem scope/start_url relativo a esse caminho (aí /admin saía do app e
+  // mostrava a barra). Com origem absoluta, o escopo é o site inteiro.
+  const origem = new URL(req.url).origin;
   const manifesto = {
-    id: caminho,
+    id: `${origem}/acmrb-painel`,
     name: "ACMRB Painel",
     short_name: "Painel",
     description: "Painel administrativo da ACMRB Reciclaê.",
     lang: "pt-BR",
-    start_url: caminho,
-    scope: "/",
-    display: "standalone" as const,
-    background_color: "#ffffff",
+    start_url: `${origem}${caminho}`,
+    scope: `${origem}/`,
+    display: "standalone",
+    display_override: ["standalone", "minimal-ui"],
+    background_color: "#166534",
     theme_color: "#166534",
     icons: ICONES,
   };
