@@ -203,6 +203,20 @@
     -webkit-hyphens: auto;
   }
 
+  /* Textos corridos do site (os <p> do conteúdo) ficam justificados.
+     Não mexe em título centralizado, balão de chat, botão ou rótulo curto. */
+  main p {
+    text-align: var(--texto-justificado, justify);
+  }
+  main :is(.text-center, [class*="text-center"]) p,
+  main p:is(.text-center, [class*="text-center"], .text-left, [class*="text-left"], .text-right, [class*="text-right"], .uppercase, [class*="uppercase"]),
+  main [role="log"] p,
+  main button p,
+  main label p,
+  main [aria-label="Conversa com a equipe ACMRB"] p {
+    text-align: inherit;
+  }
+
   /* Mídia nunca maior que o contêiner */
   :where(img, svg, video, canvas, iframe) {
     max-width: 100%;
