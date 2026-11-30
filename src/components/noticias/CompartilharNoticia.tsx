@@ -20,6 +20,7 @@ import { createPortal } from "react-dom";
 import { Check, Copy, FileText, MessageCircle, Send, Share2, X } from "lucide-react";
 import { cn } from "@/utils/cn";
 import Button from "@/components/ui/Button";
+import Foto from "@/components/midia/Foto";
 import {
   imagemComoArquivo, linksRedes, mensagemCompleta, resumoCurto, urlDaNoticia, type DadosCompartilhar,
 } from "@/utils/compartilharNoticia";
@@ -174,8 +175,7 @@ export default function CompartilharNoticia({ titulo, resumo, slug, imagemUrl, v
               <button type="button" className="absolute right-2.5 top-2.5 z-10 grid size-9 cursor-pointer place-items-center rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200" onClick={() => setAberto(false)} aria-label="Fechar"><X size={18} aria-hidden="true" /></button>
               <div className="flex items-center gap-3 rounded-2xl border border-brand-line bg-brand-soft p-2.5 pr-11">
                 {imagemUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={imagemUrl} alt="" className="size-20 flex-none rounded-xl object-cover" />
+                  <Foto src={imagemUrl} alt="" width={80} height={80} className="size-20 flex-none rounded-xl object-cover" />
                 )}
                 <div className="flex min-w-0 flex-col gap-1">
                   <strong className="line-clamp-2 text-left text-sm leading-snug text-brand-dark">{titulo}</strong>

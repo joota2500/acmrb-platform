@@ -34,6 +34,7 @@ import {
 import { cn } from "@/utils/cn";
 import FaixaCta from "./FaixaCta";
 import TituloSecao from "./TituloSecao";
+import Foto from "@/components/midia/Foto";
 
 // Mapa carregado só no navegador (Leaflet usa "window")
 const MapaPontos = dynamic(() => import("@/components/mapa/MapaPontos"), {
@@ -257,8 +258,7 @@ export default function ApoiadoresMapaSection() {
                       )}
                     >
                       {a.logo_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={a.logo_url} alt="" loading="lazy" className="size-10 shrink-0 rounded-lg border border-line bg-white object-contain" />
+                        <Foto src={a.logo_url} alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg border border-line bg-white object-contain" />
                       ) : (
                         <span
                           className="grid size-10 shrink-0 place-items-center rounded-lg font-black text-white"

@@ -16,6 +16,7 @@ import Link from "next/link";
 import { CalendarDays, Clock, Eye, ImageOff } from "lucide-react";
 import { formatarData, textoPuro, type Noticia } from "@/utils/noticias";
 import { cn } from "@/utils/cn";
+import Foto from "@/components/midia/Foto";
 
 interface Props {
   noticia: Noticia;
@@ -59,8 +60,7 @@ export default function NoticiaCard({ noticia: n, variante = "normal", mostrarVi
                 className="absolute -inset-[12%] scale-105 bg-cover bg-center blur-xl brightness-80 saturate-110"
                 style={{ backgroundImage: `url("${n.imagem_url}")` }}
               />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={n.imagem_url} alt={n.imagem_alt} loading="lazy" className="relative z-10 size-full object-contain" />
+              <Foto src={n.imagem_url} alt={n.imagem_alt} fill sizes="(min-width: 768px) 40vw, 100vw" className="z-10 object-contain" />
             </>
           ) : (
             <span aria-hidden="true" className="text-zinc-400">

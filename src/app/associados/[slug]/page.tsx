@@ -31,6 +31,7 @@ import type { AssociadoPublico } from "@/types/associados";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import { useAparecer } from "@/hooks/useAparecer";
+import Foto from "@/components/midia/Foto";
 
 /** Aceita "@usuario", "usuario" ou a URL completa e devolve a URL. */
 function linkRede(valor: string | null, base: string): string | null {
@@ -132,10 +133,9 @@ export default function AssociadoPerfilPage() {
               {...aparecer(0.05)}
               className="grid gap-6 rounded-3xl border border-black/5 bg-white p-4 shadow-pop md:grid-cols-[17rem_1fr] md:gap-8 md:p-7 lg:grid-cols-[21rem_1fr] lg:gap-12 lg:p-9"
             >
-              <div className="mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl bg-brand-mint md:mx-0">
+              <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl bg-brand-mint md:mx-0">
                 {associado.foto_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={associado.foto_url} alt={`Foto de ${associado.nome}`} className="size-full object-cover" />
+                  <Foto src={associado.foto_url} alt={`Foto de ${associado.nome}`} fill sizes="(min-width: 768px) 21rem, 100vw" className="object-cover" />
                 ) : (
                   <span aria-hidden="true" className="grid size-full place-items-center bg-linear-to-br from-brand-mint to-brand-line text-8xl font-black text-leaf">
                     {associado.nome.charAt(0).toUpperCase()}

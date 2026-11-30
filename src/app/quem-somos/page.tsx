@@ -62,6 +62,7 @@ import { useESGMetrics } from "@/hooks/useESGMetrics";
 import { useQuemSomos } from "@/hooks/useQuemSomos";
 import { formatarNumero, formatarPeso } from "@/utils/formatadores";
 import { cn } from "@/utils/cn";
+import Foto from "@/components/midia/Foto";
 
 /** Ícones que o banco pode pedir pelo nome (campo "icone" do conteúdo) */
 const ICONES: Record<string, LucideIcon> = {
@@ -425,8 +426,7 @@ export default function QuemSomosPage() {
                     >
                       <div className="relative size-28 shrink-0 bg-brand-soft sm:aspect-square sm:size-auto">
                         {a.foto_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={a.foto_url} alt={a.nome} loading="lazy" className="absolute inset-0 size-full object-cover" />
+                          <Foto src={a.foto_url} alt={a.nome} fill sizes="(min-width: 640px) 33vw, 7rem" className="object-cover" />
                         ) : (
                           <span
                             aria-hidden="true"
@@ -477,8 +477,7 @@ export default function QuemSomosPage() {
                 {parceiros.map((p) => {
                   // logo, se houver; senão o nome da empresa
                   const conteudo = p.logo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.logo_url} alt={p.nome} loading="lazy" className="max-h-14 w-auto max-w-full object-contain" />
+                    <Foto src={p.logo_url} alt={p.nome} width={200} height={56} className="max-h-14 w-auto max-w-full object-contain" />
                   ) : (
                     <span className="text-center text-sm font-bold text-brand">{p.nome}</span>
                   );

@@ -3,17 +3,18 @@
  */
 
 import type { Metadata } from "next";
+import { metaPagina } from "@/lib/seo";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PreferenciaPrivacidade from "@/components/privacidade/PreferenciaPrivacidade";
 import { CONTATO } from "@/constants/contato";
 import Container from "@/components/ui/Container";
 
-export const metadata: Metadata = {
-  title: "Privacidade",
-  description: "Como a ACMRB conta as visitas do site e protege os dados de quem se cadastra.",
-  alternates: { canonical: "/privacidade" },
-};
+export const metadata: Metadata = metaPagina({
+  titulo: "Privacidade",
+  descricao: "Como a ACMRB conta as visitas do site e protege os dados de quem se cadastra.",
+  caminho: "/privacidade",
+});
 
 export default function PrivacidadePage() {
   return (

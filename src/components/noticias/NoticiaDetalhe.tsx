@@ -28,6 +28,7 @@ import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import TituloSecao from "@/components/home/TituloSecao";
 import { cn } from "@/utils/cn";
+import Foto from "@/components/midia/Foto";
 
 /* botões redondos da foto ampliada (fechar e setas) */
 const BOTAO_LB = "absolute z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25";
@@ -158,8 +159,7 @@ export default function NoticiaDetalhe({ noticia: n, anterior, proxima, relacion
               <div className="relative flex h-[min(55vh,26rem)] min-h-48 w-full items-center justify-center overflow-hidden rounded-card bg-zinc-200 shadow-pop sm:h-[min(70vh,40rem)] sm:min-h-64">
                 {/* fundo desfocado com a própria imagem (preenche as laterais) */}
                 <span aria-hidden="true" className="absolute -inset-[10%] bg-cover bg-center blur-2xl brightness-80 saturate-110" style={{ backgroundImage: `url("${n.imagem_url}")` }} />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={n.imagem_url} alt={n.imagem_alt} className="relative z-10 block size-full object-contain" />
+                <Foto src={n.imagem_url} alt={n.imagem_alt} fill sizes="(min-width: 1024px) 56rem, 100vw" className="z-10 object-contain" />
               </div>
               {(n.imagem_legenda || n.imagem_credito) && (
                 <figcaption className="mx-auto mt-3 max-w-3xl px-1 text-sm italic text-ink-soft">
@@ -187,10 +187,9 @@ export default function NoticiaDetalhe({ noticia: n, anterior, proxima, relacion
                     type="button"
                     onClick={() => setAmpliada(i)}
                     aria-label={`Ampliar foto ${i + 1}${g.legenda ? `: ${g.legenda}` : ""}`}
-                    className="group aspect-square cursor-zoom-in overflow-hidden rounded-2xl border border-brand-line bg-zinc-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border border-brand-line bg-zinc-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={g.url} alt={g.legenda || `Foto ${i + 1} da notícia`} loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                    <Foto src={g.url} alt={g.legenda || `Foto ${i + 1} da notícia`} fill sizes="(min-width: 768px) 20vw, 40vw" className="object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                   </button>
                 ))}
               </div>

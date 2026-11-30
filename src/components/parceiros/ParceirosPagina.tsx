@@ -34,6 +34,7 @@ import FaixaCta from "@/components/home/FaixaCta";
 import TituloSecao from "@/components/home/TituloSecao";
 import { useAparecer } from "@/hooks/useAparecer";
 import { cn } from "@/utils/cn";
+import Foto from "@/components/midia/Foto";
 
 /* Cor do selo de status da parceria */
 const COR_STATUS: Record<string, string> = {
@@ -252,10 +253,9 @@ export default function ParceirosPagina() {
                         className="flex flex-col gap-4 rounded-card border border-black/5 bg-white p-5 shadow-card transition duration-300 hover:border-brand-line hover:shadow-card-hover motion-reduce:transition-none sm:p-6"
                       >
                         <div className="flex items-center gap-4">
-                          <div className="grid size-16 flex-none place-items-center overflow-hidden rounded-2xl border border-line bg-white p-1.5 sm:size-20">
+                          <div className="relative grid size-16 flex-none place-items-center overflow-hidden rounded-2xl border border-line bg-white p-1.5 sm:size-20">
                             {e.logo_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={e.logo_url} alt={`Logo de ${e.nome}`} loading="lazy" className="size-full object-contain" />
+                              <Foto src={e.logo_url} alt={`Logo de ${e.nome}`} fill sizes="5rem" className="object-contain" />
                             ) : (
                               <span aria-hidden="true" className="grid size-full place-items-center rounded-xl bg-linear-to-br from-leaf to-leaf-bright text-3xl font-black text-white">{e.nome.charAt(0).toUpperCase()}</span>
                             )}
@@ -372,10 +372,9 @@ export default function ParceirosPagina() {
                         const insta = linkInstagram(a.instagram);
                         return (
                           <li key={a.id} className="flex gap-3.5 rounded-card border border-black/5 bg-white p-4 shadow-card">
-                            <div className="grid size-14 flex-none place-items-center overflow-hidden rounded-xl border border-line bg-white p-1">
+                            <div className="relative grid size-14 flex-none place-items-center overflow-hidden rounded-xl border border-line bg-white p-1">
                               {a.logo_url ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={a.logo_url} alt="" loading="lazy" className="size-full object-contain" />
+                                <Foto src={a.logo_url} alt="" fill sizes="3.5rem" className="object-contain" />
                               ) : (
                                 <span className="grid size-full place-items-center rounded-lg text-xl font-black text-white" style={{ background: corCategoria(a.categoria) }} aria-hidden="true">{a.nome_exibicao.charAt(0).toUpperCase()}</span>
                               )}

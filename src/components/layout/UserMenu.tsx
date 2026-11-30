@@ -20,6 +20,7 @@ import { useChatNaoLidas } from "@/hooks/useChatNaoLidas";
 
 import { cn } from "@/utils/cn";
 import { FOCO_MENU, SELO_NAO_LIDAS } from "@/components/layout/classesMenu";
+import Foto from "@/components/midia/Foto";
 
 // Botão arredondado verde do cabeçalho (Entrar, Painel, Minha área)
 const BOTAO = cn(
@@ -95,9 +96,9 @@ export default function UserMenu({
 // Avatar redondo: foto ou a inicial do nome (usado aqui e no menu do celular)
 export function AvatarUsuario({ perfil, className }: { perfil: Perfil; className?: string }) {
   return (
-    <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-br from-emerald-400 to-emerald-600 font-bold text-white ring-2 ring-white/30", className)} aria-hidden="true">
+    <span className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-linear-to-br from-emerald-400 to-emerald-600 font-bold text-white ring-2 ring-white/30", className)} aria-hidden="true">
       {perfil.avatar_url ? (
-        <img src={perfil.avatar_url} alt="" className="size-full object-cover" />
+        <Foto src={perfil.avatar_url} alt="" fill sizes="3rem" className="object-cover" />
       ) : (
         (perfil.nome ?? "U").trim().charAt(0).toUpperCase()
       )}
