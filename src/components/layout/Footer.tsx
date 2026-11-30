@@ -58,6 +58,7 @@ const COLUNAS: { titulo: string; itens: Item[] }[] = [
       { rotulo: "Mapa de apoiadores", href: "/#parceiros" },
       { rotulo: "Parceiros", href: "/parceiros" },
       { rotulo: "Para empresas", href: "/para-empresas" },
+      { rotulo: "Selo e certificado", href: "/selo-parceiro" },
       { rotulo: "Denúncia ambiental", href: "/#denuncias" },
       { rotulo: "Contato", href: "/#contato" },
     ],

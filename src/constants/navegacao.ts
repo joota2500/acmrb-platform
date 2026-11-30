@@ -13,7 +13,7 @@
  *   Início (só celular)
  *   A Associação ▾  → Quem somos · Associados
  *   Coleta ▾        → Agendar coleta · Calendário de coleta · Denúncia ambiental
- *   Parceiros ▾     → Nossos parceiros · Mapa de apoiadores
+ *   Parceiros ▾     → Nossos parceiros · Para empresas · Selo e certificado · Mapa de apoiadores
  *   Transparência
  *   Notícias
  *   Contato
@@ -23,7 +23,7 @@
  * (só no rodapé). Quando a página ficar pronta, é só incluir em "A Associação".
  */
 
-import { CalendarDays, Handshake, MapPin, Megaphone, MessageCircle, Recycle, Users, Building2, Briefcase, type LucideIcon } from "lucide-react";
+import { Award, CalendarDays, Handshake, MapPin, Megaphone, MessageCircle, Recycle, Users, Building2, Briefcase, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   id: string;
@@ -65,6 +65,7 @@ export const navigation: NavItem[] = [
     children: [
       { id: "nossos-parceiros", name: "Nossos parceiros", href: "/parceiros", icone: Handshake, descricao: "Logística reversa e apoiadores" },
       { id: "para-empresas", name: "Para empresas", href: "/para-empresas", icone: Briefcase, descricao: "Doe recicláveis ou seja parceira" },
+      { id: "selo-parceiro", name: "Selo e certificado", href: "/selo-parceiro", icone: Award, descricao: "Selo de parceiro ACMRB (em desenvolvimento)" },
       // Mapa de apoiadores da home (ApoiadoresMapaSection, id="parceiros").
       { id: "mapa", name: "Mapa de apoiadores", href: "#parceiros", icone: MapPin, descricao: "Pontos de entrega e apoio no mapa" },
     ],
