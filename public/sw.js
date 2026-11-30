@@ -9,6 +9,7 @@ const OFFLINE = "/offline.html";
 const PREFIXOS_PRIVADOS = [
   "/api",
   "/admin",
+  "/acesso-interno-deus",
   "/login",
   "/minha-conta",
   "/minhas-coletas",
@@ -58,6 +59,8 @@ self.addEventListener("activate", (evento) => {
 self.addEventListener("fetch", (evento) => {
   const pedido = evento.request;
   if (pedido.method !== "GET") return;
+  // Nunca guarda manifesto (o do painel em /api já é privado; este corte é extra)
+  if (pedido.destination === "manifest") return;
   if (privado(pedido.url)) return;
 
   if (pedido.mode === "navigate") {

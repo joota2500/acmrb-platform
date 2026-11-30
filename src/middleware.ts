@@ -23,7 +23,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_DISPOSITIVO, COOKIE_VALIDADE_SEG, ROBOS_LIBERADOS, UUID_RE, dispositivoDoCookie } from "@/lib/dispositivo";
 import { hashDoIpEdge } from "@/lib/hashEdge";
-import { ROTA_INTERNA_ADMIN, ROTA_INTERNA_DEUS, rotaSecreta } from "@/constants/rotasAcesso";
+import { CABECALHO_CAMINHO_INSTALACAO, ROTA_INTERNA_ADMIN, ROTA_INTERNA_DEUS, rotaSecreta } from "@/constants/rotasAcesso";
 
 // endereços secretos de login (vêm da env, nunca do código)
 const ROTA_LOGIN_ADMIN = rotaSecreta(process.env.ROTA_SECRETA_ADMIN);
@@ -159,13 +159,19 @@ export async function middleware(req: NextRequest) {
   const ehInterna =
     pathname === ROTA_INTERNA_DEUS || pathname.startsWith(`${ROTA_INTERNA_DEUS}/`) ||
     pathname === ROTA_INTERNA_ADMIN || pathname.startsWith(`${ROTA_INTERNA_ADMIN}/`);
-  const resp = ehDeus
-    ? NextResponse.rewrite(new URL(ROTA_INTERNA_DEUS, req.url))
-    : ehAdmin
-      ? NextResponse.rewrite(new URL(ROTA_INTERNA_ADMIN, req.url))
-      : ehInterna
-        ? NextResponse.rewrite(new URL("/nao-encontrado-404", req.url))
-        : NextResponse.next();
+  // No login secreto, envia o caminho original (o da barra) para o layout
+  // montar o manifesto do painel — sem gravar o endereço no código.
+  let resp: NextResponse;
+  if (ehDeus || ehAdmin) {
+    const cabecalhos = new Headers(req.headers);
+    cabecalhos.set(CABECALHO_CAMINHO_INSTALACAO, pathname.replace(/\/+$/, "") || "/");
+    const destino = ehDeus ? ROTA_INTERNA_DEUS : ROTA_INTERNA_ADMIN;
+    resp = NextResponse.rewrite(new URL(destino, req.url), { request: { headers: cabecalhos } });
+  } else if (ehInterna) {
+    resp = NextResponse.rewrite(new URL("/nao-encontrado-404", req.url));
+  } else {
+    resp = NextResponse.next();
+  }
   if (ehDeus || ehAdmin || ehInterna) resp.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (criar && did && UUID_RE.test(did)) {
     // Legível pelo navegador (httpOnly desligado) para o id das estatísticas ser o mesmo

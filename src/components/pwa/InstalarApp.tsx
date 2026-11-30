@@ -31,6 +31,7 @@ function jaInstalado() {
 function esconderConvite(pathname: string) {
   return (
     pathname.startsWith("/admin") ||
+    pathname.startsWith("/acesso-interno-deus") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/redefinir-senha") ||
     pathname.startsWith("/acesso-bloqueado") ||
@@ -39,6 +40,12 @@ function esconderConvite(pathname: string) {
     pathname.startsWith("/minhas-coletas") ||
     pathname.startsWith("/mensagens")
   );
+}
+
+/** No login do painel o convite customizado some, mas o menu do Chrome
+ * precisa continuar podendo instalar (com o manifesto do painel). */
+function naoInterceptarPrompt(pathname: string) {
+  return pathname.startsWith("/acesso-interno-deus") || pathname.startsWith("/admin/login");
 }
 
 export default function InstalarApp() {
@@ -50,6 +57,7 @@ export default function InstalarApp() {
   useEffect(() => {
     setPronto(true);
     if (jaInstalado()) return;
+    if (naoInterceptarPrompt(pathname)) return;
 
     const aoPedir = (evento: Event) => {
       evento.preventDefault();
@@ -65,7 +73,7 @@ export default function InstalarApp() {
     }
 
     return () => window.removeEventListener("beforeinstallprompt", aoPedir);
-  }, []);
+  }, [pathname]);
 
   if (!pronto || esconderConvite(pathname) || jaInstalado()) return null;
 

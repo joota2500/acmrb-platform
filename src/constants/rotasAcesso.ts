@@ -16,6 +16,10 @@
 export const ROTA_INTERNA_ADMIN = "/admin/login";
 export const ROTA_INTERNA_DEUS = "/acesso-interno-deus";
 
+/** Cabeçalho interno: o middleware manda o endereço original (o da barra)
+ * para o layout, que monta o link do manifesto do painel. Não é uma env pública. */
+export const CABECALHO_CAMINHO_INSTALACAO = "x-acmrb-caminho-instalacao";
+
 /** Lê o endereço secreto da env (só no servidor). Vazio = login desligado */
 export function rotaSecreta(valor: string | undefined): string | null {
   const limpo = (valor ?? "").trim().replace(/^\/+|\/+$/g, "");
