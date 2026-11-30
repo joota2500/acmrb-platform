@@ -15,6 +15,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -38,6 +39,7 @@ import {
   dataBR, MATERIAIS_COLETA, PERIODOS, enviarFoto, esquemaSolicitacao, listarCalendario, validarFoto, type Periodo,
 } from "@/services/coletas";
 import { CAMPOS_COLETA_ETAPA, esquemaFormColeta, type DadosFormColeta } from "@/lib/validacoes";
+import { chaves } from "@/lib/consultas";
 
 const MapaSeletor = dynamic(() => import("@/components/mapa/MapaSeletor"), {
   ssr: false,
@@ -73,6 +75,7 @@ const ICONE_PERIODO: Record<Periodo, LucideIcon> = {
 
 export default function FormAgendarColeta() {
   const { user, perfil, loading } = useAuth();
+  const qc = useQueryClient();
 
   const [etapa, setEtapa] = useState(1);
   const [bairros, setBairros] = useState<string[]>([]);
@@ -255,6 +258,7 @@ export default function FormAgendarColeta() {
         .single();
       if (error || !novo) throw new Error("Não foi possível enviar o pedido. Tente de novo em instantes.");
       setSucessoId(novo.id);
+      void qc.invalidateQueries({ queryKey: ["minhas-coletas"] });
     } catch (e) {
       setErroGeral((e as Error).message);
     } finally {

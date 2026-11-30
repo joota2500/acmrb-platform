@@ -17,6 +17,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -40,6 +41,7 @@ import {
 } from "@/services/associadosAdmin";
 import { mascaraCPF, mascaraTelefone, somenteDigitos, validarCPF } from "@/utils/validacao";
 import { normalizar } from "@/services/associados";
+import { chaves } from "@/lib/consultas";
 import type { AssociadoAdmin, StatusAssociado } from "@/types/associados";
 import { useToast } from "@/components/ui/Toast";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -138,8 +140,7 @@ const nulo = (v?: string | null) => (v && v.trim() ? v.trim() : null);
 
 /* ==================== Componente ==================== */
 export default function AssociadosSection() {
-  const [lista, setLista] = useState<AssociadoAdmin[]>([]);
-  const [carregando, setCarregando] = useState(true);
+  const qc = useQueryClient();
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [fotoArquivo, setFotoArquivo] = useState<File | null>(null);
   const [fotoPreview, setFotoPreview] = useState("");
@@ -160,20 +161,13 @@ export default function AssociadosSection() {
   } = useForm<FormValores>({ resolver, defaultValues: VAZIO });
 
   /* ----- Carregar lista ----- */
-  const carregar = useCallback(async () => {
-    setCarregando(true);
-    try {
-      setLista(await listarAssociadosAdmin());
-    } catch (e: any) {
-      mostrar("erro", mensagemErroBanco(e));
-    } finally {
-      setCarregando(false);
-    }
-  }, [mostrar]);
-
+  const { data: lista = [], isLoading: carregando, error: erroQuery } = useQuery({
+    queryKey: chaves.associados,
+    queryFn: listarAssociadosAdmin,
+  });
   useEffect(() => {
-    carregar();
-  }, [carregar]);
+    if (erroQuery) mostrar("erro", mensagemErroBanco(erroQuery));
+  }, [erroQuery, mostrar]);
 
   /* ----- Upload da foto (Storage) ----- */
   async function enviarFoto(): Promise<string | null> {
@@ -243,7 +237,7 @@ export default function AssociadosSection() {
 
     mostrar("sucesso", editandoId ? "Associado atualizado com sucesso" : "Associado cadastrado com sucesso");
     limparFormulario();
-    carregar();
+    void qc.invalidateQueries({ queryKey: chaves.associados });
   });
 
   function limparFormulario() {
@@ -297,7 +291,7 @@ export default function AssociadosSection() {
     }
     mostrar("sucesso", novo === "ativo" ? "Associado reativado" : "Associado inativado");
     if (editandoId === a.id) limparFormulario();
-    carregar();
+    void qc.invalidateQueries({ queryKey: chaves.associados });
   }
 
   const cancelarConfirmacao = useCallback(() => setConfirmar(null), []);

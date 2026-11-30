@@ -19,6 +19,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import {
   CalendarClock, CheckCircle2, ExternalLink, Eye, Inbox, Loader2, Lock, MapPin, MessageCircle, Navigation, RefreshCw, Save, Send, Truck, XCircle,
@@ -35,6 +36,7 @@ import {
 import Button from "@/components/ui/Button";
 import PainelLateral from "@/components/admin/apoiadores/PainelLateral";
 import { cn } from "@/utils/cn";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 import {
   BLOCO, BOTAO_ACAO, CAIXA_VAZIA, CAMPO, CARTAO, CONTROLE, ROTULO, SELECT, SELO, TEXTO_ACAO, TITULO_BLOCO,
 } from "@/components/admin/apoiadores/estilos";
@@ -82,41 +84,32 @@ export default function ColetasSection() {
   const { user, perfil } = useAuth();
   const { mostrar } = useToast();
   const [aba, setAba] = useState<Aba>("pedidos");
-  const [lista, setLista] = useState<Solicitacao[]>([]);
-  const [naoLidas, setNaoLidas] = useState<Record<string, number>>({});
-  const [carregando, setCarregando] = useState(true);
+  const qc = useQueryClient();
   const [fStatus, setFStatus] = useState<StatusColeta | "">("");
   const [fBairro, setFBairro] = useState("");
   const [fData, setFData] = useState("");
   const [diaRota, setDiaRota] = useState(hojeISO());
   const [abertoId, setAbertoId] = useState<string | null>(null);
-  // erro da última carga ("sem-permissao" quando o banco recusa)
-  const [erroCarga, setErroCarga] = useState<string | null>(null);
-  const [atualizando, setAtualizando] = useState(false);
-
-  const carregar = useCallback(async () => {
-    const { data, error } = await supabase.from("coleta_solicitacoes").select("*").order("created_at", { ascending: false }).limit(500);
-    if (error) {
-      mostrar("erro", "Não foi possível carregar os pedidos. A migration de coletas já foi rodada?");
-      setErroCarga(error.code === "42501" ? "sem-permissao" : error.message);
-      setCarregando(false);
-      return;
-    }
-    setErroCarga(null);
-    setLista((data ?? []) as Solicitacao[]);
-    // mensagens de visitantes ainda não lidas, por pedido
-    const { data: msgs } = await supabase.from("coleta_mensagens").select("solicitacao_id").eq("autor_tipo", "visitante").is("lida_em", null).limit(1000);
-    const mapa: Record<string, number> = {};
-    for (const m of (msgs ?? []) as { solicitacao_id: string }[]) mapa[m.solicitacao_id] = (mapa[m.solicitacao_id] ?? 0) + 1;
-    setNaoLidas(mapa);
-    setCarregando(false);
-  }, [mostrar]);
-
-  useEffect(() => {
-    void carregar();
-    const t = setInterval(() => document.visibilityState === "visible" && void carregar(), 30_000);
-    return () => clearInterval(t);
-  }, [carregar]);
+  const { data, isLoading: carregando, error: erroQuery, refetch, isFetching, isRefetching } = useQuery({
+    queryKey: chaves.coletasAdmin,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("coleta_solicitacoes").select("*").order("created_at", { ascending: false }).limit(500);
+      if (error) {
+        const e = new Error(error.code === "42501" ? "sem-permissao" : error.message);
+        throw e;
+      }
+      // mensagens de visitantes ainda não lidas, por pedido
+      const { data: msgs } = await supabase.from("coleta_mensagens").select("solicitacao_id").eq("autor_tipo", "visitante").is("lida_em", null).limit(1000);
+      const mapa: Record<string, number> = {};
+      for (const m of (msgs ?? []) as { solicitacao_id: string }[]) mapa[m.solicitacao_id] = (mapa[m.solicitacao_id] ?? 0) + 1;
+      return { lista: (data ?? []) as Solicitacao[], naoLidas: mapa };
+    },
+  });
+  const lista = data?.lista ?? [];
+  const naoLidas = data?.naoLidas ?? {};
+  const erroCarga = erroQuery ? erroDaConsulta(erroQuery) : null;
+  const atualizando = isRefetching || (isFetching && !carregando);
 
   const bairros = useMemo(() => Array.from(new Set(lista.map((s) => s.bairro))).sort((a, b) => a.localeCompare(b, "pt-BR")), [lista]);
   const filtrados = lista.filter(
@@ -134,9 +127,7 @@ export default function ColetasSection() {
 
   // botão de atualizar (gira enquanto busca)
   async function atualizar() {
-    setAtualizando(true);
-    await carregar();
-    setAtualizando(false);
+    await refetch();
   }
   const mensagensNovas = Object.values(naoLidas).reduce((t, n) => t + n, 0);
 
@@ -361,9 +352,11 @@ export default function ColetasSection() {
           adminId={user.id}
           adminNome={perfil?.nome ?? "Equipe"}
           onFechar={fecharDetalhe}
-          onSalvo={(msg) => { mostrar("sucesso", msg); void carregar(); }}
+          onSalvo={(msg) => { mostrar("sucesso", msg); void qc.invalidateQueries({ queryKey: chaves.coletasAdmin }); }}
           onErro={(msg) => mostrar("erro", msg)}
-          onLidas={() => setNaoLidas((m) => ({ ...m, [aberto.id]: 0 }))}
+          onLidas={() => qc.setQueryData(chaves.coletasAdmin, (d: { lista: Solicitacao[]; naoLidas: Record<string, number> } | undefined) =>
+            d ? { ...d, naoLidas: { ...d.naoLidas, [aberto.id]: 0 } } : d
+          )}
         />
       )}
     </div>

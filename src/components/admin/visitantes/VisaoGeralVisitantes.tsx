@@ -8,7 +8,7 @@
  * Os dados vêm de services/visitantesAdmin (leitura com RLS is_deus).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   CalendarPlus, FileText, Inbox, LogIn, MapPin, MessageCircle, RefreshCw, Smartphone, Truck, UserCheck, Users, Wifi,
 } from "lucide-react";
@@ -16,6 +16,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import Button from "@/components/ui/Button";
 import { CAIXA_VAZIA, CARTAO } from "@/components/admin/apoiadores/estilos";
 import { carregarPainelVisitantes, type PainelVisitantes } from "@/services/visitantesAdmin";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 import { cn } from "@/utils/cn";
 
 interface Props {
@@ -23,27 +24,14 @@ interface Props {
 }
 
 export default function VisaoGeralVisitantes({ onVerCadastrados }: Props) {
-  const [dados, setDados] = useState<PainelVisitantes | null>(null);
-  const [erro, setErro] = useState("");
-  const [atualizando, setAtualizando] = useState(false);
-
-  const carregar = useCallback(async () => {
-    setAtualizando(true);
-    try {
-      setDados(await carregarPainelVisitantes());
-      setErro("");
-    } catch (e) {
-      setErro((e as Error).message);
-    } finally {
-      setAtualizando(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void carregar();
-  }, [carregar]);
-
+  const { data: dados, error, refetch, isFetching } = useQuery({
+    queryKey: chaves.visitantesPainel,
+    queryFn: carregarPainelVisitantes,
+  });
+  const erro = error ? erroDaConsulta(error) : "";
+  const atualizando = isFetching;
   const d = dados;
+
   const cartoes: { rotulo: string; valor: number | undefined; dica?: string; icone: typeof Users; cor: string }[] = [
     { rotulo: "Cadastrados", valor: d?.total, dica: d ? `${d.ativos} ativos · ${d.inativos} inativos` : undefined, icone: Users, cor: "bg-brand-mint text-brand" },
     { rotulo: "Online agora", valor: d?.onlineAgora, dica: "logados nos últimos 15 min", icone: Wifi, cor: "bg-emerald-50 text-emerald-700" },
@@ -58,7 +46,7 @@ export default function VisaoGeralVisitantes({ onVerCadastrados }: Props) {
     return (
       <div className={cn(CAIXA_VAZIA, "border-red-200 text-danger")} role="alert">
         {erro}
-        <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void carregar()}>
+        <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void refetch()}>
           <RefreshCw size={16} aria-hidden="true" /> Tentar de novo
         </Button>
       </div>
@@ -69,7 +57,7 @@ export default function VisaoGeralVisitantes({ onVerCadastrados }: Props) {
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-soft">Números só de quem tem conta. Visitas anônimas ficam nas abas Tempo real e Acessos.</p>
-        <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void carregar()} className="max-sm:w-full">
+        <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void refetch()} className="max-sm:w-full">
           <RefreshCw size={16} aria-hidden="true" className={cn(atualizando && "animate-spin")} /> Atualizar
         </Button>
       </div>

@@ -1,6 +1,7 @@
 import "@/app/globals.css";
 
 import { AuthProvider } from "@/contexts/AuthContext";
+import ProvedorConsulta from "@/components/providers/ProvedorConsulta";
 import RastreadorVisitante from "@/components/rastreio/RastreadorVisitante";
 import ExtrasVisitante from "@/components/conta/ExtrasVisitante";
 import GuardaAparelho from "@/components/bloqueio/GuardaAparelho";
@@ -80,6 +81,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={inter.variable} suppressHydrationWarning>
       <body className="antialiased bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+        <ProvedorConsulta>
         <AuthProvider>
           {children}
           {/* Atividade de visitantes logados (só para o painel do deus) */}
@@ -97,6 +99,7 @@ export default function RootLayout({
           <Analytics />
           <SpeedInsights />
         </AuthProvider>
+        </ProvedorConsulta>
       </body>
     </html>
   );

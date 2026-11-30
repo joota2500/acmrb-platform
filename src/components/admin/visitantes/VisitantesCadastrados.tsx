@@ -13,6 +13,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Ban, CheckCircle2, ChevronLeft, ChevronRight, Clock, Eye, Inbox, Lock, LogIn, LogOut, MapPin, MessageCircle, Phone,
   Power, RefreshCw, Search, Sparkles, Truck, UserPlus, Wifi, XCircle,
@@ -21,6 +22,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/ui/Toast";
 import { chamarApi } from "@/services/apiAdmin";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import AcaoAparelhoModal from "@/components/admin/aparelhos/AcaoAparelhoModal";
 import NovoVisitanteModal from "@/components/admin/visitantes/NovoVisitanteModal";
@@ -40,20 +42,12 @@ const ehNovo = (iso: string) => Date.now() - new Date(iso).getTime() < 7 * 24 * 
 
 export default function VisitantesCadastrados() {
   const { mostrar } = useToast();
-  const [lista, setLista] = useState<Visitante[]>([]);
-  const [resumos, setResumos] = useState<Record<string, ResumoAtividade>>({});
-  const [extras, setExtras] = useState<Record<string, ExtrasVisitante>>({});
-  const [total, setTotal] = useState(0);
+  const qc = useQueryClient();
   const [pagina, setPagina] = useState(0);
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
   const [situacao, setSituacao] = useState<Situacao>("todos");
   const [cidade, setCidade] = useState("");
-  const [cidades, setCidades] = useState<string[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [atualizando, setAtualizando] = useState(false);
-  // erro da última carga ("sem-permissao" quando o banco recusa)
-  const [erroCarga, setErroCarga] = useState("");
   const [aberto, setAberto] = useState<Visitante | null>(null);
   const [novo, setNovo] = useState(false);
   const [expulsar, setExpulsar] = useState<Visitante | null>(null);
@@ -69,67 +63,67 @@ export default function VisitantesCadastrados() {
     return () => clearTimeout(t);
   }, [busca]);
 
-  const carregarCidades = useCallback(async () => {
-    const { data } = await supabase.from("visitantes").select("cidade").not("cidade", "is", null).limit(2000);
-    const unicas = Array.from(new Set((data ?? []).map((d) => (d.cidade as string).trim()).filter(Boolean)));
-    setCidades(unicas.sort((a, b) => a.localeCompare(b, "pt-BR")));
-  }, []);
+  const filtroVisitantes = { pagina, busca: buscaAplicada, situacao, cidade };
+  const { data: paginaDados, isLoading: carregando, error: erroQuery, refetch, isFetching, isPlaceholderData } = useQuery({
+    queryKey: chaves.visitantes(filtroVisitantes),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      let q = supabase
+        .from("visitantes")
+        .select("id, auth_user_id, nome, email, telefone, cidade, data_nascimento, ativo, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA - 1);
+      if (buscaAplicada) {
+        // Remove caracteres que quebram o filtro "or" do PostgREST
+        const termo = buscaAplicada.replace(/[,()%*]/g, " ");
+        q = q.or(`nome.ilike.%${termo}%,email.ilike.%${termo}%`);
+      }
+      if (situacao !== "todos") q = q.eq("ativo", situacao === "ativos");
+      if (cidade) q = q.eq("cidade", cidade);
 
-  const carregar = useCallback(async () => {
-    let q = supabase
-      .from("visitantes")
-      .select("id, auth_user_id, nome, email, telefone, cidade, data_nascimento, ativo, created_at", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA - 1);
-    if (buscaAplicada) {
-      // Remove caracteres que quebram o filtro "or" do PostgREST
-      const termo = buscaAplicada.replace(/[,()%*]/g, " ");
-      q = q.or(`nome.ilike.%${termo}%,email.ilike.%${termo}%`);
-    }
-    if (situacao !== "todos") q = q.eq("ativo", situacao === "ativos");
-    if (cidade) q = q.eq("cidade", cidade);
+      const { data, count, error } = await q;
+      if (error) {
+        const e = new Error(error.code === "42501" ? "sem-permissao" : mensagemErro(error, "20261020260000_visitantes_perfil"));
+        throw e;
+      }
+      const linhas = (data ?? []) as Visitante[];
+      let resumos: Record<string, ResumoAtividade> = {};
+      let extras: Record<string, ExtrasVisitante> = {};
+      // Resumo de atividade e extras (online, coletas, chat) só da página atual
+      const ids = linhas.map((l) => l.auth_user_id).filter(Boolean) as string[];
+      if (ids.length) {
+        const [{ data: r }, ex] = await Promise.all([
+          supabase.from("visitantes_atividade_resumo").select("*").in("auth_user_id", ids),
+          carregarExtras(ids),
+        ]);
+        for (const x of (r ?? []) as ResumoAtividade[]) resumos[x.auth_user_id] = x;
+        extras = ex;
+      }
+      return { lista: linhas, total: count ?? 0, resumos, extras };
+    },
+  });
+  const lista = paginaDados?.lista ?? [];
+  const total = paginaDados?.total ?? 0;
+  const resumos = paginaDados?.resumos ?? {};
+  const extras = paginaDados?.extras ?? {};
+  const erroCarga = erroQuery ? erroDaConsulta(erroQuery) : "";
 
-    const { data, count, error } = await q;
-    if (error) {
-      setErroCarga(error.code === "42501" ? "sem-permissao" : mensagemErro(error, "20261020260000_visitantes_perfil"));
-      setCarregando(false);
-      return;
-    }
-    const linhas = (data ?? []) as Visitante[];
-    setLista(linhas);
-    setTotal(count ?? 0);
-    setErroCarga("");
-
-    // Resumo de atividade e extras (online, coletas, chat) só da página atual
-    const ids = linhas.map((l) => l.auth_user_id).filter(Boolean) as string[];
-    if (ids.length) {
-      const [{ data: r }, ex] = await Promise.all([
-        supabase.from("visitantes_atividade_resumo").select("*").in("auth_user_id", ids),
-        carregarExtras(ids),
-      ]);
-      const mapa: Record<string, ResumoAtividade> = {};
-      for (const x of (r ?? []) as ResumoAtividade[]) mapa[x.auth_user_id] = x;
-      setResumos(mapa);
-      setExtras(ex);
-    } else {
-      setResumos({});
-      setExtras({});
-    }
-    setCarregando(false);
-  }, [pagina, buscaAplicada, situacao, cidade]);
+  const { data: cidades = [] } = useQuery({
+    queryKey: chaves.visitantesCidades,
+    queryFn: async () => {
+      const { data } = await supabase.from("visitantes").select("cidade").not("cidade", "is", null).limit(2000);
+      const unicas = Array.from(new Set((data ?? []).map((d) => (d.cidade as string).trim()).filter(Boolean)));
+      return unicas.sort((a, b) => a.localeCompare(b, "pt-BR"));
+    },
+  });
 
   const atualizar = useCallback(async () => {
-    setAtualizando(true);
-    await Promise.all([carregar(), carregarCidades()]);
-    setAtualizando(false);
-  }, [carregar, carregarCidades]);
-
-  useEffect(() => {
-    void carregar();
-  }, [carregar]);
-  useEffect(() => {
-    void carregarCidades();
-  }, [carregarCidades]);
+    await Promise.all([
+      refetch(),
+      qc.invalidateQueries({ queryKey: chaves.visitantesCidades }),
+    ]);
+  }, [refetch, qc]);
+  const atualizando = isFetching && !isPlaceholderData;
 
   // Mantém a gaveta com os dados atualizados após editar/ativar
   useEffect(() => {
@@ -150,7 +144,7 @@ export default function VisitantesCadastrados() {
       await chamarApi("PATCH", "/api/admin/visitantes", { id: mudarSituacao.id, ativo: !mudarSituacao.ativo });
       mostrar("sucesso", mudarSituacao.ativo ? "Visitante desativado: não consegue mais entrar." : "Visitante reativado.");
       setMudarSituacao(null);
-      void carregar();
+      void qc.invalidateQueries({ queryKey: ["visitantes"] }); void qc.invalidateQueries({ queryKey: chaves.visitantesPainel });
     } catch (e) {
       mostrar("erro", (e as Error).message);
     } finally {
@@ -303,16 +297,16 @@ export default function VisitantesCadastrados() {
           visitante={aberto}
           extras={aberto.auth_user_id ? extras[aberto.auth_user_id] : undefined}
           onFechar={fecharDetalhe}
-          onAlterado={(msg) => { mostrar("sucesso", msg); void carregar(); void carregarCidades(); }}
+          onAlterado={(msg) => { mostrar("sucesso", msg); void qc.invalidateQueries({ queryKey: ["visitantes"] }); void qc.invalidateQueries({ queryKey: chaves.visitantesPainel }); void qc.invalidateQueries({ queryKey: chaves.visitantesCidades }); }}
           onErro={(msg) => mostrar("erro", msg)}
-          onExcluido={(msg) => { setAberto(null); mostrar("sucesso", msg); void carregar(); }}
+          onExcluido={(msg) => { setAberto(null); mostrar("sucesso", msg); void qc.invalidateQueries({ queryKey: ["visitantes"] }); void qc.invalidateQueries({ queryKey: chaves.visitantesPainel }); }}
         />
       )}
 
       {novo && (
         <NovoVisitanteModal
           onFechar={fecharNovo}
-          onCriado={(msg) => { setNovo(false); mostrar("sucesso", msg); void carregar(); void carregarCidades(); }}
+          onCriado={(msg) => { setNovo(false); mostrar("sucesso", msg); void qc.invalidateQueries({ queryKey: ["visitantes"] }); void qc.invalidateQueries({ queryKey: chaves.visitantesPainel }); void qc.invalidateQueries({ queryKey: chaves.visitantesCidades }); }}
         />
       )}
 

@@ -15,7 +15,8 @@
  * Escrita direto na tabela apoiadores (RLS: só administradores), nunca na view pública.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import {
   Building2, Crosshair, Eye, EyeOff, HeartHandshake, Loader2, MapPin, MapPinOff, Pencil, Plus, PowerOff, RefreshCw, Search, ShieldAlert, Trash2,
@@ -37,6 +38,7 @@ import {
 import ResultadosGeo from "@/components/admin/apoiadores/ResultadosGeo";
 import Button from "@/components/ui/Button";
 import { cn } from "@/utils/cn";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 import {
   BLOCO, BOTAO_ACAO, BOTAO_PERIGO, CAMPO, CARTAO, CONTROLE, DICA, EM_LINHA, ERRO, LINHA, MAPA_CARREGANDO, MARCAR, ROTULO, SELECT, SELO, TEXTO_ACAO,
   CAIXA_VAZIA, TITULO_BLOCO,
@@ -97,9 +99,7 @@ function paraForm(a: Apoiador): Form {
 export default function ApoiadoresSection() {
   const papel = usePapelAdmin();
   const { mostrar } = useToast();
-  const [lista, setLista] = useState<Apoiador[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erroCarga, setErroCarga] = useState<string | null>(null);
+  const qc = useQueryClient();
   const [busca, setBusca] = useState("");
   const [fCategoria, setFCategoria] = useState("");
   const [fMapa, setFMapa] = useState<"" | "sim" | "nao">("");
@@ -117,21 +117,12 @@ export default function ApoiadoresSection() {
   const [buscandoEnd, setBuscandoEnd] = useState(false);
   const [localizando, setLocalizando] = useState(false);
 
-  const carregar = useCallback(async () => {
-    setCarregando(true);
-    setErroCarga(null);
-    try {
-      setLista(await listarApoiadores());
-    } catch (e) {
-      setErroCarga(e instanceof Error ? e.message : "Erro ao carregar");
-    } finally {
-      setCarregando(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (papel === "deus") carregar();
-  }, [papel, carregar]);
+  const { data: lista = [], isLoading: carregando, error: erroQuery, refetch, isFetching } = useQuery({
+    queryKey: chaves.apoiadores,
+    enabled: papel === "deus",
+    queryFn: listarApoiadores,
+  });
+  const erroCarga = erroQuery ? erroDaConsulta(erroQuery) : null;
 
   const filtrados = useMemo(() => {
     const t = busca.trim().toLowerCase();
@@ -182,7 +173,7 @@ export default function ApoiadoresSection() {
       await salvarApoiador(r.data, editId);
       mostrar("sucesso", editId ? "Apoiador atualizado" : "Apoiador cadastrado");
       setAberto(false);
-      carregar();
+      void qc.invalidateQueries({ queryKey: chaves.apoiadores });
     } catch (e) {
       mostrar("erro", e instanceof Error ? e.message : "Erro ao salvar");
     } finally {
@@ -197,7 +188,7 @@ export default function ApoiadoresSection() {
       await excluirApoiador(excluir.id);
       mostrar("sucesso", "Apoiador excluído");
       setExcluir(null);
-      carregar();
+      void qc.invalidateQueries({ queryKey: chaves.apoiadores });
     } catch (e) {
       mostrar("erro", e instanceof Error ? e.message : "Erro ao excluir");
     } finally {
@@ -212,7 +203,9 @@ export default function ApoiadoresSection() {
     if (!r.success) return mostrar("erro", primeiroErro(r.error));
     try {
       await salvarApoiador(r.data, a.id);
-      setLista((l) => l.map((x) => (x.id === a.id ? { ...x, [campo]: !a[campo] } : x)));
+      qc.setQueryData(chaves.apoiadores, (l: Apoiador[] | undefined) =>
+        (l ?? []).map((x) => (x.id === a.id ? { ...x, [campo]: !a[campo] } : x)),
+      );
     } catch (e) {
       mostrar("erro", e instanceof Error ? e.message : "Erro ao atualizar");
     }
@@ -360,8 +353,8 @@ export default function ApoiadoresSection() {
           <option value="sim">Aparecem no mapa</option>
           <option value="nao">Fora do mapa</option>
         </select>
-        <Button type="button" variante="secundario" tamanho="pequeno" onClick={carregar} aria-label="Atualizar lista" title="Atualizar lista" className="h-11">
-          <RefreshCw size={16} aria-hidden="true" className={cn(carregando && "animate-spin")} />
+        <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void refetch()} aria-label="Atualizar lista" title="Atualizar lista" className="h-11">
+          <RefreshCw size={16} aria-hidden="true" className={cn(isFetching && "animate-spin")} />
         </Button>
       </div>
       {!carregando && !erroCarga && lista.length > 0 && (
@@ -386,7 +379,7 @@ export default function ApoiadoresSection() {
       {!carregando && erroCarga && (
         <div className={cn(CAIXA_VAZIA, "border-red-200 text-danger")} role="alert">
           Erro ao carregar: {erroCarga}
-          <Button type="button" variante="secundario" tamanho="pequeno" onClick={carregar}><RefreshCw size={16} aria-hidden="true" /> Tentar de novo</Button>
+          <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void refetch()}><RefreshCw size={16} aria-hidden="true" /> Tentar de novo</Button>
         </div>
       )}
       {!carregando && !erroCarga && filtrados.length === 0 && (

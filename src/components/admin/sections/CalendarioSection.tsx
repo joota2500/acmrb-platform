@@ -11,7 +11,8 @@
  * gaveta lateral, com cabeçalho e rodapé fixos.
  */
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, CalendarPlus, Eye, EyeOff, Loader2, Lock, MapPinned, Pencil, RefreshCw, Save, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/ui/Toast";
@@ -20,6 +21,7 @@ import { DIAS_CURTOS, DIAS_SEMANA, MATERIAIS_COLETA, janelaHorario, listarCalend
 import Button from "@/components/ui/Button";
 import PainelLateral from "@/components/admin/apoiadores/PainelLateral";
 import { cn } from "@/utils/cn";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 import {
   BLOCO, BOTAO_ACAO, BOTAO_PERIGO, CAIXA_VAZIA, CAMPO, CARTAO, CONTROLE, ERRO, MARCAR, ROTULO, SELO, TEXTO_ACAO, TITULO_BLOCO,
 } from "@/components/admin/apoiadores/estilos";
@@ -44,32 +46,19 @@ const VAZIO: Form = { bairro: "", dias_semana: [], hora_inicio: "", hora_fim: ""
 
 export default function CalendarioSection() {
   const { mostrar } = useToast();
-  const [lista, setLista] = useState<CalendarioBairro[]>([]);
-  const [carregando, setCarregando] = useState(true);
+  const qc = useQueryClient();
   const [form, setForm] = useState<Form | null>(null);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [salvando, setSalvando] = useState(false);
   const [excluir, setExcluir] = useState<CalendarioBairro | null>(null);
-  // erro da última carga ("sem-permissao" quando o banco recusa)
-  const [erroCarga, setErroCarga] = useState<string | null>(null);
 
-  const carregar = useCallback(async () => {
-    setCarregando(true);
-    try {
-      setLista(await listarCalendario(true));
-      setErroCarga(null);
-    } catch (e) {
-      const msg = (e as Error).message;
-      mostrar("erro", msg);
-      setErroCarga(/permission|42501/i.test(msg) ? "sem-permissao" : msg);
-    } finally {
-      setCarregando(false);
-    }
-  }, [mostrar]);
-
-  useEffect(() => {
-    void carregar();
-  }, [carregar]);
+  const { data: lista = [], isLoading: carregando, error: erroQuery, refetch } = useQuery({
+    queryKey: chaves.calendario,
+    queryFn: () => listarCalendario(true),
+  });
+  const erroCarga = erroQuery
+    ? (/permission|42501/i.test(erroDaConsulta(erroQuery)) ? "sem-permissao" : erroDaConsulta(erroQuery))
+    : null;
 
   const alternar = <T,>(lista: T[], v: T) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
 
@@ -101,14 +90,14 @@ export default function CalendarioSection() {
     if (error) return mostrar("erro", "Não foi possível salvar. A migration do calendário já foi rodada?");
     mostrar("sucesso", form.id ? "Bairro atualizado." : "Bairro cadastrado.");
     setForm(null);
-    void carregar();
+    void qc.invalidateQueries({ queryKey: chaves.calendario });
   }
 
   async function alternarAtivo(c: CalendarioBairro) {
     const { error } = await supabase.from("coleta_calendario").update({ ativo: !c.ativo }).eq("id", c.id);
     if (error) return mostrar("erro", "Não foi possível alterar.");
     mostrar("sucesso", c.ativo ? "Bairro ocultado do site." : "Bairro visível no site.");
-    void carregar();
+    void qc.invalidateQueries({ queryKey: chaves.calendario });
   }
 
   async function confirmarExclusao() {
@@ -119,7 +108,7 @@ export default function CalendarioSection() {
     setExcluir(null);
     if (error) return mostrar("erro", "Não foi possível excluir.");
     mostrar("sucesso", "Bairro excluído do calendário.");
-    void carregar();
+    void qc.invalidateQueries({ queryKey: chaves.calendario });
   }
 
   // useCallback: o PainelLateral refaz o foco se esta função mudar a cada render
@@ -195,7 +184,7 @@ export default function CalendarioSection() {
       ) : erroCarga ? (
         <div className={cn(CAIXA_VAZIA, "border-red-200 text-danger")} role="alert">
           Erro ao carregar: {erroCarga}
-          <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void carregar()}><RefreshCw size={16} aria-hidden="true" /> Tentar de novo</Button>
+          <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void refetch()}><RefreshCw size={16} aria-hidden="true" /> Tentar de novo</Button>
         </div>
       ) : lista.length === 0 ? (
         <div className={CAIXA_VAZIA}>

@@ -13,7 +13,8 @@
  * Visual: só Tailwind (o antigo admin-noticias.css foi apagado).
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Copy, ExternalLink, EyeOff, FileText, Loader2, Lock, Pencil, Plus, RefreshCw, Search, Send, Star, Trash2,
   CalendarClock, Newspaper,
@@ -34,6 +35,7 @@ import {
 
 import Button from "@/components/ui/Button";
 import { cn } from "@/utils/cn";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 
 // Classes que se repetem na lista
 const CARTAO = "rounded-card border border-black/5 bg-white shadow-card";
@@ -60,9 +62,7 @@ export default function NoticiasSection() {
   const permitido = podeEditar(papel, "noticias");
   const { mostrar } = useToast();
 
-  const [noticias, setNoticias] = useState<Noticia[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erroCarga, setErroCarga] = useState<string | null>(null);
+  const qc = useQueryClient();
   const [salvando, setSalvando] = useState(false);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [editor, setEditor] = useState<Editor>(null);
@@ -72,18 +72,16 @@ export default function NoticiasSection() {
   const [fStatus, setFStatus] = useState<"" | StatusNoticia | "destaque">("");
   const [fCategoria, setFCategoria] = useState("");
 
-  const carregar = useCallback(async () => {
-    setCarregando(true);
-    setErroCarga(null);
-    const { data, error } = await supabase.from("noticias").select("*").order("created_at", { ascending: false });
-    if (error) setErroCarga(error.message);
-    else setNoticias(ordenarRecentes((data ?? []).map(normalizarNoticia)));
-    setCarregando(false);
-  }, []);
-
-  useEffect(() => {
-    if (permitido) carregar();
-  }, [permitido, carregar]);
+  const { data: noticias = [], isLoading: carregando, error: erroQuery, refetch, isFetching } = useQuery({
+    queryKey: chaves.noticias,
+    enabled: permitido,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("noticias").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return ordenarRecentes((data ?? []).map(normalizarNoticia));
+    },
+  });
+  const erroCarga = erroQuery ? erroDaConsulta(erroQuery) : null;
 
   /* ---------- Indicadores ---------- */
   const stats = useMemo(() => {
@@ -133,7 +131,7 @@ export default function NoticiasSection() {
       mostrar("sucesso", dados.status === "rascunho" ? "Rascunho salvo." : dados.status === "agendado" ? "Notícia agendada." : "Notícia salva.");
     }
     setEditor(null);
-    carregar();
+    void qc.invalidateQueries({ queryKey: chaves.noticias });
   }
 
   /* ---------- Ações rápidas ---------- */
@@ -143,7 +141,7 @@ export default function NoticiasSection() {
     setOcupado(null);
     if (error) return mostrar("erro", `Não foi possível concluir: ${error.message}`);
     mostrar("sucesso", msg);
-    carregar();
+    void qc.invalidateQueries({ queryKey: chaves.noticias });
   }
 
   const publicar = (n: Noticia) =>
@@ -160,7 +158,7 @@ export default function NoticiasSection() {
     setExcluir(null);
     if (error) return mostrar("erro", `Não foi possível excluir: ${error.message}`);
     mostrar("sucesso", "Notícia excluída.");
-    carregar();
+    void qc.invalidateQueries({ queryKey: chaves.noticias });
   }
 
   /* ---------- Sem permissão ---------- */
@@ -260,8 +258,8 @@ export default function NoticiasSection() {
           <option value="">Todas as categorias</option>
           {categorias.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
-        <Button type="button" variante="secundario" tamanho="pequeno" onClick={carregar} aria-label="Atualizar lista" title="Atualizar lista" className="h-11">
-          <RefreshCw size={16} className={cn(carregando && "animate-spin")} />
+        <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void refetch()} aria-label="Atualizar lista" title="Atualizar lista" className="h-11">
+          <RefreshCw size={16} className={cn(isFetching && "animate-spin")} />
         </Button>
       </div>
 
@@ -283,7 +281,7 @@ export default function NoticiasSection() {
       {!carregando && erroCarga && (
         <div className={cn(VAZIO, "border-red-200 text-danger")} role="alert">
           Erro ao carregar: {erroCarga}
-          <Button type="button" variante="secundario" tamanho="pequeno" onClick={carregar}>Tentar de novo</Button>
+          <Button type="button" variante="secundario" tamanho="pequeno" onClick={() => void refetch()}>Tentar de novo</Button>
         </div>
       )}
       {!carregando && !erroCarga && filtradas.length === 0 && (

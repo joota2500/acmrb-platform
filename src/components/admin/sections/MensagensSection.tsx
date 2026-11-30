@@ -16,6 +16,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCheck, Clock, Eye, Inbox, Lock, Mail, MapPin, MessageCircle, MessagesSquare, Phone, RefreshCw, Search, Star, XCircle,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import Button from "@/components/ui/Button";
 import PainelLateral from "@/components/admin/apoiadores/PainelLateral";
 import { BOTAO_ACAO, CAIXA_VAZIA, CARTAO, SELECT, SELO, TEXTO_ACAO } from "@/components/admin/apoiadores/estilos";
 import { INTERVALO_CHAT_MS, listarConversasAdmin, quandoCurto, type ConversaAdmin } from "@/services/chatGeral";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 import { CANAIS_CONTATO, linkLigar, linkWhats } from "@/services/contaVisitante";
 import { EVENTO_CHAT_LIDO } from "@/hooks/useChatNaoLidas";
 import { mascaraTelefone } from "@/utils/validacao";
@@ -58,49 +60,37 @@ const inicial = (nome: string | null) => (nome ?? "V").trim().charAt(0).toUpperC
 
 export default function MensagensSection() {
   const { user, perfil } = useAuth();
-  const [lista, setLista] = useState<ConversaAdmin[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [atualizando, setAtualizando] = useState(false);
-  // erro da última carga ("sem-permissao" quando o banco recusa)
-  const [erroCarga, setErroCarga] = useState("");
+  const qc = useQueryClient();
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("");
   const [abertaId, setAbertaId] = useState<string | null>(null);
 
-  const carregar = useCallback(async () => {
-    try {
-      setLista(await listarConversasAdmin());
-      setErroCarga("");
-    } catch (e) {
-      const msg = (e as Error).message;
-      setErroCarga(msg.includes("42501") ? "sem-permissao" : msg);
-    } finally {
-      setCarregando(false);
-    }
-  }, []);
+  const { data: lista = [], isLoading: carregando, error: erroQuery, refetch, isRefetching } = useQuery({
+    queryKey: chaves.conversasAdmin,
+    queryFn: listarConversasAdmin,
+    refetchInterval: INTERVALO_CHAT_MS,
+  });
+  const erroCarga = erroQuery
+    ? (erroDaConsulta(erroQuery).includes("42501") ? "sem-permissao" : erroDaConsulta(erroQuery))
+    : "";
+  const atualizando = isRefetching;
+  const atualizar = useCallback(async () => { await refetch(); }, [refetch]);
 
-  // botão "atualizar" (mostra o ícone girando enquanto busca)
-  const atualizar = useCallback(async () => {
-    setAtualizando(true);
-    await carregar();
-    setAtualizando(false);
-  }, [carregar]);
-
+  // tempo real: só invalida o cache (a assinatura continua igual)
   useEffect(() => {
-    void carregar();
-    const t = setInterval(() => document.visibilityState === "visible" && void carregar(), INTERVALO_CHAT_MS);
     const canal = supabase
       .channel("admin-chat-conversas")
-      .on("postgres_changes", { event: "*", schema: "public", table: "chat_mensagens" }, () => void carregar())
+      .on("postgres_changes", { event: "*", schema: "public", table: "chat_mensagens" }, () => {
+        void qc.invalidateQueries({ queryKey: chaves.conversasAdmin });
+      })
       .subscribe();
-    const aoLer = () => void carregar();
+    const aoLer = () => { void qc.invalidateQueries({ queryKey: chaves.conversasAdmin }); };
     window.addEventListener(EVENTO_CHAT_LIDO, aoLer);
     return () => {
-      clearInterval(t);
       window.removeEventListener(EVENTO_CHAT_LIDO, aoLer);
       void supabase.removeChannel(canal);
     };
-  }, [carregar]);
+  }, [qc]);
 
   const filtradas = useMemo(() => {
     const q = semAcento(busca.trim());

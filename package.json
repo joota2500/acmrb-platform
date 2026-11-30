@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^3.10.0",
     "@sentry/nextjs": "^11.17.0",
     "@supabase/supabase-js": "^2.45.0",
+    "@tanstack/react-query": "^5.108.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
     "framer-motion": "^12.0.0",

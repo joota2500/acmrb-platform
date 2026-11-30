@@ -9,7 +9,8 @@
  * Visual: Tailwind + ui (Badge, Button, Spinner).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { CalendarClock, CheckCircle2, ChevronLeft, PackagePlus, XCircle } from "lucide-react";
 import Badge from "@/components/ui/Badge";
@@ -23,30 +24,35 @@ import ChatColeta from "@/components/coletas/ChatColeta";
 import LinhaTempoColeta from "@/components/coletas/LinhaTempoColeta";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { PERIODOS, ROTULO_STATUS, dataBR, dataHoraBR, urlFoto, type Solicitacao } from "@/services/coletas";
+import { chaves, erroDaConsulta } from "@/lib/consultas";
 import { EsqueletoLista } from "@/components/ui/Esqueleto";
 
 export default function MinhasColetas() {
   const { user, perfil, loading } = useAuth();
-  const [lista, setLista] = useState<Solicitacao[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
+  const qc = useQueryClient();
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const [novo, setNovo] = useState(false);
   const [foto, setFoto] = useState<string | null>(null);
   const [cancelar, setCancelar] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  const [erroAcao, setErroAcao] = useState("");
 
-  const carregar = useCallback(async () => {
-    if (!user) return;
-    const { data, error } = await supabase
-      .from("coleta_solicitacoes")
-      .select("*")
-      .eq("auth_user_id", user.id)
-      .order("created_at", { ascending: false });
-    if (error) setErro("Não foi possível carregar seus pedidos (a migration de coletas já foi rodada?).");
-    else setLista((data ?? []) as Solicitacao[]);
-    setCarregando(false);
-  }, [user]);
+  const { data: lista = [], isLoading: carregando, error: erroQuery } = useQuery({
+    queryKey: chaves.minhasColetas(user?.id ?? ""),
+    enabled: !!user,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("coleta_solicitacoes")
+        .select("*")
+        .eq("auth_user_id", user!.id)
+        .order("created_at", { ascending: false });
+      if (error) throw new Error("Não foi possível carregar seus pedidos (a migration de coletas já foi rodada?).");
+      return (data ?? []) as Solicitacao[];
+    },
+  });
+  const erroCarga = erroQuery ? erroDaConsulta(erroQuery) : "";
+  const erro = erroAcao || erroCarga;
 
   // Lê ?pedido= e ?novo= uma vez
   useEffect(() => {
@@ -55,13 +61,7 @@ export default function MinhasColetas() {
     if (p.get("novo")) setNovo(true);
   }, []);
 
-  useEffect(() => {
-    if (!user) return;
-    void carregar();
-    // status muda pelo painel: atualiza a cada 30 s
-    const t = setInterval(() => document.visibilityState === "visible" && void carregar(), 30_000);
-    return () => clearInterval(t);
-  }, [user, carregar]);
+
 
   const aberto = lista.find((s) => s.id === abertoId) ?? null;
 
@@ -76,8 +76,8 @@ export default function MinhasColetas() {
     const { error } = await supabase.from("coleta_solicitacoes").update({ status: "cancelado" }).eq("id", aberto.id);
     setSalvando(false);
     setCancelar(false);
-    if (error) setErro("Não foi possível cancelar o pedido.");
-    else void carregar();
+    if (error) setErroAcao("Não foi possível cancelar o pedido.");
+    else if (user) void qc.invalidateQueries({ queryKey: chaves.minhasColetas(user.id) });
   }
 
   if (loading) return <Spinner centralizado />;
