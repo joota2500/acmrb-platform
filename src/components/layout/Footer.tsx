@@ -4,8 +4,9 @@
  * Rodapé institucional da ACMRB
  * ------------------------------------------------------------
  * Compacto, no padrão das seções recentes. Dados de contato vêm de
- * src/constants/contato.ts. No celular, as colunas de links
- * viram acordeão (<details>) para economizar espaço.
+ * src/constants/contato.ts. No celular as três colunas de links
+ * ficam lado a lado (letra menor), e o bloco de contato vai logo
+ * abaixo, em duas colunas, pra não empilhar tudo.
  * Visual: Tailwind (verdes escuros do rodapé em valores fixos).
  */
 
@@ -22,10 +23,10 @@ import {
 import { cn } from "@/utils/cn";
 
 // Classes que se repetem no rodapé
-const LINK = "text-green-200 no-underline transition-colors hover:text-green-400";
+const LINK = "text-green-200 no-underline transition-colors hover:text-green-400 max-[480px]:text-[0.68rem] max-[480px]:leading-snug";
 const ITEM_CONTATO =
-  "flex items-start gap-1.5 break-words text-[0.82rem] text-green-200 no-underline transition-colors max-[480px]:text-[0.78rem] [&>svg]:mt-0.5 [&>svg]:shrink-0 [&>svg]:text-green-400";
-const TITULO_COLUNA = "mb-2 block list-none text-[0.8rem] font-bold uppercase tracking-wider text-white";
+  "flex items-start gap-1.5 break-words text-[0.82rem] text-green-200 no-underline transition-colors max-[480px]:text-[0.68rem] max-[480px]:leading-snug [&>svg]:mt-0.5 [&>svg]:shrink-0 [&>svg]:text-green-400";
+const TITULO_COLUNA = "mb-2 block list-none text-[0.8rem] font-bold uppercase tracking-wider text-white max-[480px]:mb-1.5 max-[480px]:text-[0.62rem] max-[480px]:tracking-wide";
 
 type Item = { rotulo: string; href: string };
 
@@ -105,37 +106,28 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Colunas de links: no celular viram acordeão */}
+          {/* Três colunas de links também no celular (letra menor) */}
           <nav
-            className="grid grid-cols-3 gap-5 max-[1024px]:order-last max-[1024px]:col-span-full max-[768px]:order-none max-[480px]:grid-cols-1 max-[480px]:gap-0"
+            className="grid grid-cols-3 gap-2 max-[1024px]:order-last max-[1024px]:col-span-full max-[768px]:order-none sm:gap-5"
             aria-label="Links do rodapé"
           >
             {COLUNAS.map((col) => (
-              <details key={col.titulo} className="group max-[480px]:border-b max-[480px]:border-white/10" open>
-                <summary
-                  className={cn(
-                    TITULO_COLUNA,
-                    "pointer-events-none cursor-default [&::-webkit-details-marker]:hidden",
-                    "max-[480px]:pointer-events-auto max-[480px]:m-0 max-[480px]:flex max-[480px]:cursor-pointer max-[480px]:justify-between max-[480px]:py-2.5",
-                    "max-[480px]:after:text-base max-[480px]:after:leading-none max-[480px]:after:text-green-400 max-[480px]:after:content-['+'] max-[480px]:group-open:after:content-['−']",
-                  )}
-                >
-                  {col.titulo}
-                </summary>
-                <ul className="m-0 grid list-none gap-1.5 p-0 max-[480px]:gap-1.5 max-[480px]:pb-2.5">
+              <div key={col.titulo} className="min-w-0">
+                <p className={TITULO_COLUNA}>{col.titulo}</p>
+                <ul className="m-0 grid list-none gap-1 p-0 sm:gap-1.5">
                   {col.itens.map((i) => (
                     <li key={i.rotulo}>
                       <Link href={i.href} className={LINK}>{i.rotulo}</Link>
                     </li>
                   ))}
                 </ul>
-              </details>
+              </div>
             ))}
           </nav>
 
-          {/* Contato */}
-          <address className="grid content-start gap-1.5 not-italic">
-            <span className={TITULO_COLUNA}>Contato</span>
+          {/* Contato: no celular os itens ficam em 2 colunas */}
+          <address className="grid content-start gap-1.5 not-italic max-[768px]:grid-cols-2 max-[768px]:gap-x-3 max-[768px]:gap-y-1.5">
+            <span className={cn(TITULO_COLUNA, "max-[768px]:col-span-2")}>Contato</span>
             <a href={linkWhatsApp()} target="_blank" rel="noopener noreferrer" className={cn(ITEM_CONTATO, "hover:text-green-400")}>
               <MessageCircle size={15} aria-hidden /> {CONTATO.whatsappExibicao}
             </a>
