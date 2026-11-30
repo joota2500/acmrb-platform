@@ -20,3 +20,14 @@ Tudo que é do banco de dados (Supabase / PostgreSQL) fica aqui.
 
 Crie um arquivo novo em `migrations/` com a data e hora na frente
 (ex.: `20261201100000_nome_curto.sql`). Nunca edite uma migration que já foi rodada no banco de verdade.
+
+## Autenticador (MFA) com conflito
+
+Se o login do painel não aceitar o Google Authenticator, há dois scripts
+prontos em `docs/mfa-limpeza.sql` (para rodar no SQL Editor, não pelo site):
+
+1. O primeiro apaga só cadastros inacabados (`unverified`) e é seguro.
+2. O segundo, opcional, apaga todos os fatores de **uma** conta (você
+   troca o e-mail placeholder). Isso remove o autenticador atual: no
+   próximo login aparece um QR novo para cadastrar de novo no iPhone.
+

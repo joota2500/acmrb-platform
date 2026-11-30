@@ -86,8 +86,11 @@ Quem abrir `/admin` sem estar logado vai para `endereço secreto em `ROTA_SECRET
    login do deus, `role = 'deus'`). Se não passar, a sessão é encerrada na hora e aparece a mesma mensagem de senha errada
    ("E-mail ou senha inválidos."), sem revelar se a conta existe.
 4. Acertos e erros entram no log de tentativas (aba Segurança do painel).
-5. Se a conta tem verificação em duas etapas (app autenticador), a tela `MfaPortao` pede o código de 6 dígitos antes de abrir o
-   `/admin`. (Quem ainda não ativou o app em "Minha conta" passa direto: a regra é a mesma de antes.)
+5. A verificação em duas etapas é obrigatória no painel: se a conta já tem um autenticador
+   confirmado, a tela `MfaPortao` pede só o código de 6 dígitos (nunca cadastra um segundo).
+   Se ainda não tem, mostra o QR para cadastrar um único app (Google Authenticator) e só então
+   abre o `/admin`. Em "Minha conta" o MFA aparece como obrigatório, sem botão para desligar.
+   Se houver conflito com um autenticador antigo, veja `docs/mfa-limpeza.sql`.
 6. Avisos de erro com SweetAlert2. "Esqueci minha senha" manda o link de redefinição com mensagem neutra.
 
 **Trocar o endereço do ADM DEUS:** mude **só** `SLUG_ACESSO_DEUS` em `src/constants/rotasAcesso.ts` (ex.: `"entrada-x7k2"`).

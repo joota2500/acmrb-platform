@@ -3,11 +3,11 @@
 /**
  * Portão de verificação em duas etapas (TOTP) do painel
  * ------------------------------------------------------------
- * Contas de admin e superiores precisam ter o app autenticador
+ * Contas de admin e superiores precisam de UM app autenticador
  * cadastrado e, depois, informar o código a cada sessão (aal2).
- * Se ainda não cadastrou, esta tela orienta o cadastro (QR + código)
- * em vez de barrar sem saída. Visitantes não passam por aqui.
- * Quem já cadastrou e a sessão ainda está em aal1 vê só o pedido do código.
+ * Se já existe um fator TOTP verificado, esta tela só pede o código
+ * (nunca cadastra um segundo). Se não existe, limpa cadastros
+ * inacabados e então gera UM QR + chave. Visitantes não passam por aqui.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -18,6 +18,13 @@ import { supabase } from "@/lib/supabase";
 import Button from "@/components/ui/Button";
 import { cn } from "@/utils/cn";
 import { esquemaCodigoMfa } from "@/lib/validacoes";
+import {
+  limparNaoVerificados,
+  listarFatores,
+  mensagemErroMfa,
+  renovarSessaoMfa,
+  totpVerificados,
+} from "@/lib/mfaPainel";
 
 type Estado = "verificando" | "cadastrar" | "pedir" | "ok" | "erro";
 
@@ -25,6 +32,7 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
   const [estado, setEstado] = useState<Estado>("verificando");
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
+  const [variosFatores, setVariosFatores] = useState(false);
   const [cadastro, setCadastro] = useState<{ id: string; qr: string; segredo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const form = useForm({
@@ -36,24 +44,30 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
 
   const checar = useCallback(async () => {
     setErro("");
+    setAviso("");
+    setVariosFatores(false);
+    setCadastro(null);
+    reset({ codigo: "" });
     setEstado("verificando");
     const [aal, fatores] = await Promise.all([
       supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-      supabase.auth.mfa.listFactors(),
+      listarFatores(),
     ]);
-    if (aal.error || fatores.error) {
-      setErro("Não foi possível verificar a segurança agora. Tente de novo, sem sair da conta.");
+    if (aal.error || fatores.erro || !fatores.lista) {
+      setErro(fatores.erro ?? mensagemErroMfa(aal.error, "listar"));
       setEstado("erro");
       return;
     }
-    const verificado = fatores.data?.totp.find((f) => f.status === "verified");
-    if (!verificado) {
+    const verificados = totpVerificados(fatores.lista);
+    if (verificados.length === 0) {
       setEstado("cadastrar");
       return;
     }
-    const precisaCodigo = aal.data?.nextLevel === "aal2" && aal.data.currentLevel !== "aal2";
-    setEstado(precisaCodigo ? "pedir" : "ok");
-  }, []);
+    setVariosFatores(verificados.length > 1);
+    // Com fator verificado, pede o código enquanto a sessão ainda está em aal1
+    // (não depende só de nextLevel, para não pular o desafio por engano).
+    setEstado(aal.data?.currentLevel === "aal2" ? "ok" : "pedir");
+  }, [reset]);
 
   useEffect(() => {
     void checar();
@@ -63,13 +77,31 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
     setOcupado(true);
     setErro("");
     try {
-      const { data: lista } = await supabase.auth.mfa.listFactors();
-      for (const f of lista?.all ?? []) {
-        if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+      const { lista, erro: erroLista } = await listarFatores();
+      if (erroLista || !lista) {
+        setErro(erroLista ?? mensagemErroMfa(null, "listar"));
+        return;
       }
-      const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `ACMRB ${Date.now()}` });
+      const verificados = totpVerificados(lista);
+      if (verificados.length > 0) {
+        // Já tem autenticador: nunca cria o segundo.
+        setCadastro(null);
+        setVariosFatores(verificados.length > 1);
+        setEstado("pedir");
+        setAviso("Esta conta já tem um autenticador. Digite o código de 6 dígitos do Google Authenticator.");
+        return;
+      }
+      const falhaLimpeza = await limparNaoVerificados(lista);
+      if (falhaLimpeza) {
+        setErro(falhaLimpeza);
+        return;
+      }
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: `ACMRB Painel ${Date.now()}`,
+      });
       if (error || !data) {
-        setErro("Não foi possível começar o cadastro. Confira se o MFA está ligado no Supabase (Authentication → MFA) e tente de novo.");
+        setErro(mensagemErroMfa(error, "cadastrar"));
         return;
       }
       setCadastro({ id: data.id, qr: data.totp.qr_code, segredo: data.totp.secret });
@@ -84,30 +116,50 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
     setErro("");
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: cadastro.id, code: dados.codigo.trim() });
     if (error) {
-      setErro("Código inválido ou expirado. Confira o horário do celular e o app autenticador.");
+      setErro(mensagemErroMfa(error, "verificar"));
       return;
     }
+    await renovarSessaoMfa();
     setCadastro(null);
-    setAviso("App autenticador cadastrado. Nas próximas entradas o painel vai pedir o código.");
+    setAviso("App autenticador cadastrado. Nas próximas entradas o painel vai pedir só o código.");
     setEstado("ok");
   }
 
   async function verificar(dados: { codigo: string }) {
     setErro("");
-    try {
-      const { data: fatores } = await supabase.auth.mfa.listFactors();
-      const fator = fatores?.totp.find((f) => f.status === "verified");
-      if (!fator) {
-        setEstado("cadastrar");
-        return;
-      }
-      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fator.id, code: dados.codigo.trim() });
-      if (error) throw error;
-      setEstado("ok");
-    } catch {
-      setErro("Código inválido ou expirado. Confira o app autenticador.");
+    const { lista, erro: erroLista } = await listarFatores();
+    if (erroLista || !lista) {
+      setErro(erroLista ?? mensagemErroMfa(null, "listar"));
+      return;
     }
+    const verificados = totpVerificados(lista);
+    if (verificados.length === 0) {
+      setCadastro(null);
+      setEstado("cadastrar");
+      setErro("Não encontramos um autenticador confirmado nesta conta. Você pode cadastrar o Google Authenticator agora.");
+      return;
+    }
+    // Sempre o fator verificado mais antigo (o original), nunca um cadastro inacabado.
+    const fator = verificados[0];
+    setVariosFatores(verificados.length > 1);
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fator.id, code: dados.codigo.trim() });
+    if (error) {
+      setErro(mensagemErroMfa(error, "verificar"));
+      return;
+    }
+    await renovarSessaoMfa();
+    setEstado("ok");
   }
+
+  const botaoSair = (
+    <button
+      type="button"
+      onClick={onSair}
+      className="mx-auto inline-flex cursor-pointer items-center gap-1.5 rounded-md text-xs font-semibold text-ink-muted hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm"
+    >
+      <LogOut size={15} aria-hidden="true" /> Sair e voltar
+    </button>
+  );
 
   if (estado === "ok") return <>{children}</>;
 
@@ -124,9 +176,7 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
           <h1 className="text-lg font-black text-ink">Não foi possível verificar</h1>
           <p className="text-sm leading-relaxed text-zinc-800">{erro}</p>
           <Button type="button" larguraTotal onClick={() => void checar()}>Tentar de novo</Button>
-          <button type="button" onClick={onSair} className="mx-auto inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand hover:underline">
-            <LogOut size={15} aria-hidden="true" /> Sair e voltar
-          </button>
+          {botaoSair}
         </div>
       ) : estado === "cadastrar" ? (
         <div className="flex w-full max-w-[28rem] flex-col gap-3 overflow-y-auto rounded-2xl border border-black/5 bg-white p-4 text-left shadow-pop sm:gap-4 sm:rounded-3xl sm:p-7">
@@ -137,7 +187,7 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
             <h1 className="text-lg font-black leading-tight tracking-tight text-ink sm:text-[1.3rem]">Ative o app autenticador</h1>
             <p className="mt-1.5 text-sm leading-relaxed text-zinc-800">
               Para entrar no painel, as contas de administrador precisam da verificação em duas etapas.
-              Cadastre um app (Google Authenticator, Authy ou Microsoft Authenticator) uma vez. Depois, a cada
+              Cadastre só um app (Google Authenticator no iPhone) uma vez. Depois, a cada
               entrada, o painel pede só o código de 6 dígitos. Sua senha continua valendo: nada é bloqueado sem
               um caminho para seguir.
             </p>
@@ -168,6 +218,9 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
               <Button type="submit" larguraTotal disabled={codigo.length !== 6 || isSubmitting} carregando={isSubmitting}>
                 Confirmar e entrar no painel
               </Button>
+              <Button type="button" variante="secundario" larguraTotal onClick={() => void checar()} disabled={isSubmitting || ocupado}>
+                Tentar de novo
+              </Button>
             </form>
           ) : (
             <>
@@ -175,11 +228,14 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
               <Button type="button" larguraTotal onClick={() => void iniciarCadastro()} carregando={ocupado} disabled={ocupado}>
                 Começar o cadastro
               </Button>
+              {erro && (
+                <Button type="button" variante="secundario" larguraTotal onClick={() => void checar()} disabled={ocupado}>
+                  Tentar de novo
+                </Button>
+              )}
             </>
           )}
-          <button type="button" onClick={onSair} className="mx-auto inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-brand hover:underline">
-            <LogOut size={15} aria-hidden="true" /> Sair e voltar
-          </button>
+          {botaoSair}
         </div>
       ) : (
         <form
@@ -191,9 +247,15 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
           </span>
           <div>
             <h1 className="text-lg font-black leading-tight tracking-tight text-ink sm:text-[1.3rem]">Verificação em duas etapas</h1>
-            <p className="mt-1 text-[0.78rem] leading-snug text-zinc-800 sm:text-[0.85rem]">Digite o código de 6 dígitos do seu app autenticador.</p>
+            <p className="mt-1 text-[0.78rem] leading-snug text-zinc-800 sm:text-[0.85rem]">Digite o código de 6 dígitos do seu Google Authenticator (a conta da ACMRB já cadastrada).</p>
           </div>
           {aviso && <p className="rounded-xl bg-brand-mint px-3 py-2 text-sm font-medium text-brand">{aviso}</p>}
+          {variosFatores && (
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-left text-[0.82rem] font-medium text-amber-900">
+              Há mais de um autenticador nesta conta. Use o código do app que você cadastrou primeiro.
+              Se não funcionar, saia, rode a limpeza de fatores em docs/mfa-limpeza.sql e cadastre de novo só o Google Authenticator do iPhone.
+            </p>
+          )}
           <input
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -217,13 +279,10 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
           <Button type="submit" larguraTotal className="h-10 sm:h-12" disabled={codigo.length !== 6 || isSubmitting} carregando={isSubmitting}>
             Verificar
           </Button>
-          <button
-            type="button"
-            onClick={onSair}
-            className="mx-auto inline-flex cursor-pointer items-center gap-1.5 rounded-md text-xs font-semibold text-ink-muted hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-sm"
-          >
-            <LogOut size={15} aria-hidden="true" /> Sair e voltar
-          </button>
+          <Button type="button" variante="secundario" larguraTotal className="h-10 sm:h-12" onClick={() => void checar()} disabled={isSubmitting}>
+            Tentar de novo
+          </Button>
+          {botaoSair}
         </form>
       )}
     </main>

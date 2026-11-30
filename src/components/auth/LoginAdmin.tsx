@@ -13,8 +13,8 @@
  *     no modo deus). Se não for: registra a falha, faz signOut e mostra
  *     a MESMA mensagem de senha errada (não revela se a conta existe).
  *  4. Deu certo: registra o acerto e atualiza ultimo_login.
- *  5. MfaPortao pede o código do app autenticador (se a conta tiver) e
- *     só então leva para /admin.
+ *  5. MfaPortao: se já existe um autenticador verificado, pede só o
+ *     código; se não existe, cadastra um (QR). Só então leva para /admin.
  * "Esqueci minha senha" envia o link de redefinição (mensagem neutra).
  * Avisos com SweetAlert2 (src/utils/alertas.ts).
  * Visual: igual à tela /login — duas colunas no computador e cartão

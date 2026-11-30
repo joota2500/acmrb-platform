@@ -7,7 +7,9 @@
  *   em admins juntos, para não perder o acesso ao painel).
  * - Enviar e-mail de redefinição de senha (com espera entre envios).
  * - Sair de todas as outras sessões.
- * - Verificação em duas etapas (app autenticador / TOTP).
+ * - Verificação em duas etapas: obrigatória nas contas do painel,
+ *   sem botão para desligar ou cadastrar outro autenticador aqui
+ *   (o cadastro acontece no login, e fica só um fator verificado).
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -17,8 +19,9 @@ import { Loader2, LogOut, Mail, MailCheck, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { chamarApi, ESPERA_EMAIL_SEG, urlRedefinir } from "@/services/apiAdmin";
 import Button from "@/components/ui/Button";
-import { esquemaTrocarEmail, esquemaCodigoMfa, type DadosTrocarEmail } from "@/lib/validacoes";
+import { esquemaTrocarEmail, type DadosTrocarEmail } from "@/lib/validacoes";
 import Captcha, { MSG_CAPTCHA, MSG_CAPTCHA_FALHOU, ehErroCaptcha, useCaptcha } from "@/components/ui/Captcha";
+import { totpVerificados } from "@/lib/mfaPainel";
 
 type Mostrar = (tipo: "sucesso" | "erro" | "aviso", mensagem: string) => void;
 
@@ -88,49 +91,20 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
     else mostrar("sucesso", "As outras sessões foram encerradas (podem levar até 1 hora para expirar por completo).");
   }
 
-  /* ---------- Duas etapas (TOTP) ---------- */
-  const [fatorAtivo, setFatorAtivo] = useState<string | null>(null);
-  const [cadastro, setCadastro] = useState<{ id: string; qr: string; segredo: string } | null>(null);
-  const [mfaOcupado, setMfaOcupado] = useState(false);
-  const mfaForm = useForm<{ codigo: string }>({
-    resolver: zodResolver(esquemaCodigoMfa),
-    defaultValues: { codigo: "" },
-  });
-  const codigo = mfaForm.watch("codigo");
+  /* ---------- Duas etapas (TOTP): só status, sem ativar/desligar ---------- */
+  const [fatorAtivo, setFatorAtivo] = useState(false);
+  const [variosFatores, setVariosFatores] = useState(false);
 
   const carregarFatores = useCallback(async () => {
     const { data } = await supabase.auth.mfa.listFactors();
-    setFatorAtivo(data?.totp.find((f) => f.status === "verified")?.id ?? null);
+    const verificados = totpVerificados(data ? { all: data.all ?? [], totp: data.totp ?? [] } : null);
+    setFatorAtivo(verificados.length > 0);
+    setVariosFatores(verificados.length > 1);
   }, []);
 
   useEffect(() => {
-    carregarFatores();
+    void carregarFatores();
   }, [carregarFatores]);
-
-  async function iniciarMfa() {
-    setMfaOcupado(true);
-    // Remove cadastros antigos não concluídos (o Supabase não deixa duplicar)
-    const { data: lista } = await supabase.auth.mfa.listFactors();
-    for (const f of lista?.all ?? []) {
-      if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
-    }
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `ACMRB ${Date.now()}` });
-    setMfaOcupado(false);
-    if (error || !data) return mostrar("erro", "Não foi possível iniciar. Verifique se o MFA está habilitado no Supabase.");
-    setCadastro({ id: data.id, qr: data.totp.qr_code, segredo: data.totp.secret });
-  }
-
-  async function confirmarMfa(dados: { codigo: string }) {
-    if (!cadastro) return;
-    setMfaOcupado(true);
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: cadastro.id, code: dados.codigo });
-    setMfaOcupado(false);
-    if (error) return mostrar("erro", "Código inválido. Confira o horário do celular e tente de novo.");
-    setCadastro(null);
-    mfaForm.reset({ codigo: "" });
-    mostrar("sucesso", "Verificação em duas etapas ativada. Ela será pedida em todo login.");
-    carregarFatores();
-  }
 
   return (
     <section className="bg-white rounded-3xl border border-black/5 p-5 sm:p-6 space-y-6 lg:col-span-2">
@@ -180,41 +154,23 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
         <h3 className="font-bold text-zinc-800 flex items-center gap-2">
           <ShieldCheck size={16} aria-hidden="true" /> Verificação em duas etapas
           <span className={`ml-1 text-xs px-2 py-0.5 rounded-full ${fatorAtivo ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-500"}`}>
-            {fatorAtivo ? "Ativa" : "Desativada"}
+            {fatorAtivo ? "Obrigatória e ativa" : "Obrigatória"}
           </span>
         </h3>
         <p className="text-sm text-zinc-800 mt-1 text-justify hyphens-auto" lang="pt-BR">
           O app autenticador é obrigatório para entrar no painel (administrador e ADM DEUS).
-          Visitantes do site não precisam. Use Google Authenticator, Authy ou Microsoft Authenticator.
+          Visitantes do site não precisam. Use o Google Authenticator no iPhone (um único app por conta).
         </p>
-
-        {fatorAtivo ? (
-          <p className="mt-3 rounded-xl bg-brand-mint px-3 py-2 text-sm font-medium text-brand">
-            Verificação em duas etapas ativa. Não é possível desligar nas contas do painel.
+        <p className="mt-3 rounded-xl bg-brand-mint px-3 py-2 text-sm font-medium text-brand">
+          {fatorAtivo
+            ? "Obrigatória e ativa. Não é possível desligar nas contas do painel."
+            : "Obrigatória. O cadastro do app é feito no login do painel (um único Google Authenticator). Não há botão para desligar."}
+        </p>
+        {variosFatores && (
+          <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+            Há mais de um autenticador nesta conta. O login usa o mais antigo. Se o código do iPhone não funcionar,
+            use a limpeza em docs/mfa-limpeza.sql e cadastre de novo só um app.
           </p>
-        ) : cadastro ? (
-          <form onSubmit={mfaForm.handleSubmit(confirmarMfa)} className="mt-3 flex flex-col sm:flex-row gap-4 sm:items-start" noValidate>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cadastro.qr} alt="QR code para o app autenticador" className="w-44 h-44 border rounded-2xl p-2 bg-white" />
-            <div className="space-y-3 flex-1">
-              <p className="text-sm text-zinc-600">1. Leia o QR code no app. Sem câmera? Digite a chave:</p>
-              <code className="block text-xs break-all bg-zinc-50 rounded-xl p-2">{cadastro.segredo}</code>
-              <p className="text-sm text-zinc-600">2. Digite o código de 6 dígitos:</p>
-              <input className={campo} inputMode="numeric" autoComplete="one-time-code" aria-label="Código de 6 dígitos"
-                aria-invalid={!!mfaForm.formState.errors.codigo}
-                {...mfaForm.register("codigo", { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); } })} />
-              {mfaForm.formState.errors.codigo && <p className="text-xs font-medium text-danger">{mfaForm.formState.errors.codigo.message}</p>}
-              <div className="flex gap-2 flex-wrap">
-                <Button type="submit" disabled={codigo.length !== 6 || mfaOcupado} carregando={mfaOcupado}>Confirmar</Button>
-                <button type="button" onClick={() => setCadastro(null)} className={`${botao} border border-zinc-200`}>Cancelar</button>
-              </div>
-            </div>
-          </form>
-        ) : (
-          <button type="button" onClick={iniciarMfa} disabled={mfaOcupado}
-            className={`${botao} mt-3 bg-[#1E3A34] text-white`}>
-            {mfaOcupado && <Loader2 size={16} className="animate-spin" />} Ativar
-          </button>
         )}
       </div>
     </section>
