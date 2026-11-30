@@ -71,3 +71,25 @@ export async function confirmar({
   });
   return r.isConfirmed;
 }
+
+/** Pede a senha da pessoa (SweetAlert2) e devolve o texto, ou null se cancelou. */
+export async function pedirSenha(titulo: string, mensagem?: Conteudo): Promise<string | null> {
+  const r = await Alerta.fire({
+    icon: "warning",
+    title: titulo,
+    html: mensagem,
+    input: "password",
+    inputPlaceholder: "Sua senha",
+    inputAttributes: { autocomplete: "current-password" },
+    showCancelButton: true,
+    focusCancel: true,
+    confirmButtonText: "Confirmar exclusão",
+    cancelButtonText: "Cancelar",
+    reverseButtons: true,
+    buttonsStyling: false,
+    customClass: { ...CLASSES, confirmButton: "swal-acmrb-perigo" },
+    inputValidator: (v) => (!v ? "Digite sua senha para confirmar." : undefined),
+  });
+  return r.isConfirmed && typeof r.value === "string" ? r.value : null;
+}
+

@@ -111,6 +111,12 @@ export const esquemaCpf = z
   .min(1, "Informe o CPF.")
   .refine(validarCPF, "CPF inválido. Confira os dígitos.");
 
+/** CPF opcional: vazio passa; só valida se a pessoa preencher. O cadastro NÃO exige CPF. */
+export const esquemaCpfOpcional = z
+  .string()
+  .trim()
+  .refine((v) => !v || validarCPF(v), "CPF inválido. Confira os dígitos.");
+
 export const esquemaCep = z
   .string()
   .trim()
@@ -171,6 +177,7 @@ export const esquemaCadastro = z
     email: esquemaEmail,
     senha: esquemaSenhaForte,
     confirmar: z.string().min(1, "Confirme a senha."),
+    aceitePrivacidade: z.literal(true, { errorMap: () => ({ message: "Para criar a conta, aceite a política de privacidade." }) }),
   })
   .refine((d) => d.senha === d.confirmar, { path: ["confirmar"], message: "As senhas não conferem." });
 

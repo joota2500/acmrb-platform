@@ -126,7 +126,7 @@ export default function LoginPage() {
   const modoRef = useRef(modo);
   modoRef.current = modo;
   const form = useForm({
-    defaultValues: { nome: "", telefone: "", cidade: "", nascimento: "", email: "", senha: "", confirmar: "" },
+    defaultValues: { nome: "", telefone: "", cidade: "", nascimento: "", email: "", senha: "", confirmar: "", aceitePrivacidade: false },
     resolver: async (valores, ctx, opts) => {
       const e = modoRef.current === "entrar" ? esquemaEntrar : modoRef.current === "recuperar" ? esquemaRecuperar : esquemaCadastro;
       return zodResolver(e)(valores, ctx, opts);
@@ -251,6 +251,8 @@ export default function LoginPage() {
           cidade: d.cidade,
           data_nascimento: d.nascimento,
           tipo: "visitante",
+          aceite_privacidade: true,
+          aceite_em: new Date().toISOString(),
         },
       },
     });
@@ -558,6 +560,29 @@ export default function LoginPage() {
                 <button type="button" className={cn(LINK, "-mt-0.5 cursor-pointer self-end")} onClick={() => trocarModo("recuperar")}>
                   Esqueci minha senha
                 </button>
+              )}
+
+              {modo === "cadastro" && passo === 2 && (
+                <div className="flex flex-col gap-1">
+                  <label className="flex items-start gap-2.5 text-sm leading-snug text-zinc-800">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 size-4 shrink-0 accent-brand"
+                      aria-invalid={!!erros.aceitePrivacidade || undefined}
+                      {...register("aceitePrivacidade")}
+                    />
+                    <span>
+                      Li e aceito a{" "}
+                      <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">
+                        política de privacidade
+                      </a>{" "}
+                      da ACMRB, que explica quais dados são guardados e os meus direitos (LGPD).
+                    </span>
+                  </label>
+                  {erros.aceitePrivacidade && (
+                    <p role="alert" className="text-xs font-medium text-danger">{erros.aceitePrivacidade}</p>
+                  )}
+                </div>
               )}
 
               {/* verificação anti-robô (some no passo 1 do cadastro; aparece só com o Turnstile configurado) */}

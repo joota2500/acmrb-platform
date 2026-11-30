@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { CheckCircle2, Mail, MessageCircle, Phone, Save } from "lucide-react";
+import { CheckCircle2, Download, Mail, MessageCircle, Phone, Save, Trash2 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Campo from "@/components/ui/Campo";
 import Input from "@/components/ui/Input";
@@ -27,11 +27,13 @@ import {
   CANAIS_CONTATO, carregarConta, esquemaConta, salvarConta, telefoneValido, type CanalContato, type ContaVisitante,
 } from "@/services/contaVisitante";
 import type { DadosConta } from "@/lib/validacoes";
+import { avisar, confirmar, pedirSenha } from "@/utils/alertas";
+import { chamarApi } from "@/services/apiAdmin";
 
 const ICONE_CANAL = { whatsapp: MessageCircle, ligacao: Phone, email: Mail } as const;
 
 export default function MinhaConta() {
-  const { user, perfil, loading } = useAuth();
+  const { user, perfil, loading, logout } = useAuth();
   const [conta, setConta] = useState<ContaVisitante | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
@@ -79,6 +81,47 @@ export default function MinhaConta() {
     }
   }
 
+
+  async function baixarMeusDados() {
+    try {
+      const json = await chamarApi("POST", "/api/conta/dados");
+      const blob = new Blob([JSON.stringify(json, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "meus-dados-acmrb.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      void avisar("Arquivo com os seus dados baixado.", "sucesso");
+    } catch (e) {
+      void avisar((e as Error).message, "erro");
+    }
+  }
+
+  async function excluirMinhaConta() {
+    const ok = await confirmar({
+      titulo: "Excluir sua conta?",
+      mensagem: "Isso apaga sua conta, os pedidos de coleta e as mensagens ligadas a ela. Esta ação não pode ser desfeita.",
+      textoConfirmar: "Continuar",
+      perigo: true,
+    });
+    if (!ok) return;
+    const senha = await pedirSenha(
+      "Confirme com sua senha",
+      "Digite a senha da conta para confirmar a exclusão. Sem a senha, nada é apagado.",
+    );
+    if (!senha) return;
+    try {
+      await chamarApi("POST", "/api/conta/excluir", { senha });
+      void avisar("Sua conta foi excluída.", "sucesso");
+      await logout();
+      window.location.href = "/";
+    } catch (e) {
+      void avisar((e as Error).message, "erro");
+    }
+  }
+
+
   if (carregando) return <Spinner centralizado />;
   if (!conta)
     return (
@@ -90,6 +133,7 @@ export default function MinhaConta() {
   const telOk = telefoneValido(telefone);
 
   return (
+    <>
     <Card espaco="grande" className="mx-auto max-w-3xl border-brand-mint p-5 sm:p-7">
       <form onSubmit={handleSubmit(salvar)} noValidate className="flex flex-col gap-4.5">
         <h2 className="text-left text-xl font-black text-brand-dark">Seus dados de contato</h2>
@@ -172,5 +216,25 @@ export default function MinhaConta() {
         </div>
       </form>
     </Card>
+
+    <Card className="mx-auto mt-6 max-w-3xl p-5 sm:p-7">
+      <h2 className="text-lg font-black text-ink">Seus dados (LGPD)</h2>
+      <p className="mt-2 text-sm leading-relaxed text-zinc-800">
+        Você pode baixar uma cópia do que a ACMRB guarda sobre a sua conta, ou excluir a conta.
+        A exclusão apaga também pedidos de coleta e mensagens e não pode ser desfeita. Pedimos a
+        senha só para confirmar que é você. O aviso completo está na{" "}
+        <Link href="/privacidade" className="font-bold text-brand hover:underline">política de privacidade</Link>.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button type="button" variante="contorno" onClick={() => void baixarMeusDados()}>
+          <Download size={16} aria-hidden="true" /> Baixar meus dados
+        </Button>
+        <Button type="button" variante="perigo" onClick={() => void excluirMinhaConta()}>
+          <Trash2 size={16} aria-hidden="true" /> Excluir minha conta
+        </Button>
+      </div>
+    </Card>
+    </>
   );
 }
+

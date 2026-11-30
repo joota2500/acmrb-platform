@@ -31,6 +31,7 @@ import { chaves, erroDaConsulta } from "@/lib/consultas";
 import { CANAIS_CONTATO, linkLigar, linkWhats } from "@/services/contaVisitante";
 import { EVENTO_CHAT_LIDO } from "@/hooks/useChatNaoLidas";
 import { mascaraTelefone } from "@/utils/validacao";
+import { mascararTelefone } from "@/services/visitantesAdmin";
 import { cn } from "@/utils/cn";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -270,7 +271,7 @@ export default function MensagensSection() {
                       )}
                       {aguardando(c) && <span className={cn(SELO, "bg-amber-50 text-amber-800")}><Clock size={11} aria-hidden="true" /> Aguardando resposta</span>}
                       {respondida(c) && <span className={cn(SELO, "bg-emerald-50 text-emerald-800")}><CheckCheck size={11} aria-hidden="true" /> Respondida</span>}
-                      {c.telefone && <span className={cn(SELO, "bg-surface-alt text-zinc-600")}><Phone size={11} aria-hidden="true" /> {mascaraTelefone(c.telefone)}</span>}
+                      {c.telefone && <span className={cn(SELO, "bg-surface-alt text-zinc-600")}><Phone size={11} aria-hidden="true" /> {mascararTelefone(c.telefone)}</span>}
                       {lugar && <span className={cn(SELO, "max-w-full bg-surface-alt text-zinc-600")}><MapPin size={11} aria-hidden="true" /> <span className="truncate">{lugar}</span></span>}
                     </div>
                   </div>
