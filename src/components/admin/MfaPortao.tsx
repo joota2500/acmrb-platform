@@ -16,6 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LogOut, ShieldCheck, Smartphone } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import Button from "@/components/ui/Button";
+import MarcaPainel from "@/components/auth/MarcaPainel";
 import { cn } from "@/utils/cn";
 import { esquemaCodigoMfa } from "@/lib/validacoes";
 import {
@@ -194,12 +195,13 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
   if (estado === "ok") return <>{children}</>;
 
   return (
-    <main className="relative isolate flex h-dvh items-center justify-center overflow-hidden bg-emerald-950 px-3 py-3 sm:p-6">
+    <main className="relative isolate flex h-dvh items-center justify-center overflow-hidden bg-linear-to-br from-emerald-950 via-brand-dark to-emerald-900 px-4 py-3 sm:p-6">
       <span aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 -z-10 size-64 rounded-full bg-emerald-500/20 blur-3xl" />
       {estado === "verificando" ? (
         <Loader2 className="animate-spin text-emerald-300" aria-label="Verificando segurança" />
       ) : estado === "erro" ? (
-        <div className="flex w-full max-w-[24rem] flex-col gap-3 rounded-2xl border border-black/5 bg-white p-5 text-center shadow-pop sm:rounded-3xl sm:p-7">
+        <div className="flex w-full max-w-[24rem] flex-col gap-3 rounded-3xl border border-white/20 bg-white p-5 text-center shadow-pop sm:p-7">
+          <MarcaPainel compacta />
           <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-mint text-leaf">
             <ShieldCheck size={22} aria-hidden="true" />
           </span>
@@ -209,7 +211,10 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
           {botaoSair}
         </div>
       ) : estado === "cadastrar" ? (
-        <div className="flex w-full max-w-[28rem] flex-col gap-3 overflow-y-auto rounded-2xl border border-black/5 bg-white p-4 text-left shadow-pop sm:gap-4 sm:rounded-3xl sm:p-7">
+        <div className="flex w-full max-w-[28rem] flex-col gap-3 overflow-y-auto rounded-3xl border border-white/20 bg-white p-4 text-left shadow-pop sm:gap-4 sm:p-7">
+          <div className="flex justify-center">
+            <MarcaPainel compacta />
+          </div>
           <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-mint text-leaf">
             <Smartphone size={22} aria-hidden="true" />
           </span>
@@ -270,9 +275,10 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
       ) : (
         <form
           onSubmit={handleSubmit(verificar)} noValidate
-          className="flex w-full max-w-[24rem] flex-col gap-2.5 rounded-2xl border border-black/5 bg-white p-4 text-center shadow-pop sm:gap-3.5 sm:rounded-3xl sm:p-7"
+          className="flex w-full max-w-[24rem] flex-col gap-2.5 rounded-3xl border border-white/20 bg-white p-4 text-center shadow-pop sm:gap-3.5 sm:p-7"
         >
-          <span className="mx-auto grid size-10 place-items-center rounded-xl bg-brand-mint text-leaf sm:size-12 sm:rounded-2xl">
+          <MarcaPainel compacta />
+          <span className="mx-auto grid size-11 place-items-center rounded-2xl bg-brand-mint text-leaf sm:size-12">
             <ShieldCheck size={22} aria-hidden="true" />
           </span>
           <div>

@@ -26,12 +26,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Crown, Eye, EyeOff, Fingerprint, Leaf, Loader2, Lock, Mail, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowLeft, Crown, Eye, EyeOff, Fingerprint, Loader2, Lock, Mail, ShieldCheck, Smartphone } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Captcha, { MSG_CAPTCHA, MSG_CAPTCHA_RECUSADO, ehErroCaptcha, useCaptcha } from "@/components/ui/Captcha";
 import Input from "@/components/ui/Input";
 import MfaPortao from "@/components/admin/MfaPortao";
+import MarcaPainel from "@/components/auth/MarcaPainel";
 import { supabase } from "@/lib/supabase";
 import { podeTentar, registrarResultado } from "@/services/loginSeguro";
 import { ESPERA_EMAIL_SEG, urlRedefinir } from "@/services/apiAdmin";
@@ -202,7 +203,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
     // Computador (lg): duas colunas na altura exata da tela, sem rolagem.
     // Celular/tablet: só o cartão, compacto para caber em 100dvh (sem rolagem).
     <main
-      className="flex h-dvh flex-col overflow-hidden bg-emerald-950 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:bg-surface-alt"
+      className="flex h-dvh flex-col overflow-hidden bg-linear-to-br from-emerald-950 via-brand-dark to-emerald-900 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:bg-surface-alt"
       lang="pt-BR"
     >
       {/* ===== Painel da marca (só no computador) ===== */}
@@ -216,15 +217,9 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
 
         <Link
           href="/"
-          className="inline-flex w-fit items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="inline-flex w-fit items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          <span className="grid size-11 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-            <Leaf size={22} aria-hidden="true" />
-          </span>
-          <span className="leading-tight">
-            <span className="block text-lg font-black tracking-tight">Reciclaê</span>
-            <span className="block text-xs font-semibold text-emerald-100">ACMRB · Painel administrativo</span>
-          </span>
+          <MarcaPainel clara />
         </Link>
 
         <div className="max-w-md">
@@ -268,43 +263,40 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
         {/* brilho de fundo do celular/tablet (no computador o painel da marca faz esse papel) */}
         <span aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 -z-10 size-64 rounded-full bg-emerald-500/20 blur-3xl lg:hidden" />
 
-        {/* topo do celular/tablet: voltar + marca */}
-        <div className="flex shrink-0 items-center justify-between px-3 pt-2 sm:px-6 sm:pt-5 lg:hidden">
-          <Link href="/" className="inline-flex items-center gap-1 rounded-md text-xs font-semibold text-emerald-200 hover:text-white hover:underline sm:text-sm">
+        {/* topo do celular/tablet: logo + voltar discreto */}
+        <div className="flex shrink-0 flex-col items-center gap-1.5 px-4 pt-4 sm:px-6 sm:pt-6 lg:hidden">
+          <MarcaPainel clara />
+          <Link href="/" className="inline-flex items-center gap-1 rounded-md text-[0.7rem] font-semibold text-emerald-200/90 hover:text-white hover:underline sm:text-sm">
             <ArrowLeft size={14} aria-hidden="true" /> Voltar ao site
           </Link>
-          <span className="inline-flex items-center gap-1 text-[0.65rem] font-extrabold tracking-[0.14em] text-emerald-300 sm:text-xs">
-            <Leaf size={13} aria-hidden="true" /> RECICLAÊ
-          </span>
         </div>
 
-        <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 sm:px-6 sm:py-8 lg:px-10 lg:py-6">
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-3 sm:px-6 sm:py-8 lg:px-10 lg:py-6">
           <section
-            className="w-full max-w-[26rem] rounded-2xl border border-black/5 bg-white p-3 shadow-pop sm:rounded-3xl sm:p-7 lg:shadow-[0_20px_50px_-24px_rgb(46_94_78/0.35)]"
+            className="w-full max-w-[26rem] rounded-3xl border border-white/20 bg-white p-4 shadow-pop sm:p-7 lg:border-black/5 lg:shadow-[0_20px_50px_-24px_rgb(46_94_78/0.35)]"
             aria-labelledby="login-adm-titulo"
           >
-            {/* cabeçalho em linha (ícone + textos) para ocupar pouca altura */}
-            <header className="flex items-center gap-2.5 sm:gap-3.5">
+            <header className="flex items-center gap-3 sm:gap-3.5">
               <span
                 className={cn(
-                  "grid size-9 shrink-0 place-items-center rounded-xl sm:size-12 sm:rounded-2xl",
+                  "grid size-11 shrink-0 place-items-center rounded-2xl sm:size-12",
                   modo === "deus" ? "bg-amber-100 text-amber-600" : "bg-brand-mint text-leaf",
                 )}
               >
-                <Icone size={20} aria-hidden="true" />
+                <Lock size={20} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <span className={cn("text-[0.62rem] font-bold uppercase tracking-widest sm:text-[0.66rem]", modo === "deus" ? "text-amber-600" : "text-leaf")}>
+                <span className={cn("text-[0.68rem] font-bold uppercase tracking-widest", modo === "deus" ? "text-amber-600" : "text-leaf")}>
                   {t.etiqueta}
                 </span>
-                <h1 id="login-adm-titulo" className="text-lg font-black leading-tight tracking-tight text-ink sm:text-[1.6rem]">
+                <h1 id="login-adm-titulo" className="text-xl font-black leading-tight tracking-tight text-ink sm:text-[1.6rem]">
                   {t.titulo}
                 </h1>
               </div>
             </header>
-            <p className="mt-1.5 text-[0.75rem] leading-snug text-zinc-800 sm:mt-2.5 sm:text-sm">{t.sub}</p>
+            <p className="mt-2 text-sm leading-snug text-zinc-800 sm:mt-2.5">{t.sub}</p>
 
-            <form onSubmit={handleSubmit(entrar)} className="mt-3 flex flex-col gap-2 sm:mt-5 sm:gap-3.5" noValidate>
+            <form onSubmit={handleSubmit(entrar)} className="mt-4 flex flex-col gap-3 sm:mt-5 sm:gap-3.5" noValidate>
               <div className="flex flex-col gap-1">
                 <label htmlFor="adm-email" className={ROTULO}>E-mail</label>
                 <div className="relative">
@@ -315,7 +307,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                     autoComplete="username"
                     inputMode="email"
                     placeholder="seu@email.com"
-                    className="h-10 pl-10 sm:h-11"
+                    className="h-11 pl-10 text-base"
                     invalido={!!errors.email}
                     aria-describedby={errors.email ? "adm-email-erro" : undefined}
                     {...register("email")}
@@ -333,7 +325,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                     type={ver ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Sua senha"
-                    className="h-10 pl-10 pr-12 sm:h-11"
+                    className="h-11 pl-10 pr-12 text-base"
                     invalido={!!errors.senha}
                     aria-describedby={errors.senha ? "adm-senha-erro" : undefined}
                     {...register("senha")}
@@ -353,7 +345,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
               {/* verificação anti-robô (aparece só com o Turnstile configurado) */}
               <Captcha controle={captcha} className="gap-1" />
 
-              <Button type="submit" larguraTotal carregando={isSubmitting} disabled={isSubmitting} className="h-10 sm:h-12">
+              <Button type="submit" larguraTotal carregando={isSubmitting} disabled={isSubmitting} className="h-11 sm:h-12">
                 Entrar
               </Button>
 
