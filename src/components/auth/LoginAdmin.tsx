@@ -21,7 +21,9 @@
  * bem compacto no celular (cabe em 390x844 sem rolagem, com captcha).
  */
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Crown, Eye, EyeOff, Fingerprint, Leaf, Loader2, Lock, Mail, ShieldCheck, Smartphone } from "lucide-react";
@@ -35,6 +37,7 @@ import { podeTentar, registrarResultado } from "@/services/loginSeguro";
 import { ESPERA_EMAIL_SEG, urlRedefinir } from "@/services/apiAdmin";
 import { avisar } from "@/utils/alertas";
 import { cn } from "@/utils/cn";
+import { esquemaEntrar, type DadosEntrar } from "@/lib/validacoes";
 
 type Modo = "admin" | "deus";
 
@@ -74,14 +77,16 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
   const t = TEXTOS[modo];
   const Icone = modo === "deus" ? Crown : ShieldCheck;
 
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
   const [ver, setVer] = useState(false);
-  const [enviando, setEnviando] = useState(false);
   const [entrou, setEntrou] = useState(false);
   const [recuperando, setRecuperando] = useState(false);
   const [espera, setEspera] = useState(0);
   const captcha = useCaptcha(); // "não sou um robô" (Turnstile)
+  const form = useForm<DadosEntrar>({
+    resolver: zodResolver(esquemaEntrar),
+    defaultValues: { email: "", senha: "" },
+  });
+  const { register, handleSubmit, getValues, formState: { errors, isSubmitting } } = form;
 
   // contagem entre envios do e-mail de recuperação
   useEffect(() => {
@@ -90,18 +95,13 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
     return () => clearTimeout(id);
   }, [espera]);
 
-  async function entrar(e: FormEvent) {
-    e.preventDefault();
-    const alvo = email.trim().toLowerCase();
-    if (!alvo || !senha) {
-      void avisar("Informe e-mail e senha.", "aviso");
-      return;
-    }
+  async function entrar(dados: DadosEntrar) {
+    const alvo = dados.email;
+    const senha = dados.senha;
     if (!captcha.pronto) {
       void avisar(MSG_CAPTCHA, "aviso");
       return;
     }
-    setEnviando(true);
     try {
       const liberado = await podeTentar("login", alvo);
       if (!liberado.ok) {
@@ -144,13 +144,11 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
       setEntrou(true);
     } catch {
       void avisar("Erro inesperado. Tente novamente.", "erro");
-    } finally {
-      setEnviando(false);
     }
   }
 
   async function recuperar() {
-    const alvo = email.trim().toLowerCase();
+    const alvo = getValues("email").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(alvo)) {
       void avisar("Digite o seu e-mail no campo acima e toque de novo em “Esqueci minha senha”.", "aviso");
       return;
@@ -306,7 +304,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
             </header>
             <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-soft sm:mt-2.5 sm:text-sm">{t.sub}</p>
 
-            <form onSubmit={entrar} className="mt-3 flex flex-col gap-2 sm:mt-5 sm:gap-3.5" noValidate>
+            <form onSubmit={handleSubmit(entrar)} className="mt-3 flex flex-col gap-2 sm:mt-5 sm:gap-3.5" noValidate>
               <div className="flex flex-col gap-1">
                 <label htmlFor="adm-email" className={ROTULO}>E-mail</label>
                 <div className="relative">
@@ -317,11 +315,13 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                     autoComplete="username"
                     inputMode="email"
                     placeholder="seu@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
                     className="h-10 pl-10 sm:h-11"
+                    invalido={!!errors.email}
+                    aria-describedby={errors.email ? "adm-email-erro" : undefined}
+                    {...register("email")}
                   />
                 </div>
+                {errors.email && <p id="adm-email-erro" className="text-xs font-medium text-danger">{errors.email.message}</p>}
               </div>
 
               <div className="flex flex-col gap-1">
@@ -333,9 +333,10 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                     type={ver ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Sua senha"
-                    value={senha}
-                    onChange={(e) => setSenha(e.target.value)}
                     className="h-10 pl-10 pr-12 sm:h-11"
+                    invalido={!!errors.senha}
+                    aria-describedby={errors.senha ? "adm-senha-erro" : undefined}
+                    {...register("senha")}
                   />
                   <button
                     type="button"
@@ -346,12 +347,13 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                     {ver ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                   </button>
                 </div>
+                {errors.senha && <p id="adm-senha-erro" className="text-xs font-medium text-danger">{errors.senha.message}</p>}
               </div>
 
               {/* verificação anti-robô (aparece só com o Turnstile configurado) */}
               <Captcha controle={captcha} className="gap-1" />
 
-              <Button type="submit" larguraTotal carregando={enviando} className="h-10 sm:h-12">
+              <Button type="submit" larguraTotal carregando={isSubmitting} disabled={isSubmitting} className="h-10 sm:h-12">
                 Entrar
               </Button>
 

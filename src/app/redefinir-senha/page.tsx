@@ -9,20 +9,26 @@
  */
 
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { RegrasSenha, senhaValida } from "@/components/ui/RegrasSenha";
+import { RegrasSenha } from "@/components/ui/RegrasSenha";
+import { esquemaRedefinirSenha } from "@/lib/validacoes";
 import Button from "@/components/ui/Button";
 
 type Estado = "carregando" | "pronto" | "invalido" | "concluido";
 
 export default function RedefinirSenhaPage() {
   const [estado, setEstado] = useState<Estado>("carregando");
-  const [senha, setSenha] = useState("");
-  const [confirmar, setConfirmar] = useState("");
-  const [erro, setErro] = useState("");
-  const [salvando, setSalvando] = useState(false);
+  const [erroGeral, setErroGeral] = useState("");
+  const form = useForm({
+    resolver: zodResolver(esquemaRedefinirSenha),
+    defaultValues: { senha: "", confirmar: "" },
+  });
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = form;
+  const senha = watch("senha");
 
   useEffect(() => {
     let ativo = true;
@@ -63,15 +69,10 @@ export default function RedefinirSenhaPage() {
     };
   }, []);
 
-  async function salvar(e: React.FormEvent) {
-    e.preventDefault();
-    setErro("");
-    if (!senhaValida(senha)) return setErro("A senha não atende aos requisitos.");
-    if (senha !== confirmar) return setErro("A confirmação não confere.");
-    setSalvando(true);
-    const { error } = await supabase.auth.updateUser({ password: senha });
-    setSalvando(false);
-    if (error) return setErro("Não foi possível salvar. O link pode ter expirado; peça um novo.");
+  async function salvar(dados: { senha: string; confirmar: string }) {
+    setErroGeral("");
+    const { error } = await supabase.auth.updateUser({ password: dados.senha });
+    if (error) return setErroGeral("Não foi possível salvar. O link pode ter expirado; peça um novo.");
     // Encerra a sessão de recuperação: o usuário entra de novo com a senha nova
     await supabase.auth.signOut();
     setEstado("concluido");
@@ -109,19 +110,21 @@ export default function RedefinirSenhaPage() {
         )}
 
         {estado === "pronto" && (
-          <form onSubmit={salvar} className="mt-6 space-y-4" noValidate>
+          <form onSubmit={handleSubmit(salvar)} className="mt-6 space-y-4" noValidate>
             <label className="block text-sm font-semibold text-zinc-700">
               Nova senha
-              <input className={campo} type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+              <input className={campo} type="password" autoComplete="new-password" aria-invalid={!!errors.senha} {...register("senha")} />
               <RegrasSenha senha={senha} />
+              {errors.senha && <p role="alert" className="text-xs font-medium text-danger">{errors.senha.message}</p>}
             </label>
             <label className="block text-sm font-semibold text-zinc-700">
               Confirmar nova senha
-              <input className={campo} type="password" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} />
+              <input className={campo} type="password" autoComplete="new-password" aria-invalid={!!errors.confirmar} {...register("confirmar")} />
+              {errors.confirmar && <p role="alert" className="text-xs font-medium text-danger">{errors.confirmar.message}</p>}
             </label>
-            {erro && <p role="alert" className="text-sm text-red-600">{erro}</p>}
-            <Button type="submit" disabled={salvando} className="w-full">
-              {salvando ? "Salvando..." : "Salvar nova senha"}
+            {erroGeral && <p role="alert" className="text-sm text-red-600">{erroGeral}</p>}
+            <Button type="submit" disabled={isSubmitting} carregando={isSubmitting} className="w-full">
+              {isSubmitting ? "Salvando..." : "Salvar nova senha"}
             </Button>
           </form>
         )}

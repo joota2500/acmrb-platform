@@ -10,7 +10,8 @@
  */
 
 import { NextResponse } from "next/server";
-import { auditar, autorizar, emailEmUso, emailValido, erro, senhaConfere, trocarEmail } from "@/lib/supabaseServidor";
+import { auditar, autorizar, emailEmUso, erro, senhaConfere, trocarEmail } from "@/lib/supabaseServidor";
+import { esquemaTrocarEmail, mensagemZod } from "@/lib/validacoes";
 
 export const runtime = "nodejs";
 
@@ -20,10 +21,10 @@ export async function POST(req: Request) {
   const { admin, ator } = r;
 
   const corpo = await req.json().catch(() => ({}));
-  const novo = String(corpo.novoEmail ?? "").trim().toLowerCase();
-  const senha = String(corpo.senhaAtual ?? "");
-
-  if (!emailValido(novo)) return erro("E-mail inválido.", 400);
+  const v = esquemaTrocarEmail.safeParse(corpo);
+  if (!v.success) return erro(mensagemZod(v.error), 400);
+  const novo = v.data.novoEmail;
+  const senha = v.data.senhaAtual;
   if (novo === ator.email.toLowerCase()) return erro("O novo e-mail é igual ao atual.", 400);
   if (!senha || !(await senhaConfere(ator.email, senha))) return erro("Senha atual incorreta.", 401);
   if (await emailEmUso(admin, novo, ator.authId)) return erro("Este e-mail já está em uso.", 409);

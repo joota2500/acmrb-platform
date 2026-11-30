@@ -13,7 +13,9 @@
  * Visual: Tailwind (balões, cabeçalho interno e caixa de envio fixa).
  */
 
-import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, CheckCheck, MessageCircle, Send } from "lucide-react";
 import Spinner from "@/components/ui/Spinner";
 import { cn } from "@/utils/cn";
@@ -23,6 +25,7 @@ import {
   type LadoChat, type MensagemChat,
 } from "@/services/chatGeral";
 import { EVENTO_CHAT_LIDO } from "@/hooks/useChatNaoLidas";
+import { esquemaFormChat } from "@/lib/validacoes";
 
 interface Props {
   conversaId: string;
@@ -43,12 +46,17 @@ type MsgTela = MensagemChat & { pendente?: boolean };
 
 export default function ChatGeral({ conversaId, usuarioId, lado, nome, vazio, className, alturaLista, atalhos }: Props) {
   const [msgs, setMsgs] = useState<MsgTela[]>([]);
-  const [texto, setTexto] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const listaRef = useRef<HTMLDivElement>(null);
   const campoRef = useRef<HTMLTextAreaElement>(null);
   const qtdRef = useRef(0);
+  const { register, handleSubmit, setValue, watch, reset, formState: { errors, isSubmitting } } = useForm({
+    resolver: zodResolver(esquemaFormChat),
+    defaultValues: { texto: "" },
+  });
+  const textoReg = register("texto");
+  const texto = watch("texto");
 
   const carregar = useCallback(async () => {
     try {
@@ -94,9 +102,8 @@ export default function ChatGeral({ conversaId, usuarioId, lado, nome, vazio, cl
     }
   }, [msgs]);
 
-  async function enviar(e: FormEvent) {
-    e.preventDefault();
-    const t = texto.trim();
+  async function enviar(dados: { texto: string }) {
+    const t = dados.texto.trim();
     if (!t) return;
     // Envio otimista: aparece na hora com ✓ (pendente)
     const temp: MsgTela = {
@@ -104,20 +111,20 @@ export default function ChatGeral({ conversaId, usuarioId, lado, nome, vazio, cl
       texto: t, created_at: new Date().toISOString(), lida_em: null, pendente: true,
     };
     setMsgs((m) => [...m, temp]);
-    setTexto("");
+    reset({ texto: "" });
     try {
       await enviarMensagemChat(conversaId, usuarioId, lado, nome, t);
       setMsgs((m) => m.filter((x) => x.id !== temp.id));
       await carregar();
     } catch (err) {
       setMsgs((m) => m.filter((x) => x.id !== temp.id));
-      setTexto(t);
+      setValue("texto", t, { shouldDirty: true });
       setErro((err as Error).message);
     }
   }
 
   function usarAtalho(frase: string) {
-    setTexto(frase);
+    setValue("texto", frase, { shouldDirty: true });
     // foca o campo pra pessoa conferir antes de enviar
     campoRef.current?.focus();
   }
@@ -225,22 +232,26 @@ export default function ChatGeral({ conversaId, usuarioId, lado, nome, vazio, cl
 
       {/* caixa de envio sempre visível no rodapé do chat */}
       <form
-        className="flex shrink-0 items-end gap-2 border-t border-zinc-200/80 bg-white p-2.5 sm:gap-2.5 sm:p-3"
-        onSubmit={enviar}
+        className="flex shrink-0 flex-wrap items-end gap-2 border-t border-zinc-200/80 bg-white p-2.5 sm:gap-2.5 sm:p-3"
+        onSubmit={handleSubmit(enviar)}
+        noValidate
       >
         <label htmlFor={`cg-${conversaId}`} className="sr-only">
           Mensagem
         </label>
         <textarea
           id={`cg-${conversaId}`}
-          ref={campoRef}
           rows={1}
           maxLength={2000}
-          value={texto}
           placeholder="Digite uma mensagem"
           // text-ink + color-scheme light: no modo escuro do celular a letra não fica branca no fundo branco
           className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-[1.3rem] border border-zinc-200 bg-white px-3.5 py-2.5 text-base leading-snug text-ink caret-ink outline-none [color-scheme:light] [field-sizing:content] placeholder:text-ink-muted focus:border-brand focus:shadow-focus sm:min-h-12 sm:text-[0.95rem]"
-          onChange={(e) => setTexto(e.target.value)}
+          aria-invalid={!!errors.texto}
+          {...textoReg}
+          ref={(el) => {
+            textoReg.ref(el);
+            campoRef.current = el;
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
@@ -251,11 +262,12 @@ export default function ChatGeral({ conversaId, usuarioId, lado, nome, vazio, cl
         <button
           type="submit"
           className="mb-px flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:enabled:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-45 sm:size-12"
-          disabled={!texto.trim()}
+          disabled={!texto.trim() || isSubmitting}
           aria-label="Enviar mensagem"
         >
           <Send size={18} aria-hidden="true" />
         </button>
+        {errors.texto && <p className="basis-full m-0 px-1 text-xs font-medium text-danger" role="alert">{errors.texto.message}</p>}
       </form>
     </section>
   );

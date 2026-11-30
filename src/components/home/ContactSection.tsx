@@ -15,7 +15,9 @@
  * Responsivo: canais em 1/2/4 colunas; formulário e mapa lado a lado no desktop.
  */
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -50,6 +52,7 @@ import {
   linkWhatsApp,
 } from "@/constants/contato";
 import { cn } from "@/utils/cn";
+import { esquemaContato, type DadosContato } from "@/lib/validacoes";
 import FaixaCta from "./FaixaCta";
 import TituloSecao from "./TituloSecao";
 
@@ -75,19 +78,21 @@ type Assunto = (typeof ASSUNTOS)[number];
 
 const MSG_PADRAO = "Olá, ACMRB! Vim pelo site e gostaria de mais informações.";
 
-type Erros = Partial<Record<"nome" | "assunto" | "mensagem", string>>;
-
 export default function ContactSection() {
   const [copiado, setCopiado] = useState(false);
-  const [nome, setNome] = useState("");
-  const [assunto, setAssunto] = useState<Assunto | "">("");
-  const [mensagem, setMensagem] = useState("");
-  const [canal, setCanal] = useState<"whatsapp" | "email">("whatsapp");
-  const [erros, setErros] = useState<Erros>({});
   const [enviado, setEnviado] = useState(false);
   // Só quem tem conta (visitante ou admin) envia mensagem pelo formulário
   const { user } = useAuth();
   const [precisaLogin, setPrecisaLogin] = useState(false);
+
+  const form = useForm<DadosContato>({
+    resolver: zodResolver(esquemaContato),
+    defaultValues: { nome: "", assunto: "", mensagem: "", canal: "whatsapp" },
+  });
+  const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = form;
+  const assunto = watch("assunto");
+  const mensagem = watch("mensagem");
+  const canal = watch("canal");
 
   const aparecer = useAparecer();
 
@@ -101,32 +106,15 @@ export default function ContactSection() {
     }
   }
 
-  function validar(): Erros {
-    const e: Erros = {};
-    if (nome.trim().length < 2) e.nome = "Informe seu nome (mínimo 2 letras).";
-    if (!assunto) e.assunto = "Escolha um assunto.";
-    if (mensagem.trim().length < 10) e.mensagem = "Escreva uma mensagem com pelo menos 10 caracteres.";
-    if (mensagem.length > 1500) e.mensagem = "A mensagem pode ter no máximo 1500 caracteres.";
-    return e;
-  }
-
-  function enviar(ev: FormEvent) {
-    ev.preventDefault();
+  function enviar(dados: DadosContato) {
     if (!user) {
       setPrecisaLogin(true);
       return;
     }
-    const e = validar();
-    setErros(e);
-    if (Object.keys(e).length) {
-      const primeiro = Object.keys(e)[0];
-      document.getElementById(`contato-${primeiro}`)?.focus();
-      return;
-    }
-    const titulo = `[Site ACMRB] ${assunto}`;
-    const texto = `Olá, ACMRB!\n\nNome: ${nome.trim()}\nAssunto: ${assunto}\n\n${mensagem.trim()}`;
-    const url = canal === "whatsapp" ? linkWhatsApp(`*${titulo}*\n\n${texto}`) : linkEmail(titulo, texto);
-    if (canal === "whatsapp") window.open(url, "_blank", "noopener,noreferrer");
+    const titulo = `[Site ACMRB] ${dados.assunto}`;
+    const texto = `Olá, ACMRB!\n\nNome: ${dados.nome.trim()}\nAssunto: ${dados.assunto}\n\n${dados.mensagem.trim()}`;
+    const url = dados.canal === "whatsapp" ? linkWhatsApp(`*${titulo}*\n\n${texto}`) : linkEmail(titulo, texto);
+    if (dados.canal === "whatsapp") window.open(url, "_blank", "noopener,noreferrer");
     else window.location.href = url;
     setEnviado(true);
   }
@@ -248,7 +236,10 @@ export default function ContactSection() {
               Nada é salvo no site: a mensagem é montada e aberta no seu WhatsApp ou no seu e-mail para você enviar.
             </p>
 
-            <form className="mt-6 flex flex-col gap-5" onSubmit={enviar} noValidate>
+            <form className="mt-6 flex flex-col gap-5" onSubmit={(e) => {
+                if (!user) { e.preventDefault(); setPrecisaLogin(true); return; }
+                void handleSubmit(enviar)(e);
+              }} noValidate>
               {/* Nome */}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="contato-nome" className="text-sm font-semibold text-ink">Seu nome</label>
@@ -257,13 +248,12 @@ export default function ContactSection() {
                   type="text"
                   autoComplete="name"
                   maxLength={80}
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  invalido={!!erros.nome}
-                  aria-describedby={erros.nome ? "contato-nome-erro" : undefined}
+                  invalido={!!errors.nome}
+                  aria-describedby={errors.nome ? "contato-nome-erro" : undefined}
                   placeholder="Nome ou empresa"
+                  {...register("nome")}
                 />
-                {erros.nome && <span id="contato-nome-erro" className="text-xs font-medium text-danger">{erros.nome}</span>}
+                {errors.nome && <span id="contato-nome-erro" className="text-xs font-medium text-danger">{errors.nome.message}</span>}
               </div>
 
               {/* Assunto (botões de escolha) */}
@@ -274,7 +264,7 @@ export default function ContactSection() {
                   className="flex flex-wrap gap-2"
                   role="radiogroup"
                   aria-labelledby="contato-assunto-legenda"
-                  aria-invalid={!!erros.assunto}
+                  aria-invalid={!!errors.assunto}
                   tabIndex={-1}
                 >
                   {ASSUNTOS.map((a) => (
@@ -283,14 +273,14 @@ export default function ContactSection() {
                       type="button"
                       role="radio"
                       aria-checked={assunto === a}
-                      onClick={() => setAssunto(a)}
+                      onClick={() => setValue("assunto", a, { shouldValidate: true })}
                       className={cn(opcao, assunto === a ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-brand-soft")}
                     >
                       {a}
                     </button>
                   ))}
                 </div>
-                {erros.assunto && <span className="text-xs font-medium text-danger">{erros.assunto}</span>}
+                {errors.assunto && <span className="text-xs font-medium text-danger">{errors.assunto.message}</span>}
               </fieldset>
 
               {/* Mensagem */}
@@ -300,14 +290,13 @@ export default function ContactSection() {
                   id="contato-mensagem"
                   rows={5}
                   maxLength={1500}
-                  value={mensagem}
-                  onChange={(e) => setMensagem(e.target.value)}
-                  invalido={!!erros.mensagem}
+                  invalido={!!errors.mensagem}
                   aria-describedby="contato-mensagem-info"
                   placeholder="Conte como podemos ajudar…"
+                  {...register("mensagem")}
                 />
-                <span id="contato-mensagem-info" className={cn("text-xs", erros.mensagem ? "font-medium text-danger" : "text-right text-ink-muted")}>
-                  {erros.mensagem ?? `${mensagem.length}/1500`}
+                <span id="contato-mensagem-info" className={cn("text-xs", errors.mensagem ? "font-medium text-danger" : "text-right text-ink-muted")}>
+                  {errors.mensagem?.message ?? `${mensagem.length}/1500`}
                 </span>
               </div>
 
@@ -316,17 +305,17 @@ export default function ContactSection() {
                 <legend className="mb-1 text-sm font-semibold text-ink">Enviar por</legend>
                 <div className="flex flex-wrap gap-2">
                   <label className={cn(opcao, "cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand", canal === "whatsapp" ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-brand-soft")}>
-                    <input type="radio" name="contato-canal" className="sr-only" checked={canal === "whatsapp"} onChange={() => setCanal("whatsapp")} />
+                    <input type="radio" className="sr-only" value="whatsapp" {...register("canal")} />
                     <MessageCircle size={16} aria-hidden="true" /> WhatsApp
                   </label>
                   <label className={cn(opcao, "cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand", canal === "email" ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:bg-brand-soft")}>
-                    <input type="radio" name="contato-canal" className="sr-only" checked={canal === "email"} onChange={() => setCanal("email")} />
+                    <input type="radio" className="sr-only" value="email" {...register("canal")} />
                     <Mail size={16} aria-hidden="true" /> E-mail
                   </label>
                 </div>
               </fieldset>
 
-              <Button type="submit" tamanho="grande" larguraTotal>
+              <Button type="submit" tamanho="grande" larguraTotal carregando={isSubmitting} disabled={isSubmitting}>
                 <Send size={17} aria-hidden="true" />
                 {canal === "whatsapp" ? "Abrir no WhatsApp" : "Abrir no e-mail"}
               </Button>

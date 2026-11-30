@@ -12,8 +12,9 @@
 
 import { NextResponse } from "next/server";
 import {
-  auditar, autorizar, emailEmUso, emailValido, erro, idAuth, senhaForte, trocarEmail,
+  auditar, autorizar, emailEmUso, erro, idAuth, trocarEmail,
 } from "@/lib/supabaseServidor";
+import { esquemaCriarAdmin, esquemaEmail, esquemaSenhaForte, mensagemZod } from "@/lib/validacoes";
 
 export const runtime = "nodejs";
 
@@ -23,14 +24,9 @@ export async function POST(req: Request) {
   const { admin, ator } = r;
 
   const corpo = await req.json().catch(() => ({}));
-  const nome = String(corpo.nome ?? "").trim();
-  const email = String(corpo.email ?? "").trim().toLowerCase();
-  const senha = String(corpo.senha ?? "");
-
-  if (nome.length < 3) return erro("Informe o nome completo.", 400);
-  if (!emailValido(email)) return erro("E-mail inválido.", 400);
-  if (!senhaForte(senha))
-    return erro("A senha temporária precisa ter 8+ caracteres, com maiúscula, minúscula e número.", 400);
+  const v = esquemaCriarAdmin.safeParse(corpo);
+  if (!v.success) return erro(mensagemZod(v.error), 400);
+  const { nome, email, senha } = v.data;
 
   const { count } = await admin.from("admins").select("id", { count: "exact", head: true }).eq("role", "admin");
   if ((count ?? 0) >= 1)
@@ -82,8 +78,9 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: true });
     }
     case "senha": {
-      const nova = String(corpo.novaSenha ?? "");
-      if (!senhaForte(nova)) return erro("A nova senha precisa ter 8+ caracteres, com maiúscula, minúscula e número.", 400);
+      const senhaOk = esquemaSenhaForte.safeParse(String(corpo.novaSenha ?? ""));
+      if (!senhaOk.success) return erro(mensagemZod(senhaOk.error), 400);
+      const nova = senhaOk.data;
       if (!authId) return erro("Usuário de acesso não encontrado.", 404);
       const { error } = await admin.auth.admin.updateUserById(authId, { password: nova });
       if (error) return erro("Não foi possível redefinir a senha.", 500);
@@ -91,8 +88,9 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: true });
     }
     case "email": {
-      const novo = String(corpo.novoEmail ?? "").trim().toLowerCase();
-      if (!emailValido(novo)) return erro("E-mail inválido.", 400);
+      const emailOk = esquemaEmail.safeParse(corpo.novoEmail);
+      if (!emailOk.success) return erro(mensagemZod(emailOk.error), 400);
+      const novo = emailOk.data;
       if (novo === alvo.email.toLowerCase()) return erro("O novo e-mail é igual ao atual.", 400);
       if (await emailEmUso(admin, novo, authId)) return erro("Este e-mail já está em uso.", 409);
       const falha = await trocarEmail(admin, alvo, novo);

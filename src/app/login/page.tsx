@@ -18,7 +18,9 @@
  * sem rolagem; o cadastro é feito em 2 passos (dados → senha).
  */
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -50,7 +52,6 @@ import { mascaraTelefone, somenteDigitos } from "@/utils/validacao";
 import { ESPERA_EMAIL_SEG, urlRedefinir } from "@/services/apiAdmin";
 import {
   MSG_CONTA_INVALIDA,
-  errosDoZod,
   esquemaCadastro,
   esquemaEntrar,
   esquemaRecuperar,
@@ -117,18 +118,24 @@ export default function LoginPage() {
   const captcha = useCaptcha(); // "não sou um robô" (Turnstile)
   const [carregando, setCarregando] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);
-  const [erros, setErros] = useState<ErrosCampos>({});
   const [verSenha, setVerSenha] = useState(false);
   const [espera, setEspera] = useState(0);
   const [passo, setPasso] = useState<1 | 2>(1); // passos do cadastro
 
-  const [nome, setNome] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [cidade, setCidade] = useState("");
-  const [nascimento, setNascimento] = useState("");
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [confirmar, setConfirmar] = useState("");
+  // o resolvedor muda com o modo (entrar / cadastro / recuperar)
+  const modoRef = useRef(modo);
+  modoRef.current = modo;
+  const form = useForm({
+    defaultValues: { nome: "", telefone: "", cidade: "", nascimento: "", email: "", senha: "", confirmar: "" },
+    resolver: async (valores, ctx, opts) => {
+      const e = modoRef.current === "entrar" ? esquemaEntrar : modoRef.current === "recuperar" ? esquemaRecuperar : esquemaCadastro;
+      return zodResolver(e)(valores, ctx, opts);
+    },
+  });
+  const { register, setValue, getValues, trigger, clearErrors, watch, formState: { errors } } = form;
+  const senha = watch("senha");
+  const erros: ErrosCampos = {};
+  for (const [k, v] of Object.entries(errors)) if (v?.message) erros[k] = String(v.message);
 
   // /login?modo=cadastro abre direto em "Criar conta"
   useEffect(() => {
@@ -145,30 +152,23 @@ export default function LoginPage() {
   function trocarModo(m: Modo) {
     setModo(m);
     setAviso(null);
-    setErros({});
-    setSenha("");
-    setConfirmar("");
+    clearErrors();
+    setValue("senha", "");
+    setValue("confirmar", "");
     setPasso(1);
   }
 
   // ---------- CADASTRO: passo 1 → passo 2 ----------
   // Usa o mesmo esquema zod do cadastro, mas só olha os campos do passo 1.
-  function avancarCadastro() {
-    const r = esquemaCadastro.safeParse({ nome, telefone, cidade, nascimento, email, senha, confirmar });
-    const errosPasso1: ErrosCampos = {};
-    if (!r.success) {
-      const todos = errosDoZod(r.error);
-      for (const k of CAMPOS_PASSO1) if (todos[k]) errosPasso1[k] = todos[k];
-    }
-    setErros(errosPasso1);
+  async function avancarCadastro() {
     setAviso(null);
-    if (Object.keys(errosPasso1).length === 0) setPasso(2);
+    const ok = await trigger([...CAMPOS_PASSO1]);
+    if (ok) setPasso(2);
   }
 
   // ---------- ENTRAR ----------
-  async function entrar() {
-    const r = esquemaEntrar.safeParse({ email, senha });
-    if (!r.success) return setErros(errosDoZod(r.error));
+  async function entrar(dados: { email: string; senha: string }) {
+    const r = { data: dados };
 
     // Proteção: bloqueio temporário depois de várias senhas erradas
     const liberado = await podeTentar("login", r.data.email);
@@ -231,15 +231,7 @@ export default function LoginPage() {
   }
 
   // ---------- CADASTRO ----------
-  async function cadastrar() {
-    const r = esquemaCadastro.safeParse({ nome, telefone, cidade, nascimento, email, senha, confirmar });
-    if (!r.success) {
-      const todos = errosDoZod(r.error);
-      // se o erro é de um campo do passo 1, volta para ele
-      if (CAMPOS_PASSO1.some((k) => todos[k])) setPasso(1);
-      return setErros(todos);
-    }
-    const d = r.data;
+  async function cadastrar(d: { nome: string; telefone: string; cidade: string; nascimento: string; email: string; senha: string }) {
 
     // Proteção: limite de cadastros por rede
     const liberado = await podeTentar("cadastro", d.email);
@@ -283,16 +275,14 @@ export default function LoginPage() {
   }
 
   // ---------- RECUPERAR ----------
-  async function recuperar() {
-    const r = esquemaRecuperar.safeParse({ email });
-    if (!r.success) return setErros(errosDoZod(r.error));
+  async function recuperar(email: string) {
     if (espera > 0) return;
-    const liberado = await podeTentar("recuperar", r.data.email);
+    const liberado = await podeTentar("recuperar", email);
     if (!liberado.ok) return setAviso({ tipo: "erro", texto: liberado.mensagem ?? "Muitos pedidos. Aguarde." });
     setEspera(ESPERA_EMAIL_SEG);
     const captchaToken = captcha.token;
     captcha.resetar();
-    const { error } = await supabase.auth.resetPasswordForEmail(r.data.email, { redirectTo: urlRedefinir(), captchaToken });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: urlRedefinir(), captchaToken });
     if (ehErroCaptcha(error)) {
       setEspera(0);
       return setAviso({ tipo: "erro", texto: MSG_CAPTCHA_RECUSADO });
@@ -300,7 +290,7 @@ export default function LoginPage() {
     if (error && /rate|limit/i.test(error.message)) {
       return setAviso({ tipo: "erro", texto: "Muitos envios em pouco tempo. Aguarde alguns minutos." });
     }
-    void registrarResultado("recuperar", r.data.email, !error);
+    void registrarResultado("recuperar", email, !error);
     // Mensagem neutra: não revela se o e-mail existe
     setAviso({ tipo: "sucesso", texto: "Se este e-mail tiver cadastro, você receberá um link para criar uma nova senha." });
   }
@@ -311,14 +301,20 @@ export default function LoginPage() {
     // no passo 1 do cadastro o Enter/botão só confere os dados e avança
     if (modo === "cadastro" && passo === 1) return avancarCadastro();
     setAviso(null);
-    setErros({});
+    const valido = await trigger();
+    if (!valido) {
+      const atuais = form.formState.errors;
+      if (modo === "cadastro" && CAMPOS_PASSO1.some((k) => atuais[k])) setPasso(1);
+      return;
+    }
     // "não sou um robô" precisa estar marcado (quando o captcha está ligado)
     if (!captcha.pronto) return setAviso({ tipo: "erro", texto: MSG_CAPTCHA });
+    const d = getValues();
     setCarregando(true);
     try {
-      if (modo === "entrar") await entrar();
-      else if (modo === "cadastro") await cadastrar();
-      else await recuperar();
+      if (modo === "entrar") await entrar({ email: d.email, senha: d.senha });
+      else if (modo === "cadastro") await cadastrar(d);
+      else await recuperar(d.email);
     } catch {
       setAviso({ tipo: "erro", texto: "Erro de conexão. Verifique sua internet e tente de novo." });
     } finally {
@@ -501,19 +497,19 @@ export default function LoginPage() {
               {/* ---- Cadastro, passo 1: dados pessoais ---- */}
               {modo === "cadastro" && passo === 1 && (
                 <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
-                  {campo("nome", "Nome completo", User, { type: "text", autoComplete: "name", maxLength: 100, value: nome, onChange: (e) => setNome(e.target.value), placeholder: "Seu nome e sobrenome" })}
-                  {campo("telefone", "Telefone", Phone, { type: "tel", inputMode: "numeric", autoComplete: "tel-national", value: telefone, onChange: (e) => setTelefone(mascaraTelefone(e.target.value)), placeholder: "(85) 98888-7777" })}
-                  {campo("nascimento", "Data de nascimento", CalendarDays, { type: "date", autoComplete: "bday", max: new Date().toISOString().slice(0, 10), value: nascimento, onChange: (e) => setNascimento(e.target.value) })}
-                  {campo("cidade", "Cidade", MapPin, { type: "text", autoComplete: "address-level2", maxLength: 80, value: cidade, onChange: (e) => setCidade(e.target.value), placeholder: "Ex.: Baturité" })}
+                  {campo("nome", "Nome completo", User, { type: "text", autoComplete: "name", maxLength: 100, placeholder: "Seu nome e sobrenome", ...register("nome") })}
+                  {campo("telefone", "Telefone", Phone, { type: "tel", inputMode: "numeric", autoComplete: "tel-national", placeholder: "(85) 98888-7777", ...register("telefone"), onChange: (e) => setValue("telefone", mascaraTelefone(e.target.value), { shouldDirty: true }) })}
+                  {campo("nascimento", "Data de nascimento", CalendarDays, { type: "date", autoComplete: "bday", max: new Date().toISOString().slice(0, 10), ...register("nascimento") })}
+                  {campo("cidade", "Cidade", MapPin, { type: "text", autoComplete: "address-level2", maxLength: 80, placeholder: "Ex.: Baturité", ...register("cidade") })}
                   <div className="sm:col-span-2">
-                    {campo("email", "E-mail", Mail, { type: "email", autoComplete: "email", inputMode: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "voce@email.com" })}
+                    {campo("email", "E-mail", Mail, { type: "email", autoComplete: "email", inputMode: "email", placeholder: "voce@email.com", ...register("email") })}
                   </div>
                 </div>
               )}
 
               {/* Entrar e Recuperar pedem o e-mail aqui */}
               {modo !== "cadastro" &&
-                campo("email", "E-mail", Mail, { type: "email", autoComplete: "email", inputMode: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "voce@email.com" })}
+                campo("email", "E-mail", Mail, { type: "email", autoComplete: "email", inputMode: "email", placeholder: "voce@email.com", ...register("email") })}
 
               {/* Senha: no Entrar e no passo 2 do cadastro */}
               {(modo === "entrar" || (modo === "cadastro" && passo === 2)) && (
@@ -527,8 +523,7 @@ export default function LoginPage() {
                         className={ENTRADA}
                         type={tipoSenha}
                         autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-                        value={senha}
-                        onChange={(e) => setSenha(e.target.value)}
+                        {...register("senha")}
                         aria-invalid={!!erros.senha}
                         aria-describedby={erros.senha ? "login-senha-erro" : modo === "cadastro" ? "login-senha-dica" : undefined}
                         placeholder="••••••••"
@@ -555,7 +550,7 @@ export default function LoginPage() {
                   </div>
 
                   {modo === "cadastro" &&
-                    campo("confirmar", "Confirmar senha", Lock, { type: tipoSenha, autoComplete: "new-password", value: confirmar, onChange: (e) => setConfirmar(e.target.value), placeholder: "Repita a senha" })}
+                    campo("confirmar", "Confirmar senha", Lock, { type: tipoSenha, autoComplete: "new-password", placeholder: "Repita a senha", ...register("confirmar") })}
                 </div>
               )}
 
@@ -582,7 +577,7 @@ export default function LoginPage() {
               </Button>
 
               {modo === "cadastro" && passo === 2 && (
-                <button type="button" className={cn(LINK, "cursor-pointer")} onClick={() => { setPasso(1); setErros({}); setAviso(null); }}>
+                <button type="button" className={cn(LINK, "cursor-pointer")} onClick={() => { setPasso(1); clearErrors(); setAviso(null); }}>
                   <ArrowLeft size={15} aria-hidden="true" /> Voltar aos meus dados
                 </button>
               )}

@@ -63,7 +63,7 @@ Combinado: termina um item, marca aqui com [x] e passa para o próximo.
 - [ ] 20. **Acabamento** — imagens com `next/image`, SEO (metadados e dados estruturados das páginas novas), PWA (instalar no celular) e revisão do responsivo em celular, tablet e notebook
 
 ### Back (servidor e banco)
-- [ ] 21. **Validação no servidor** — esquemas `zod` em todas as rotas `/api` (o navegador pode ser burlado) e regras de negócio no servidor
+- [x] 21. **Validação dos formulários e no servidor** — React Hook Form + `zod` (`src/lib/validacoes.ts`, mensagens em português). Formulários: login/cadastro/recuperar e redefinir senha do visitante, Minha conta, Segurança da conta (trocar e-mail e código MFA), contato, agendar coleta (validação por etapa + resumo), mensagens (texto aparado, máx. 2000) e login do admin (inclui o código MFA). Erros em vermelho abaixo de cada campo (`aria-invalid`); botão de envio desabilitado enquanto envia. No servidor, `zod` nas rotas `/api` que recebem esses dados de formulário (`/api/admin/conta/email`, `/api/admin/administradores` e `/api/admin/visitantes` criar/editar). As demais rotas (cron, analytics, geocodificar, dispositivo etc.) não foram reescritas porque não recebem esses campos. Captcha, Supabase e o fluxo MFA continuam iguais. A rota secreta do admin não foi alterada
 - [ ] 22. **Limite por usuário** — além do limite por rede, limite por conta logada nas rotas
 - [ ] 23. **Contas separadas no banco** — políticas por papel (visitante, admin, deus) e app autenticador obrigatório para o deus
 - [ ] 24. **CPF e documentos** — criptografia, arquivos em área privada e LGPD
@@ -87,7 +87,7 @@ Em ordem de prioridade:
 - [x] **Vercel Analytics + Speed Insights** — `<Analytics />` e `<SpeedInsights />` no layout principal (precisa ligar no painel da Vercel)
 - [x] **Sonner** — os avisos rápidos (toast) do site agora são do Sonner; o jeito de usar (`aviso()`, `useToast()`, `avisar()`) continua o mesmo
 - [x] **Sentry** — código pronto, falta o DSN do João (`NEXT_PUBLIC_SENTRY_DSN` na Vercel). Avisa quando der erro no site em produção; sem a variável fica desligado. Versão mínima: sem source maps e sem token
-- [ ] **React Hook Form + zod** — formulários mais leves e com mensagens de erro bonitas (junto do item 21)
+- [x] **React Hook Form + zod** — `@hookform/resolvers` instalado (react-hook-form e zod já estavam no projeto). Esquemas em `src/lib/validacoes.ts` e formulários migrados no item 21
 - [ ] **TanStack Query no admin** — dados em cache que atualizam sozinhos
 - [x] **Recharts no painel de visitantes** — gráfico de cadastros/logins dos 30 dias e os tops (cidades, bairros, aparelhos, páginas) em barras do Recharts, com balão dos números ao passar o mouse/tocar
 - [x] **Leaflet** — o mapa do site já era Leaflet com OpenStreetMap (grátis, sem chave), carregado só no navegador, com popups e marcadores próprios (sem ícone quebrado) e liberado na CSP; o react-leaflet não foi necessário. Falta só o item 17 (cadastrar os pontos de entrega)

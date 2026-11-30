@@ -10,16 +10,23 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import Button from "@/components/ui/Button";
 import { cn } from "@/utils/cn";
+import { esquemaCodigoMfa } from "@/lib/validacoes";
 
 export default function MfaPortao({ children, onSair }: { children: React.ReactNode; onSair: () => void }) {
   const [estado, setEstado] = useState<"verificando" | "pedir" | "ok">("verificando");
-  const [codigo, setCodigo] = useState("");
   const [erro, setErro] = useState("");
-  const [enviando, setEnviando] = useState(false);
+  const form = useForm({
+    resolver: zodResolver(esquemaCodigoMfa),
+    defaultValues: { codigo: "" },
+  });
+  const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = form;
+  const codigo = watch("codigo");
 
   const checar = useCallback(async () => {
     const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -32,21 +39,17 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
     checar();
   }, [checar]);
 
-  async function verificar(e: React.FormEvent) {
-    e.preventDefault();
+  async function verificar(dados: { codigo: string }) {
     setErro("");
-    setEnviando(true);
     try {
       const { data: fatores } = await supabase.auth.mfa.listFactors();
       const fator = fatores?.totp.find((f) => f.status === "verified");
       if (!fator) return setEstado("ok");
-      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fator.id, code: codigo.trim() });
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fator.id, code: dados.codigo.trim() });
       if (error) throw error;
       setEstado("ok");
     } catch {
       setErro("Código inválido ou expirado. Confira o app autenticador.");
-    } finally {
-      setEnviando(false);
     }
   }
 
@@ -60,7 +63,7 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
         <Loader2 className="animate-spin text-emerald-300" aria-label="Verificando segurança" />
       ) : (
         <form
-          onSubmit={verificar}
+          onSubmit={handleSubmit(verificar)} noValidate
           className="flex w-full max-w-[24rem] flex-col gap-2.5 rounded-2xl border border-black/5 bg-white p-4 text-center shadow-pop sm:gap-3.5 sm:rounded-3xl sm:p-7"
         >
           <span className="mx-auto grid size-10 place-items-center rounded-xl bg-brand-mint text-leaf sm:size-12 sm:rounded-2xl">
@@ -71,25 +74,29 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
             <p className="mt-1 text-[0.78rem] leading-snug text-ink-soft sm:text-[0.85rem]">Digite o código de 6 dígitos do seu app autenticador.</p>
           </div>
           <input
-            value={codigo}
-            onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))}
             inputMode="numeric"
             autoComplete="one-time-code"
             autoFocus
             aria-label="Código de verificação"
-            aria-invalid={erro ? true : undefined}
+            aria-invalid={!!errors.codigo || !!erro || undefined}
             placeholder="000000"
+            {...register("codigo", {
+              onChange: (e) => setValue("codigo", e.target.value.replace(/\D/g, "").slice(0, 6)),
+            })}
             className={cn(
               "h-12 w-full rounded-control border bg-white pl-[0.5em] text-center text-xl font-black tracking-[0.5em] text-ink outline-none transition placeholder:text-zinc-300 focus:border-brand focus:shadow-focus sm:h-14 sm:text-2xl",
               erro ? "border-danger" : "border-line",
             )}
           />
+          {errors.codigo && (
+            <p role="alert" className="text-xs font-medium text-danger">{errors.codigo.message}</p>
+          )}
           {erro && (
             <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-[0.82rem] font-medium text-danger">
               {erro}
             </p>
           )}
-          <Button type="submit" larguraTotal className="h-10 sm:h-12" disabled={codigo.length !== 6} carregando={enviando}>
+          <Button type="submit" larguraTotal className="h-10 sm:h-12" disabled={codigo.length !== 6 || isSubmitting} carregando={isSubmitting}>
             Verificar
           </Button>
           <button

@@ -7,9 +7,11 @@
  * (bairro e contato_preferido; sem ela, salva só os campos antigos).
  */
 
-import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import { somenteDigitos } from "@/utils/validacao";
+import { esquemaConta, telefoneValido, type DadosConta } from "@/lib/validacoes";
+
+export { esquemaConta, telefoneValido, type DadosConta };
 
 export const CANAIS_CONTATO = { whatsapp: "WhatsApp", ligacao: "Ligação", email: "E-mail" } as const;
 export type CanalContato = keyof typeof CANAIS_CONTATO;
@@ -23,29 +25,6 @@ export interface ContaVisitante {
   bairro: string | null;
   contato_preferido: CanalContato | null;
 }
-
-/**
- * Telefone brasileiro plausível: DDD válido (11–99) + 8 ou 9 dígitos,
- * celular começando com 9, e sem números repetidos (ex.: 00000-0000).
- */
-export function telefoneValido(v: string | null | undefined): boolean {
-  const d = somenteDigitos(v);
-  if (d.length !== 10 && d.length !== 11) return false;
-  if (Number(d.slice(0, 2)) < 11 || d[2] === "0") return false;
-  if (d.length === 11 && d[2] !== "9") return false;
-  if (/^(\d)\1+$/.test(d.slice(2))) return false;
-  return true;
-}
-
-export const esquemaConta = z
-  .object({
-    nome: z.string().trim().min(3, "Informe seu nome completo.").max(120),
-    telefone: z.string().trim().refine(telefoneValido, "Informe um telefone/WhatsApp válido com DDD."),
-    cidade: z.string().trim().min(2, "Informe sua cidade.").max(80),
-    bairro: z.string().trim().max(80).optional(),
-    contato_preferido: z.enum(["whatsapp", "ligacao", "email"]),
-  });
-export type DadosConta = z.infer<typeof esquemaConta>;
 
 let temColunasNovas: boolean | null = null;
 

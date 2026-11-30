@@ -13,7 +13,9 @@
  * Visual: Tailwind + ui (Input, Select, Textarea, Button, Spinner).
  */
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -30,11 +32,12 @@ import { mascaraTelefone } from "@/utils/validacao";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { geocodificar } from "@/services/apoiadoresAdmin";
-import { carregarConta, telefoneValido } from "@/services/contaVisitante";
+import { carregarConta } from "@/services/contaVisitante";
 import PedirLogin from "@/components/coletas/PedirLogin";
 import {
   dataBR, MATERIAIS_COLETA, PERIODOS, enviarFoto, esquemaSolicitacao, listarCalendario, validarFoto, type Periodo,
 } from "@/services/coletas";
+import { CAMPOS_COLETA_ETAPA, esquemaFormColeta, type DadosFormColeta } from "@/lib/validacoes";
 
 const MapaSeletor = dynamic(() => import("@/components/mapa/MapaSeletor"), {
   ssr: false,
@@ -73,26 +76,43 @@ export default function FormAgendarColeta() {
 
   const [etapa, setEtapa] = useState(1);
   const [bairros, setBairros] = useState<string[]>([]);
-  const [endereco, setEndereco] = useState("");
-  const [bairroSel, setBairroSel] = useState("");
-  const [bairroOutro, setBairroOutro] = useState("");
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
   const [geoMsg, setGeoMsg] = useState("");
   const [buscando, setBuscando] = useState(false);
   const [localizando, setLocalizando] = useState(false);
-  const [materiais, setMateriais] = useState<string[]>([]);
-  const [quantidade, setQuantidade] = useState("");
-  const [data, setData] = useState("");
-  const [periodo, setPeriodo] = useState<Periodo>("qualquer");
-  const [obs, setObs] = useState("");
-  const [telefone, setTelefone] = useState("");
   const [foto, setFoto] = useState<File | null>(null);
   const [previa, setPrevia] = useState("");
-  const [erros, setErros] = useState<Record<string, string>>({});
+  const [erroFoto, setErroFoto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erroGeral, setErroGeral] = useState("");
   const [sucessoId, setSucessoId] = useState<string | null>(null);
+
+  const form = useForm<DadosFormColeta>({
+    resolver: zodResolver(esquemaFormColeta),
+    defaultValues: {
+      endereco: "",
+      bairroSel: "",
+      bairroOutro: "",
+      bairro: "",
+      materiais: [],
+      quantidade: "",
+      data_preferida: "",
+      periodo: "qualquer",
+      observacoes: "",
+      telefone: "",
+    },
+  });
+  const { register, setValue, getValues, watch, trigger, formState: { errors } } = form;
+  const endereco = watch("endereco");
+  const bairroSel = watch("bairroSel");
+  const bairroOutro = watch("bairroOutro");
+  const materiais = watch("materiais");
+  const quantidade = watch("quantidade");
+  const data = watch("data_preferida");
+  const periodo = watch("periodo");
+  const obs = watch("observacoes");
+  const telefone = watch("telefone");
 
   // Bairros do calendário (se ainda não houver, só o campo "outro")
   useEffect(() => {
@@ -106,19 +126,30 @@ export default function FormAgendarColeta() {
     if (!user) return;
     carregarConta(user.id)
       .then((c) => {
-        if (c?.telefone) setTelefone(mascaraTelefone(c.telefone));
+        if (c?.telefone) setValue("telefone", mascaraTelefone(c.telefone));
       })
       .catch(() => undefined);
-  }, [user]);
+  }, [user, setValue]);
 
   useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
 
   const bairro = bairroSel === OUTRO || !bairros.length ? bairroOutro : bairroSel;
   const hoje = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
+  useEffect(() => {
+    setValue("bairro", bairro);
+  }, [bairro, setValue]);
+
+  function sincronizarBairro() {
+    const v = getValues();
+    const b = v.bairroSel === OUTRO || !bairros.length ? v.bairroOutro : v.bairroSel;
+    setValue("bairro", b);
+    return b;
+  }
+
   async function localizar() {
     if (endereco.trim().length < 5) {
-      setErros((e) => ({ ...e, endereco: "Digite a rua e o número antes de localizar." }));
+      form.setError("endereco", { type: "manual", message: "Digite a rua e o número antes de localizar." });
       return;
     }
     setBuscando(true);
@@ -165,64 +196,55 @@ export default function FormAgendarColeta() {
     if (previa) URL.revokeObjectURL(previa);
     setPrevia("");
     setFoto(null);
-    setErros((e) => ({ ...e, foto: "" }));
+    setErroFoto("");
     if (!f) return;
     const erro = validarFoto(f);
-    if (erro) return setErros((e) => ({ ...e, foto: erro }));
+    if (erro) return setErroFoto(erro);
     setFoto(f);
     setPrevia(URL.createObjectURL(f));
   }
 
-  function validarEtapa(n: number) {
-    const e: Record<string, string> = {};
-    if (n === 1) {
-      if (bairro.trim().length < 2) e.bairro = "Escolha ou informe o bairro.";
-      if (endereco.trim().length < 5) e.endereco = "Informe o endereço com rua e número.";
-    }
-    if (n === 2) {
-      if (!materiais.length) e.materiais = "Escolha pelo menos um tipo de material.";
-      if (!quantidade.trim()) e.quantidade = "Informe a quantidade aproximada.";
-    }
-    if (n === 3) {
-      if (data && data < hoje) e.data_preferida = "A data preferida não pode estar no passado.";
-      if (telefone.trim() && !telefoneValido(telefone)) e.telefone = "Informe um telefone/WhatsApp válido com DDD.";
-    }
-    setErros(e);
-    if (Object.keys(e).length) {
-      document.getElementById(`agc-${Object.keys(e)[0]}`)?.focus();
+  async function validarEtapa(n: number) {
+    sincronizarBairro();
+    const campos = CAMPOS_COLETA_ETAPA[n] ?? [];
+    const ok = await trigger(campos);
+    if (!ok) {
+      const errs = form.formState.errors;
+      const primeiro = campos.find((c) => errs[c]);
+      if (primeiro) document.getElementById(`agc-${primeiro}`)?.focus();
       return false;
     }
     return true;
   }
 
-  function avancar() {
-    if (!validarEtapa(etapa)) return;
+  async function avancar() {
+    if (!(await validarEtapa(etapa))) return;
     setEtapa((x) => Math.min(4, x + 1));
   }
 
-  async function enviar(ev: FormEvent) {
-    ev.preventDefault();
+  async function enviar() {
     if (!user || enviando) return;
-    if (!validarEtapa(1) || !validarEtapa(2) || !validarEtapa(3)) {
-      setEtapa(!bairro.trim() || endereco.trim().length < 5 ? 1 : !materiais.length || !quantidade ? 2 : 3);
+    const ok1 = await validarEtapa(1);
+    const ok2 = await validarEtapa(2);
+    const ok3 = await validarEtapa(3);
+    if (!ok1 || !ok2 || !ok3) {
+      setEtapa(!ok1 ? 1 : !ok2 ? 2 : 3);
       return;
     }
     setErroGeral("");
+    const v = getValues();
     // o telefone entra só no texto das observações (não cria coluna nova no banco)
-    const linhaTel = telefone.trim() ? `Telefone para contato: ${mascaraTelefone(telefone)}` : "";
-    const obsFinal = [obs.trim(), linhaTel].filter(Boolean).join("\n").slice(0, 1000) || null;
+    const linhaTel = v.telefone.trim() ? `Telefone para contato: ${mascaraTelefone(v.telefone)}` : "";
+    const obsFinal = [v.observacoes.trim(), linhaTel].filter(Boolean).join("\n").slice(0, 1000) || null;
     const r = esquemaSolicitacao.safeParse({
-      endereco, bairro, latitude: lat, longitude: lng, materiais, quantidade,
-      data_preferida: data || null, periodo, observacoes: obsFinal,
+      endereco: v.endereco, bairro: v.bairro, latitude: lat, longitude: lng,
+      materiais: v.materiais, quantidade: v.quantidade,
+      data_preferida: v.data_preferida || null, periodo: v.periodo, observacoes: obsFinal,
     });
     if (!r.success) {
-      const e: Record<string, string> = {};
-      for (const i of r.error.issues) e[String(i.path[0])] ??= i.message;
-      setErros(e);
       setErroGeral("Confira os dados destacados antes de enviar.");
       return;
     }
-    setErros({});
     setEnviando(true);
     try {
       const foto_path = foto ? await enviarFoto(user.id, foto) : null;
@@ -275,11 +297,11 @@ export default function FormAgendarColeta() {
             onClick={() => {
               setSucessoId(null);
               setEtapa(1);
-              setMateriais([]);
-              setQuantidade("");
-              setData("");
-              setPeriodo("qualquer");
-              setObs("");
+              setValue("materiais", []);
+              setValue("quantidade", "");
+              setValue("data_preferida", "");
+              setValue("periodo", "qualquer");
+              setValue("observacoes", "");
               setFoto(null);
               if (previa) URL.revokeObjectURL(previa);
               setPrevia("");
@@ -296,10 +318,13 @@ export default function FormAgendarColeta() {
     );
   }
 
-  const alternar = (m: string) => setMateriais((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]));
+  const alternar = (m: string) => {
+    const atual = getValues("materiais");
+    setValue("materiais", atual.includes(m) ? atual.filter((x) => x !== m) : [...atual, m], { shouldValidate: true, shouldDirty: true });
+  };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={enviar} noValidate>
+    <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void enviar(); }} noValidate>
       {/* indicador das etapas */}
       <ol className="grid grid-cols-4 gap-1 sm:gap-2" aria-label="Etapas do pedido">
         {ETAPAS.map((e) => {
@@ -334,7 +359,7 @@ export default function FormAgendarColeta() {
             <label className={CAMPO}>
               Bairro
               {bairros.length ? (
-                <Select id="agc-bairro" value={bairroSel} onChange={(e) => setBairroSel(e.target.value)} invalido={!!erros.bairro}>
+                <Select id="agc-bairro" invalido={!!errors.bairro} aria-describedby={errors.bairro ? "agc-bairro-erro" : undefined} {...register("bairroSel")}>
                   <option value="">Escolha o bairro…</option>
                   {bairros.map((b) => (
                     <option key={b} value={b}>
@@ -344,12 +369,12 @@ export default function FormAgendarColeta() {
                   <option value={OUTRO}>Outro bairro</option>
                 </Select>
               ) : (
-                <Input id="agc-bairro" value={bairroOutro} maxLength={80} onChange={(e) => setBairroOutro(e.target.value)} placeholder="Seu bairro" invalido={!!erros.bairro} />
+                <Input id="agc-bairro" maxLength={80} placeholder="Seu bairro" invalido={!!errors.bairro} aria-describedby={errors.bairro ? "agc-bairro-erro" : undefined} {...register("bairroOutro")} />
               )}
               {bairroSel === OUTRO && bairros.length > 0 && (
-                <Input value={bairroOutro} maxLength={80} onChange={(e) => setBairroOutro(e.target.value)} placeholder="Digite o bairro" aria-label="Nome do bairro" />
+                <Input maxLength={80} placeholder="Digite o bairro" aria-label="Nome do bairro" invalido={!!errors.bairro} {...register("bairroOutro")} />
               )}
-              {erros.bairro && <span className={ERRO}>{erros.bairro}</span>}
+              {errors.bairro && <span id="agc-bairro-erro" className={ERRO}>{errors.bairro.message}</span>}
             </label>
 
             <label className={CAMPO}>
@@ -357,20 +382,20 @@ export default function FormAgendarColeta() {
               <div className="flex gap-2">
                 <Input
                   id="agc-endereco"
-                  value={endereco}
                   maxLength={200}
                   autoComplete="street-address"
-                  onChange={(e) => setEndereco(e.target.value)}
                   placeholder="Ex.: Rua Kaolim, 252"
-                  invalido={!!erros.endereco}
+                  invalido={!!errors.endereco}
                   className="min-w-0 flex-1"
+                  aria-describedby={errors.endereco ? "agc-endereco-erro" : undefined}
+                  {...register("endereco")}
                 />
                 <Button variante="secundario" onClick={() => void localizar()} disabled={buscando} className="shrink-0 whitespace-nowrap">
                   {buscando ? <Spinner tamanho={16} /> : <LocateFixed size={16} aria-hidden="true" />}
                   <span className="max-sm:hidden">Localizar</span>
                 </Button>
               </div>
-              {erros.endereco && <span className={ERRO}>{erros.endereco}</span>}
+              {errors.endereco && <span id="agc-endereco-erro" className={ERRO}>{errors.endereco.message}</span>}
             </label>
           </div>
 
@@ -408,11 +433,11 @@ export default function FormAgendarColeta() {
                 );
               })}
             </div>
-            {erros.materiais && <span className={ERRO}>{erros.materiais}</span>}
+            {errors.materiais && <span id="agc-materiais-erro" className={ERRO} role="alert">{errors.materiais.message}</span>}
           </div>
           <label className={CAMPO}>
             Quantidade aproximada
-            <Select id="agc-quantidade" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} invalido={!!erros.quantidade}>
+            <Select id="agc-quantidade" invalido={!!errors.quantidade} aria-describedby={errors.quantidade ? "agc-quantidade-erro" : undefined} {...register("quantidade")}>
               <option value="">Escolha…</option>
               {QUANTIDADES.map((q) => (
                 <option key={q} value={q}>
@@ -420,7 +445,7 @@ export default function FormAgendarColeta() {
                 </option>
               ))}
             </Select>
-            {erros.quantidade && <span className={ERRO}>{erros.quantidade}</span>}
+            {errors.quantidade && <span id="agc-quantidade-erro" className={ERRO}>{errors.quantidade.message}</span>}
           </label>
         </fieldset>
       )}
@@ -432,8 +457,8 @@ export default function FormAgendarColeta() {
           <div className="grid gap-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <label className={CAMPO}>
               Data preferida (opcional)
-              <Input id="agc-data_preferida" type="date" min={hoje} value={data} onChange={(e) => setData(e.target.value)} invalido={!!erros.data_preferida} />
-              {erros.data_preferida && <span className={ERRO}>{erros.data_preferida}</span>}
+              <Input id="agc-data_preferida" type="date" min={hoje} invalido={!!errors.data_preferida} aria-describedby={errors.data_preferida ? "agc-data-erro" : undefined} {...register("data_preferida")} />
+              {errors.data_preferida && <span id="agc-data-erro" className={ERRO}>{errors.data_preferida.message}</span>}
             </label>
             <div className={CAMPO}>
               <span>Período</span>
@@ -441,7 +466,7 @@ export default function FormAgendarColeta() {
                 {(Object.keys(PERIODOS) as Periodo[]).map((p) => {
                   const Icone = ICONE_PERIODO[p];
                   return (
-                    <button key={p} type="button" role="radio" aria-checked={periodo === p} className={chip(periodo === p)} onClick={() => setPeriodo(p)}>
+                    <button key={p} type="button" role="radio" aria-checked={periodo === p} className={chip(periodo === p)} onClick={() => setValue("periodo", p, { shouldDirty: true })}>
                       <Icone size={15} aria-hidden="true" /> {PERIODOS[p]}
                     </button>
                   );
@@ -457,23 +482,26 @@ export default function FormAgendarColeta() {
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              value={telefone}
               maxLength={16}
-              onChange={(e) => setTelefone(mascaraTelefone(e.target.value))}
               placeholder="(85) 99999-9999"
-              invalido={!!erros.telefone}
+              invalido={!!errors.telefone}
+              aria-describedby={errors.telefone ? "agc-telefone-erro" : "agc-telefone-ajuda"}
+              {...register("telefone", {
+                onChange: (e) => setValue("telefone", mascaraTelefone(e.target.value), { shouldValidate: true }),
+              })}
             />
-            {erros.telefone ? (
-              <span className={ERRO}>{erros.telefone}</span>
+            {errors.telefone ? (
+              <span id="agc-telefone-erro" className={ERRO}>{errors.telefone.message}</span>
             ) : (
-              <span className="text-xs font-medium text-ink-muted">Já preenchemos com o da sua conta, se houver. Vale só para este pedido.</span>
+              <span id="agc-telefone-ajuda" className="text-xs font-medium text-ink-muted">Já preenchemos com o da sua conta, se houver. Vale só para este pedido.</span>
             )}
           </label>
 
           <label className={CAMPO}>
             Observações (opcional)
-            <Textarea id="agc-observacoes" rows={3} maxLength={1000} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: material separado na garagem; tocar o interfone." className="resize-y" />
+            <Textarea id="agc-observacoes" rows={3} maxLength={1000} placeholder="Ex.: material separado na garagem; tocar o interfone." className="resize-y" invalido={!!errors.observacoes} {...register("observacoes")} />
             <span className="self-end text-xs font-medium text-zinc-400">{obs.length}/1000</span>
+            {errors.observacoes && <span className={ERRO}>{errors.observacoes.message}</span>}
           </label>
 
           <div className={CAMPO}>
@@ -493,7 +521,7 @@ export default function FormAgendarColeta() {
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => escolherFoto(e.target.files?.[0] ?? null)} className="absolute inset-0 cursor-pointer opacity-0" />
               </label>
             )}
-            {erros.foto && <span className={ERRO}>{erros.foto}</span>}
+            {erroFoto && <span className={ERRO}>{erroFoto}</span>}
           </div>
         </fieldset>
       )}
@@ -554,7 +582,7 @@ export default function FormAgendarColeta() {
             Continuar
           </Button>
         ) : (
-          <Button type="submit" tamanho="grande" carregando={enviando} className="w-full sm:w-auto">
+          <Button type="submit" tamanho="grande" carregando={enviando} disabled={enviando} className="w-full sm:w-auto">
             {!enviando && <Send size={18} aria-hidden="true" />}
             {enviando ? "Enviando…" : "Enviar pedido de coleta"}
           </Button>

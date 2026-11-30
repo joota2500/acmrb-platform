@@ -11,11 +11,14 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LogOut, Mail, MailCheck, ShieldCheck, ShieldOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { chamarApi, ESPERA_EMAIL_SEG, urlRedefinir } from "@/services/apiAdmin";
 import { confirmar } from "@/utils/alertas";
 import Button from "@/components/ui/Button";
+import { esquemaTrocarEmail, esquemaCodigoMfa, type DadosTrocarEmail } from "@/lib/validacoes";
 import Captcha, { MSG_CAPTCHA, MSG_CAPTCHA_FALHOU, ehErroCaptcha, useCaptcha } from "@/components/ui/Captcha";
 
 type Mostrar = (tipo: "sucesso" | "erro" | "aviso", mensagem: string) => void;
@@ -42,27 +45,21 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
   onEmailTrocado: () => void;
 }) {
   /* ---------- Trocar e-mail ---------- */
-  const [novoEmail, setNovoEmail] = useState("");
-  const [senhaEmail, setSenhaEmail] = useState("");
-  const [trocando, setTrocando] = useState(false);
+  const emailForm = useForm<DadosTrocarEmail>({
+    resolver: zodResolver(esquemaTrocarEmail),
+    defaultValues: { novoEmail: "", senhaAtual: "" },
+  });
 
-  async function trocarEmail(e: React.FormEvent) {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(novoEmail.trim())) return mostrar("aviso", "E-mail inválido.");
-    if (!senhaEmail) return mostrar("aviso", "Informe sua senha atual.");
-    setTrocando(true);
+  async function trocarEmail(dados: DadosTrocarEmail) {
     try {
-      await chamarApi("POST", "/api/admin/conta/email", { novoEmail, senhaAtual: senhaEmail });
+      await chamarApi("POST", "/api/admin/conta/email", { novoEmail: dados.novoEmail, senhaAtual: dados.senhaAtual });
       // Renova o token para ele já carregar o e-mail novo (as regras do banco usam o e-mail)
       await supabase.auth.refreshSession();
-      setNovoEmail("");
-      setSenhaEmail("");
+      emailForm.reset({ novoEmail: "", senhaAtual: "" });
       mostrar("sucesso", "E-mail alterado. Use o novo e-mail no próximo login.");
       onEmailTrocado();
     } catch (err) {
       mostrar("erro", (err as Error).message);
-    } finally {
-      setTrocando(false);
     }
   }
 
@@ -95,8 +92,12 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
   /* ---------- Duas etapas (TOTP) ---------- */
   const [fatorAtivo, setFatorAtivo] = useState<string | null>(null);
   const [cadastro, setCadastro] = useState<{ id: string; qr: string; segredo: string } | null>(null);
-  const [codigo, setCodigo] = useState("");
   const [mfaOcupado, setMfaOcupado] = useState(false);
+  const mfaForm = useForm<{ codigo: string }>({
+    resolver: zodResolver(esquemaCodigoMfa),
+    defaultValues: { codigo: "" },
+  });
+  const codigo = mfaForm.watch("codigo");
 
   const carregarFatores = useCallback(async () => {
     const { data } = await supabase.auth.mfa.listFactors();
@@ -120,15 +121,14 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
     setCadastro({ id: data.id, qr: data.totp.qr_code, segredo: data.totp.secret });
   }
 
-  async function confirmarMfa(e: React.FormEvent) {
-    e.preventDefault();
+  async function confirmarMfa(dados: { codigo: string }) {
     if (!cadastro) return;
     setMfaOcupado(true);
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: cadastro.id, code: codigo });
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: cadastro.id, code: dados.codigo });
     setMfaOcupado(false);
     if (error) return mostrar("erro", "Código inválido. Confira o horário do celular e tente de novo.");
     setCadastro(null);
-    setCodigo("");
+    mfaForm.reset({ codigo: "" });
     mostrar("sucesso", "Verificação em duas etapas ativada. Ela será pedida em todo login.");
     carregarFatores();
   }
@@ -156,14 +156,18 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Trocar e-mail */}
-        <form onSubmit={trocarEmail} className="space-y-3" noValidate>
+        <form onSubmit={emailForm.handleSubmit(trocarEmail)} className="space-y-3" noValidate>
           <h3 className="font-bold text-zinc-800 flex items-center gap-2"><Mail size={16} aria-hidden="true" /> Trocar e-mail de acesso</h3>
-          <input className={campo} type="email" placeholder="novo@email.com" value={novoEmail}
-            aria-label="Novo e-mail" onChange={(e) => setNovoEmail(e.target.value)} />
+          <input className={campo} type="email" placeholder="novo@email.com"
+            aria-label="Novo e-mail" aria-invalid={!!emailForm.formState.errors.novoEmail}
+            {...emailForm.register("novoEmail")} />
+          {emailForm.formState.errors.novoEmail && <p className="text-xs font-medium text-danger">{emailForm.formState.errors.novoEmail.message}</p>}
           <input className={campo} type="password" placeholder="Senha atual" autoComplete="current-password"
-            aria-label="Senha atual" value={senhaEmail} onChange={(e) => setSenhaEmail(e.target.value)} />
-          <Button type="submit" disabled={trocando}>
-            {trocando && <Loader2 size={16} className="animate-spin" />} Trocar e-mail
+            aria-label="Senha atual" aria-invalid={!!emailForm.formState.errors.senhaAtual}
+            {...emailForm.register("senhaAtual")} />
+          {emailForm.formState.errors.senhaAtual && <p className="text-xs font-medium text-danger">{emailForm.formState.errors.senhaAtual.message}</p>}
+          <Button type="submit" disabled={emailForm.formState.isSubmitting} carregando={emailForm.formState.isSubmitting}>
+            Trocar e-mail
           </Button>
         </form>
 
@@ -208,7 +212,7 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
             <ShieldOff size={16} aria-hidden="true" /> Desativar
           </button>
         ) : cadastro ? (
-          <form onSubmit={confirmarMfa} className="mt-3 flex flex-col sm:flex-row gap-4 sm:items-start">
+          <form onSubmit={mfaForm.handleSubmit(confirmarMfa)} className="mt-3 flex flex-col sm:flex-row gap-4 sm:items-start" noValidate>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={cadastro.qr} alt="QR code para o app autenticador" className="w-44 h-44 border rounded-2xl p-2 bg-white" />
             <div className="space-y-3 flex-1">
@@ -216,9 +220,11 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
               <code className="block text-xs break-all bg-zinc-50 rounded-xl p-2">{cadastro.segredo}</code>
               <p className="text-sm text-zinc-600">2. Digite o código de 6 dígitos:</p>
               <input className={campo} inputMode="numeric" autoComplete="one-time-code" aria-label="Código de 6 dígitos"
-                value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                aria-invalid={!!mfaForm.formState.errors.codigo}
+                {...mfaForm.register("codigo", { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); } })} />
+              {mfaForm.formState.errors.codigo && <p className="text-xs font-medium text-danger">{mfaForm.formState.errors.codigo.message}</p>}
               <div className="flex gap-2 flex-wrap">
-                <Button type="submit" disabled={codigo.length !== 6 || mfaOcupado}>Confirmar</Button>
+                <Button type="submit" disabled={codigo.length !== 6 || mfaOcupado} carregando={mfaOcupado}>Confirmar</Button>
                 <button type="button" onClick={() => setCadastro(null)} className={`${botao} border border-zinc-200`}>Cancelar</button>
               </div>
             </div>

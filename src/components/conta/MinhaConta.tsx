@@ -9,7 +9,9 @@
  * Visual: Tailwind + ui (Card, Campo, Input, Button).
  */
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { CheckCircle2, Mail, MessageCircle, Phone, Save } from "lucide-react";
 import Card from "@/components/ui/Card";
@@ -24,6 +26,7 @@ import { mascaraTelefone } from "@/utils/validacao";
 import {
   CANAIS_CONTATO, carregarConta, esquemaConta, salvarConta, telefoneValido, type CanalContato, type ContaVisitante,
 } from "@/services/contaVisitante";
+import type { DadosConta } from "@/lib/validacoes";
 
 const ICONE_CANAL = { whatsapp: MessageCircle, ligacao: Phone, email: Mail } as const;
 
@@ -31,14 +34,15 @@ export default function MinhaConta() {
   const { user, perfil, loading } = useAuth();
   const [conta, setConta] = useState<ContaVisitante | null>(null);
   const [carregando, setCarregando] = useState(true);
-  const [nome, setNome] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [cidade, setCidade] = useState("");
-  const [bairro, setBairro] = useState("");
-  const [canal, setCanal] = useState<CanalContato>("whatsapp");
-  const [erros, setErros] = useState<Record<string, string>>({});
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
-  const [salvando, setSalvando] = useState(false);
+
+  const form = useForm<DadosConta>({
+    resolver: zodResolver(esquemaConta),
+    defaultValues: { nome: "", telefone: "", cidade: "", bairro: "", contato_preferido: "whatsapp" },
+  });
+  const { register, control, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = form;
+  const telefone = watch("telefone");
+  const canal = watch("contato_preferido") as CanalContato;
 
   useEffect(() => {
     if (!user || perfil?.tipo !== "visitante") return;
@@ -46,42 +50,32 @@ export default function MinhaConta() {
       .then((c) => {
         setConta(c);
         if (c) {
-          setNome(c.nome ?? "");
-          setTelefone(c.telefone ? mascaraTelefone(c.telefone) : "");
-          setCidade(c.cidade ?? "");
-          setBairro(c.bairro ?? "");
-          setCanal(c.contato_preferido ?? "whatsapp");
+          reset({
+            nome: c.nome ?? "",
+            telefone: c.telefone ? mascaraTelefone(c.telefone) : "",
+            cidade: c.cidade ?? "",
+            bairro: c.bairro ?? "",
+            contato_preferido: c.contato_preferido ?? "whatsapp",
+          });
         }
       })
       .catch((e: Error) => setAviso({ tipo: "erro", texto: e.message }))
       .finally(() => setCarregando(false));
-  }, [user, perfil?.tipo]);
+  }, [user, perfil?.tipo, reset]);
 
   if (loading) return <Spinner centralizado />;
   if (!user || !perfil) return <PedirLogin titulo="Entre para ver sua conta" texto="Acesse com sua conta de visitante para atualizar seus dados de contato." />;
   if (perfil.tipo !== "visitante")
     return <PedirLogin titulo="Conta de administrador" aviso="Administradores editam o próprio perfil em Painel → Minha conta." />;
 
-  async function salvar(e: FormEvent) {
-    e.preventDefault();
+  async function salvar(dados: DadosConta) {
     if (!conta) return;
-    const r = esquemaConta.safeParse({ nome, telefone, cidade, bairro, contato_preferido: canal });
-    if (!r.success) {
-      const m: Record<string, string> = {};
-      r.error.issues.forEach((i) => (m[String(i.path[0])] ??= i.message));
-      setErros(m);
-      return;
-    }
-    setErros({});
-    setSalvando(true);
     try {
-      await salvarConta(conta.id, r.data);
+      await salvarConta(conta.id, dados);
       setAviso({ tipo: "ok", texto: "Dados salvos! A equipe da ACMRB vai usar esse contato quando precisar falar com você." });
       window.dispatchEvent(new Event("acmrb-conta-atualizada"));
     } catch (err) {
       setAviso({ tipo: "erro", texto: (err as Error).message });
-    } finally {
-      setSalvando(false);
     }
   }
 
@@ -97,7 +91,7 @@ export default function MinhaConta() {
 
   return (
     <Card espaco="grande" className="mx-auto max-w-3xl border-brand-mint p-5 sm:p-7">
-      <form onSubmit={salvar} noValidate className="flex flex-col gap-4.5">
+      <form onSubmit={handleSubmit(salvar)} noValidate className="flex flex-col gap-4.5">
         <h2 className="text-left text-xl font-black text-brand-dark">Seus dados de contato</h2>
         <p className="texto-justo text-sm leading-relaxed text-zinc-600">
           Assim a equipe consegue falar com você sobre coletas, mensagens e avisos.
@@ -116,18 +110,21 @@ export default function MinhaConta() {
         )}
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 sm:grid-cols-2">
-          <Campo rotulo="Nome completo" erro={erros.nome} className="sm:col-span-2">
-            <Input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" maxLength={120} invalido={!!erros.nome} />
+          <Campo rotulo="Nome completo" erro={errors.nome?.message} className="sm:col-span-2">
+            <Input autoComplete="name" maxLength={120} invalido={!!errors.nome} {...register("nome")} />
           </Campo>
 
-          <Campo rotulo="Telefone / WhatsApp" erro={erros.telefone} dica={!telOk ? "Com DDD. Ex.: (85) 99999-9999" : undefined}>
+          <Campo rotulo="Telefone / WhatsApp" erro={errors.telefone?.message} dica={!telOk ? "Com DDD. Ex.: (85) 99999-9999" : undefined}>
             <Input
-              value={telefone}
-              onChange={(e) => setTelefone(mascaraTelefone(e.target.value))}
               inputMode="tel"
               autoComplete="tel"
               placeholder="(85) 99999-9999"
-              invalido={!!erros.telefone}
+              invalido={!!errors.telefone}
+              {...register("telefone", {
+                onChange: (e) => {
+                  e.target.value = mascaraTelefone(e.target.value);
+                },
+              })}
             />
           </Campo>
 
@@ -135,12 +132,12 @@ export default function MinhaConta() {
             <Input value={conta.email} readOnly aria-readonly="true" className="bg-zinc-100 text-zinc-600" />
           </Campo>
 
-          <Campo rotulo="Cidade" erro={erros.cidade}>
-            <Input value={cidade} onChange={(e) => setCidade(e.target.value)} autoComplete="address-level2" maxLength={80} invalido={!!erros.cidade} />
+          <Campo rotulo="Cidade" erro={errors.cidade?.message}>
+            <Input autoComplete="address-level2" maxLength={80} invalido={!!errors.cidade} {...register("cidade")} />
           </Campo>
 
           <Campo rotulo="Bairro (opcional)">
-            <Input value={bairro} onChange={(e) => setBairro(e.target.value)} maxLength={80} />
+            <Input maxLength={80} {...register("bairro")} />
           </Campo>
         </div>
 
@@ -157,7 +154,7 @@ export default function MinhaConta() {
                     canal === c ? "border-brand bg-brand text-white" : "border-brand-mint bg-white text-brand",
                   )}
                 >
-                  <input type="radio" name="canal" value={c} checked={canal === c} onChange={() => setCanal(c)} className="absolute inset-0 cursor-pointer opacity-0" />
+                  <input type="radio" value={c} checked={canal === c} {...register("contato_preferido")} className="absolute inset-0 cursor-pointer opacity-0" />
                   <Icone size={17} aria-hidden="true" /> {CANAIS_CONTATO[c]}
                 </label>
               );
@@ -166,8 +163,8 @@ export default function MinhaConta() {
         </fieldset>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Button type="submit" carregando={salvando} className="w-full sm:w-auto">
-            {!salvando && <Save size={16} aria-hidden="true" />} Salvar dados
+          <Button type="submit" carregando={isSubmitting} disabled={isSubmitting} className="w-full sm:w-auto">
+            {!isSubmitting && <Save size={16} aria-hidden="true" />} Salvar dados
           </Button>
           <Link href="/mensagens" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline">
             <MessageCircle size={16} aria-hidden="true" /> Falar com a equipe

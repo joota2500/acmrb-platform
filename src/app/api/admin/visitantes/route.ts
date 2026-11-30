@@ -19,7 +19,8 @@
 
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { auditar, autorizar, emailEmUso, emailValido, erro, senhaForte } from "@/lib/supabaseServidor";
+import { auditar, autorizar, emailEmUso, erro } from "@/lib/supabaseServidor";
+import { esquemaCriarVisitanteApi, esquemaNome, esquemaTelefoneOpcional, mensagemZod } from "@/lib/validacoes";
 import { siteUrl } from "@/lib/siteUrl";
 
 export const runtime = "nodejs";
@@ -70,14 +71,10 @@ export async function POST(req: Request) {
 
   // ---------- Criar visitante ----------
   if (c.acao === "criar") {
-    const nome = String(c.nome ?? "").trim();
-    const email = String(c.email ?? "").trim().toLowerCase();
-    const senha = String(c.senha ?? "");
-    if (nome.length < 3 || nome.length > 100) return erro("Informe o nome completo (3 a 100 letras).", 400);
-    if (!emailValido(email)) return erro("E-mail inválido.", 400);
-    if (!senhaForte(senha)) return erro("A senha precisa de 8+ caracteres com maiúscula, minúscula e número.", 400);
-    const nasc = String(c.data_nascimento ?? "");
-    if (nasc && !/^\d{4}-\d{2}-\d{2}$/.test(nasc)) return erro("Data de nascimento inválida.", 400);
+    const v = esquemaCriarVisitanteApi.safeParse(c);
+    if (!v.success) return erro(mensagemZod(v.error), 400);
+    const { nome, email, senha } = v.data;
+    const nasc = v.data.data_nascimento ?? "";
     if (await emailEmUso(admin, email)) return erro("Já existe uma conta com este e-mail.", 409);
 
     const { data, error } = await admin.auth.admin.createUser({
@@ -86,8 +83,8 @@ export async function POST(req: Request) {
       email_confirm: true,
       user_metadata: {
         nome_completo: nome,
-        telefone: String(c.telefone ?? "").trim().slice(0, 20) || null,
-        cidade: String(c.cidade ?? "").trim().slice(0, 80) || null,
+        telefone: (v.data.telefone ?? "").trim().slice(0, 20) || null,
+        cidade: (v.data.cidade ?? "").trim().slice(0, 80) || null,
         data_nascimento: nasc || null,
         tipo: "visitante",
       },
@@ -101,8 +98,8 @@ export async function POST(req: Request) {
         auth_user_id: data.user.id,
         nome,
         email,
-        telefone: String(c.telefone ?? "").trim().slice(0, 20) || null,
-        cidade: String(c.cidade ?? "").trim().slice(0, 80) || null,
+        telefone: (v.data.telefone ?? "").trim().slice(0, 20) || null,
+        cidade: (v.data.cidade ?? "").trim().slice(0, 80) || null,
         data_nascimento: nasc || null,
         role: "visitante",
         ativo: true,
@@ -157,11 +154,15 @@ export async function PATCH(req: Request) {
 
   const dados: Record<string, unknown> = {};
   if (c.nome !== undefined) {
-    const nome = String(c.nome).trim();
-    if (nome.length < 3 || nome.length > 100) return erro("Nome inválido.", 400);
-    dados.nome = nome;
+    const n = esquemaNome.safeParse(c.nome);
+    if (!n.success) return erro(mensagemZod(n.error), 400);
+    dados.nome = n.data;
   }
-  if (c.telefone !== undefined) dados.telefone = String(c.telefone).trim().slice(0, 20) || null;
+  if (c.telefone !== undefined) {
+    const tel = esquemaTelefoneOpcional.safeParse(c.telefone);
+    if (!tel.success) return erro(mensagemZod(tel.error), 400);
+    dados.telefone = tel.data || null;
+  }
   if (c.cidade !== undefined) dados.cidade = String(c.cidade).trim().slice(0, 80) || null;
   if (c.data_nascimento !== undefined) {
     const d = String(c.data_nascimento ?? "");
