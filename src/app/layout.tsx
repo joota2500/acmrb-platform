@@ -14,6 +14,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { siteUrl } from "@/lib/siteUrl";
 import { DESCRICAO_PADRAO, IMAGEM_PADRAO, NOME_MARCA, NOME_OFICIAL, PALAVRAS_CHAVE, SIGLA, TITULO_PADRAO } from "@/lib/seo";
+import RegistrarSW from "@/components/pwa/RegistrarSW";
+import InstalarApp from "@/components/pwa/InstalarApp";
 
 // Fonte do site (baixada pelo próprio Next, sem pedir nada ao Google no navegador)
 const inter = Inter({
@@ -60,6 +62,8 @@ export const metadata: Metadata = {
     description: DESCRICAO_PADRAO,
     images: [IMAGEM_PADRAO.url],
   },
+  // ícone da tela inicial no iPhone (o arquivo app/apple-icon.png também é incluído automaticamente)
+  appleWebApp: { capable: true, title: "ACMRB", statusBarStyle: "default" },
   // código de verificação do Google Search Console (opcional; defina na Vercel)
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
@@ -98,6 +102,8 @@ export default function RootLayout({
           <Avisos />
           <DicasFlutuantes />
           {/* Medição de visitas e velocidade real da Vercel (só conta em produção) */}
+          <RegistrarSW />
+          <InstalarApp />
           <Analytics />
           <SpeedInsights />
         </AuthProvider>

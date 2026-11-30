@@ -183,6 +183,6 @@ export async function middleware(req: NextRequest) {
 export const config = {
   // Ignora arquivos estáticos e imagens (nunca precisam de checagem)
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.png|icon.svg|apple-icon.png|icons/|images/|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|css|js|map|txt|woff2?)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.png|icon.svg|apple-icon.png|icons/|images/|robots.txt|sitemap.xml|manifest.webmanifest|offline.html|sw.js|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|css|js|map|txt|woff2?)$).*)",
   ],
 };

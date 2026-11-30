@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#166534" />
+    <title>Sem conexão | ACMRB Reciclaê</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1.25rem;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+        background: #f8fafc;
+        color: #111827;
+      }
+      main {
+        width: 100%;
+        max-width: 28rem;
+        text-align: center;
+        background: #fff;
+        border: 1px solid rgba(0,0,0,.05);
+        border-radius: 1.25rem;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 10px 30px rgba(33,70,58,.08);
+      }
+      .selo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 4rem;
+        height: 4rem;
+        border-radius: 1rem;
+        background: #166534;
+        margin-bottom: 1.25rem;
+      }
+      h1 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 900; color: #21463a; }
+      p { margin: 0 0 1.5rem; line-height: 1.55; color: #374151; }
+      .acoes { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+      a, button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.15rem;
+        border-radius: .75rem;
+        font-weight: 700;
+        font-size: .95rem;
+        text-decoration: none;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      button { border: 0; background: #2e5e4e; color: #fff; }
+      button:hover { background: #21463a; }
+      a { border: 1px solid rgba(46,94,78,.3); background: #fff; color: #2e5e4e; }
+      a:hover { background: #ecfdf5; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="selo" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+          <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
+          <path d="m14 16-3 3 3 3"/>
+          <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+        </svg>
+      </span>
+      <h1>Você está sem conexão</h1>
+      <p>Não foi possível abrir esta página. Conecte-se à internet e tente de novo.</p>
+      <div class="acoes">
+        <button type="button" onclick="location.reload()">Tentar de novo</button>
+        <a href="/">Ir ao início</a>
+      </div>
+    </main>
+  </body>
+</html>
