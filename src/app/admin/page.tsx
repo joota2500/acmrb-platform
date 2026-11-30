@@ -95,7 +95,7 @@ function PainelAdmin() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const { user, perfil, loading, logout, isGod } = useAuth();
+  const { user, perfil, loading, sairPainel, isGod } = useAuth();
 
   const ativa = secaoValida(params.get("secao"));
   const item = itemPorId(ativa);
@@ -127,7 +127,17 @@ function PainelAdmin() {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      // sem login → volta pra home (não mostra o endereço secreto do login)
+      // Saiu do painel: o servidor leva de volta ao login secreto.
+      // Quem abre /admin sem sessão continua indo à home (não expõe o endereço).
+      try {
+        if (sessionStorage.getItem("acmrb-saindo-painel") === "1") {
+          sessionStorage.removeItem("acmrb-saindo-painel");
+          window.location.replace("/api/pwa/voltar-login-admin");
+          return;
+        }
+      } catch {
+        /* ignore */
+      }
       router.replace("/");
       return;
     }
@@ -166,8 +176,8 @@ function PainelAdmin() {
   // Sai sozinho após MINUTOS_INATIVIDADE sem uso (segurança em viagem)
   const expirar = useCallback(() => {
     void avisar(`Sessão encerrada após ${MINUTOS_INATIVIDADE} minutos sem uso.`, "info", "Sessão encerrada");
-    logout();
-  }, [logout]);
+    void sairPainel();
+  }, [sairPainel]);
   useInatividade(!!user && perfil?.tipo === "admin", expirar);
 
   if (loading || !perfil) return <Validando />;
@@ -183,7 +193,7 @@ function PainelAdmin() {
   };
 
   return (
-    <MfaPortao onSair={logout}>
+    <MfaPortao onSair={() => void sairPainel()}>
     <PapelProvider value={papel}>
     <AdminContainer recolhida={recolhida}>
       <AdminSidebar
@@ -259,7 +269,7 @@ function PainelAdmin() {
         perigo
         onConfirmar={() => {
           setConfirmarSaida(false);
-          logout();
+          void sairPainel();
         }}
         onCancelar={cancelarSaida}
       />

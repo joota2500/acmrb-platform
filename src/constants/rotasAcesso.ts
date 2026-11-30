@@ -20,6 +20,12 @@ export const ROTA_INTERNA_DEUS = "/acesso-interno-deus";
  * para o layout, que monta o link do manifesto do painel. Não é uma env pública. */
 export const CABECALHO_CAMINHO_INSTALACAO = "x-acmrb-caminho-instalacao";
 
+/** Cookie httpOnly: "admin" ou "deus" (nunca o endereço secreto). Serve para o logout
+ * voltar ao login certo e para o manifesto do painel em /admin. */
+export const COOKIE_PAINEL_ENTRADA = "acmrb_painel_entrada";
+/** Rota de saída do painel: o servidor redireciona ao login secreto. */
+export const ROTA_VOLTAR_LOGIN_ADMIN = "/api/pwa/voltar-login-admin";
+
 /** Lê o endereço secreto da env (só no servidor). Vazio = login desligado */
 export function rotaSecreta(valor: string | undefined): string | null {
   const limpo = (valor ?? "").trim().replace(/^\/+|\/+$/g, "");

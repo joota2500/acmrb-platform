@@ -23,7 +23,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_DISPOSITIVO, COOKIE_VALIDADE_SEG, ROBOS_LIBERADOS, UUID_RE, dispositivoDoCookie } from "@/lib/dispositivo";
 import { hashDoIpEdge } from "@/lib/hashEdge";
-import { CABECALHO_CAMINHO_INSTALACAO, ROTA_INTERNA_ADMIN, ROTA_INTERNA_DEUS, rotaSecreta } from "@/constants/rotasAcesso";
+import { CABECALHO_CAMINHO_INSTALACAO, COOKIE_PAINEL_ENTRADA, ROTA_INTERNA_ADMIN, ROTA_INTERNA_DEUS, rotaSecreta } from "@/constants/rotasAcesso";
 
 // endereços secretos de login (vêm da env, nunca do código)
 const ROTA_LOGIN_ADMIN = rotaSecreta(process.env.ROTA_SECRETA_ADMIN);
@@ -170,9 +170,28 @@ export async function middleware(req: NextRequest) {
   } else if (ehInterna) {
     resp = NextResponse.rewrite(new URL("/nao-encontrado-404", req.url));
   } else {
-    resp = NextResponse.next();
+    const noPainel = pathname === "/admin" || pathname.startsWith("/admin/");
+    const marcador = req.cookies.get(COOKIE_PAINEL_ENTRADA)?.value;
+    const rotaPainel = marcador === "deus" ? ROTA_LOGIN_DEUS : marcador === "admin" ? ROTA_LOGIN_ADMIN : null;
+    if (noPainel && rotaPainel) {
+      const cabecalhos = new Headers(req.headers);
+      cabecalhos.set(CABECALHO_CAMINHO_INSTALACAO, rotaPainel);
+      resp = NextResponse.next({ request: { headers: cabecalhos } });
+    } else {
+      resp = NextResponse.next();
+    }
   }
   if (ehDeus || ehAdmin || ehInterna) resp.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (ehDeus || ehAdmin) {
+    // Só "admin" ou "deus" — o endereço secreto não vai no cookie.
+    resp.cookies.set(COOKIE_PAINEL_ENTRADA, ehDeus ? "deus" : "admin", {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 180,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: true,
+    });
+  }
   if (criar && did && UUID_RE.test(did)) {
     // Legível pelo navegador (httpOnly desligado) para o id das estatísticas ser o mesmo
     resp.cookies.set(COOKIE_DISPOSITIVO, did, {

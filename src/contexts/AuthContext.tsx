@@ -6,6 +6,7 @@ import { Session, User } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
 import { aviso } from "@/components/ui/Toast";
+import { sairDoPainel } from "@/lib/sairPainel";
 
 interface Perfil {
   tipo: "admin" | "visitante" | null;
@@ -21,6 +22,7 @@ interface AuthContextType {
   perfil: Perfil | null;
   loading: boolean;
   logout: () => Promise<void>;
+  sairPainel: () => Promise<void>;
   isAdmin: boolean;
   isGod: boolean;
 }
@@ -146,6 +148,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         perfil,
         loading,
         logout,
+        sairPainel: sairDoPainel,
         isAdmin,
         isGod,
       }}
