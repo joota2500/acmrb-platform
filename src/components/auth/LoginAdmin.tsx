@@ -18,7 +18,7 @@
  * "Esqueci minha senha" envia o link de redefinição (mensagem neutra).
  * Avisos com SweetAlert2 (src/utils/alertas.ts).
  * Visual: igual à tela /login — duas colunas no computador e cartão
- * compacto no celular/tablet, tudo cabendo na tela (sem rolagem).
+ * bem compacto no celular (cabe em 390x844 sem rolagem, com captcha).
  */
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -204,7 +204,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
     // Computador (lg): duas colunas na altura exata da tela, sem rolagem.
     // Celular/tablet: só o cartão, compacto para caber em 100dvh (sem rolagem).
     <main
-      className="flex min-h-dvh flex-col overflow-x-hidden bg-emerald-950 lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:overflow-hidden lg:bg-surface-alt"
+      className="flex h-dvh flex-col overflow-hidden bg-emerald-950 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:bg-surface-alt"
       lang="pt-BR"
     >
       {/* ===== Painel da marca (só no computador) ===== */}
@@ -266,47 +266,47 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
 
       {/* ===== Coluna do formulário ===== */}
       {/* no computador, se a tela for baixa demais, rola só esta coluna (nunca a página) */}
-      <div className="relative isolate flex min-h-dvh flex-col overflow-hidden lg:min-h-0 lg:overflow-y-auto">
+      <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden lg:overflow-y-auto">
         {/* brilho de fundo do celular/tablet (no computador o painel da marca faz esse papel) */}
-        <span aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 -z-10 size-80 rounded-full bg-emerald-500/20 blur-3xl lg:hidden" />
+        <span aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 -z-10 size-64 rounded-full bg-emerald-500/20 blur-3xl lg:hidden" />
 
         {/* topo do celular/tablet: voltar + marca */}
-        <div className="flex items-center justify-between px-4 pt-3 sm:px-6 sm:pt-5 lg:hidden">
-          <Link href="/" className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-emerald-200 hover:text-white hover:underline">
-            <ArrowLeft size={16} aria-hidden="true" /> Voltar ao site
+        <div className="flex shrink-0 items-center justify-between px-3 pt-2 sm:px-6 sm:pt-5 lg:hidden">
+          <Link href="/" className="inline-flex items-center gap-1 rounded-md text-xs font-semibold text-emerald-200 hover:text-white hover:underline sm:text-sm">
+            <ArrowLeft size={14} aria-hidden="true" /> Voltar ao site
           </Link>
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-[0.14em] text-emerald-300">
-            <Leaf size={15} aria-hidden="true" /> RECICLAÊ
+          <span className="inline-flex items-center gap-1 text-[0.65rem] font-extrabold tracking-[0.14em] text-emerald-300 sm:text-xs">
+            <Leaf size={13} aria-hidden="true" /> RECICLAÊ
           </span>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-3 py-4 sm:px-6 sm:py-8 lg:px-10 lg:py-6">
+        <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 sm:px-6 sm:py-8 lg:px-10 lg:py-6">
           <section
-            className="w-full max-w-[26rem] rounded-3xl border border-black/5 bg-white p-4 shadow-pop min-[400px]:p-5 sm:p-7 lg:shadow-[0_20px_50px_-24px_rgb(46_94_78/0.35)]"
+            className="w-full max-w-[26rem] rounded-2xl border border-black/5 bg-white p-3 shadow-pop sm:rounded-3xl sm:p-7 lg:shadow-[0_20px_50px_-24px_rgb(46_94_78/0.35)]"
             aria-labelledby="login-adm-titulo"
           >
             {/* cabeçalho em linha (ícone + textos) para ocupar pouca altura */}
-            <header className="flex items-center gap-3.5">
+            <header className="flex items-center gap-2.5 sm:gap-3.5">
               <span
                 className={cn(
-                  "grid size-12 shrink-0 place-items-center rounded-2xl",
+                  "grid size-9 shrink-0 place-items-center rounded-xl sm:size-12 sm:rounded-2xl",
                   modo === "deus" ? "bg-amber-100 text-amber-600" : "bg-brand-mint text-leaf",
                 )}
               >
-                <Icone size={24} aria-hidden="true" />
+                <Icone size={20} aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <span className={cn("text-[0.66rem] font-bold uppercase tracking-widest", modo === "deus" ? "text-amber-600" : "text-leaf")}>
+                <span className={cn("text-[0.62rem] font-bold uppercase tracking-widest sm:text-[0.66rem]", modo === "deus" ? "text-amber-600" : "text-leaf")}>
                   {t.etiqueta}
                 </span>
-                <h1 id="login-adm-titulo" className="text-[1.4rem] font-black leading-tight tracking-tight text-ink sm:text-[1.6rem]">
+                <h1 id="login-adm-titulo" className="text-lg font-black leading-tight tracking-tight text-ink sm:text-[1.6rem]">
                   {t.titulo}
                 </h1>
               </div>
             </header>
-            <p className="mt-2.5 text-[0.84rem] leading-snug text-ink-soft sm:text-sm">{t.sub}</p>
+            <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-soft sm:mt-2.5 sm:text-sm">{t.sub}</p>
 
-            <form onSubmit={entrar} className="mt-4 flex flex-col gap-3 sm:mt-5 sm:gap-3.5" noValidate>
+            <form onSubmit={entrar} className="mt-3 flex flex-col gap-2 sm:mt-5 sm:gap-3.5" noValidate>
               <div className="flex flex-col gap-1">
                 <label htmlFor="adm-email" className={ROTULO}>E-mail</label>
                 <div className="relative">
@@ -319,7 +319,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                     placeholder="seu@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10"
+                    className="h-10 pl-10 sm:h-11"
                   />
                 </div>
               </div>
@@ -335,7 +335,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                     placeholder="Sua senha"
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
-                    className="pl-10 pr-12"
+                    className="h-10 pl-10 pr-12 sm:h-11"
                   />
                   <button
                     type="button"
@@ -349,9 +349,9 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
               </div>
 
               {/* verificação anti-robô (aparece só com o Turnstile configurado) */}
-              <Captcha controle={captcha} />
+              <Captcha controle={captcha} className="gap-1" />
 
-              <Button type="submit" tamanho="grande" larguraTotal carregando={enviando} className="h-12">
+              <Button type="submit" larguraTotal carregando={enviando} className="h-10 sm:h-12">
                 Entrar
               </Button>
 
@@ -359,7 +359,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                 type="button"
                 onClick={recuperar}
                 disabled={recuperando || espera > 0}
-                className="mx-auto cursor-pointer rounded-md text-sm font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50"
+                className="mx-auto cursor-pointer rounded-md text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
               >
                 {espera > 0 ? `Enviar de novo em ${espera}s` : "Esqueci minha senha"}
               </button>
