@@ -112,7 +112,7 @@ export default function AboutSection() {
                   <Icone className="size-4 sm:size-6.5" />
                 </span>
                 <h3 className="mt-2 text-[0.7rem] font-black leading-tight text-ink sm:mt-5 sm:text-xl">{v.titulo}</h3>
-                <p lang="pt-BR" className="mt-1 text-[0.62rem] leading-snug text-ink-soft sm:mt-3 sm:text-base sm:leading-relaxed">
+                <p lang="pt-BR" className="mt-1 text-[0.7rem] leading-snug text-zinc-800 sm:mt-3 sm:text-base sm:leading-relaxed">
                   {v.texto}
                 </p>
               </motion.article>

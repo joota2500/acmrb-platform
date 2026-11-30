@@ -139,7 +139,7 @@ export default function ESGSection() {
           <Leaf className="h-6 w-6" />
           <h2 className="text-xl sm:text-2xl font-black">Indicadores ESG públicos</h2>
         </div>
-        <p className="mt-3 text-sm sm:text-base text-emerald-50/90 text-justify hyphens-auto" lang="pt-BR">
+        <p className="mt-3 text-sm sm:text-base text-emerald-50 text-justify hyphens-auto" lang="pt-BR">
           Estes números aparecem na página Transparência. Preencha apenas dados reais e
           verificáveis; campos com zero ficam ocultos ou aparecem como “Em apuração”. Peso e valor
           dos materiais são calculados sozinhos a partir de Materiais.

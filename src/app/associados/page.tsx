@@ -236,7 +236,7 @@ export default function AssociadosPage() {
                 </form>
 
                 {/* Leitores de tela são avisados do resultado da busca */}
-                <p className="mb-6 text-sm text-ink-soft" aria-live="polite">
+                <p className="mb-6 text-sm text-zinc-800" aria-live="polite">
                   {filtrados.length === 1 ? "1 associado encontrado" : `${filtrados.length} associados encontrados`}
                 </p>
 

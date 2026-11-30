@@ -106,4 +106,5 @@ Ficam para depois: **next-intl** (site em outra língua) e **Resend** (envio de 
 - Estilo: só **Tailwind** (com os tokens de `globals.css`). Não usamos Bootstrap nem PrimeCSS de propósito: misturar bibliotecas de CSS deixa o site mais pesado e com estilos brigando, e o Tailwind já faz tudo isso.
 - Back-end: as rotas `src/app/api` do Next já são o servidor (Node.js), por isso não usamos Express.
 - Login: o Supabase Auth gera o JWT; as rotas conferem o token no servidor e o banco usa `auth.uid()` na RLS.
+- Contraste de texto (pedido do João): hierarquia mais forte em /para-empresas (Como ajudar e Como funciona; números do passo sem duplicar; ponto final do passo 4) e em /selo-parceiro (seção “O que estamos preparando” em cartão claro, com frases em destaque). Auditoria: fundos escuros com texto mais claro (home, login, projetos, rodapé, menu); o modo escuro automático do sistema foi desligado no layout porque pintava o fundo de preto e deixava o texto cinza. O rodapé e as faixas verdes escuras continuam escuros, com letra clara.
 - Atualizar este arquivo a cada tarefa concluída.

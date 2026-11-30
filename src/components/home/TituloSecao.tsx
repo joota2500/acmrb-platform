@@ -64,7 +64,7 @@ export default function TituloSecao({
           lang="pt-BR"
           className={cn(
             "mt-4 text-pretty text-base leading-relaxed sm:text-lg",
-            escuro ? "text-emerald-100/90" : "text-ink-soft",
+            escuro ? "text-emerald-50" : "text-zinc-800",
           )}
         >
           {descricao}

@@ -96,7 +96,7 @@ export default function ParaEmpresas() {
             <h1 className="text-[2rem] font-black leading-[1.1] tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
               Sua empresa transforma resíduo em <span className="text-amber-300">renda</span> e cuidado com Baturité
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-emerald-50/90 sm:text-lg">
+            <p className="max-w-2xl text-base leading-relaxed text-emerald-50 sm:text-lg">
               Doe seus recicláveis, agende uma coleta ou seja parceira da ACMRB (Reciclaê). É simples, sem custo e ajuda as catadoras e catadores da cidade.
             </p>
             <Botoes claro />
@@ -135,13 +135,16 @@ export default function ParaEmpresas() {
           <ul className="grid grid-cols-3 gap-2 sm:gap-5">
             {AJUDAS.map((a, i) => (
               <motion.li key={a.titulo} {...aparecer(i * 0.1)}>
-                <div className="group relative flex h-full flex-col gap-2 overflow-hidden rounded-xl border border-black/5 bg-white p-2.5 pt-4 shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-card-hover sm:gap-4 sm:rounded-card sm:p-7 sm:pt-8 motion-reduce:hover:translate-y-0">
+                <div className="group relative flex h-full flex-col gap-2 overflow-hidden rounded-xl border border-black/5 bg-white p-2.5 pt-4 shadow-card transition duration-300 hover:-translate-y-1.5 hover:border-brand/20 hover:shadow-card-hover sm:gap-4 sm:rounded-card sm:p-7 sm:pt-8 motion-reduce:hover:translate-y-0">
                   <span className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${CORES[i].faixa}`} aria-hidden="true" />
-                  <span className={`grid size-8 place-items-center rounded-full transition-transform duration-300 group-hover:scale-110 sm:size-14 ${CORES[i].circulo}`}>
-                    <a.icone className="size-4 sm:size-6.5" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-[0.7rem] font-extrabold leading-tight text-ink sm:text-xl">{a.titulo}</h3>
-                  <p className="text-[0.62rem] leading-snug text-ink-soft sm:text-base sm:leading-relaxed">{a.texto}</p>
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-[0.65rem] font-black text-white sm:size-8 sm:text-sm">{i + 1}</span>
+                    <span className={`grid size-8 place-items-center rounded-full transition-transform duration-300 group-hover:scale-110 sm:size-14 ${CORES[i].circulo}`}>
+                      <a.icone className="size-4 sm:size-6.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <h3 className="text-[0.8rem] font-black leading-tight text-ink sm:text-xl">{a.titulo}</h3>
+                  <p className="text-[0.7rem] leading-snug text-zinc-800 sm:text-base sm:leading-relaxed">{a.texto}</p>
                 </div>
               </motion.li>
             ))}
@@ -163,7 +166,7 @@ export default function ParaEmpresas() {
               <div className="relative">
                 <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-black uppercase text-brand-dark">em breve</span>
                 <h3 className="mt-3 text-2xl font-black sm:text-3xl">{BENEFICIOS[0].titulo}</h3>
-                <p className="mt-2 leading-relaxed text-emerald-50/90">{BENEFICIOS[0].texto}</p>
+                <p className="mt-2 leading-relaxed text-emerald-50">{BENEFICIOS[0].texto}</p>
               </div>
             </motion.div>
             <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
@@ -172,7 +175,7 @@ export default function ParaEmpresas() {
                   <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><b.icone size={24} aria-hidden="true" /></span>
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-ink">{b.titulo}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-ink-soft">{b.texto}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-800">{b.texto}</p>
                   </div>
                 </motion.li>
               ))}
@@ -187,17 +190,17 @@ export default function ParaEmpresas() {
           <motion.div {...aparecer()}>
             <TituloSecao id="pe-passos" etiqueta="Como funciona" titulo="Do primeiro contato à coleta" />
           </motion.div>
-          <ol className="relative grid gap-8 lg:grid-cols-4 lg:gap-6">
+          <ol className="relative m-0 grid list-none gap-8 p-0 lg:grid-cols-4 lg:gap-6">
             {/* linha que liga os passos */}
             <span className="absolute top-6 bottom-6 left-6 w-0.5 bg-linear-to-b from-brand-line via-emerald-300 to-brand-line lg:top-6 lg:right-[12.5%] lg:bottom-auto lg:left-[12.5%] lg:h-0.5 lg:w-auto lg:bg-linear-to-r" aria-hidden="true" />
             {PASSOS.map((p, i) => (
               <motion.li key={p.titulo} {...aparecer(i * 0.12)} className="relative flex gap-5 lg:flex-col lg:items-center lg:text-center">
-                <span className="relative z-10 grid size-12 shrink-0 place-items-center rounded-full bg-brand text-lg font-black text-white shadow-lg ring-4 ring-white" aria-hidden="true">
+                <span className="relative z-10 grid size-12 shrink-0 place-items-center rounded-full bg-brand text-lg font-black text-white shadow-lg ring-4 ring-white">
                   {i + 1}
                 </span>
                 <div className="min-w-0 pt-1 lg:pt-0">
-                  <h3 className="text-lg font-extrabold text-ink">{p.titulo}</h3>
-                  <p className="mt-1.5 leading-relaxed text-ink-soft">{p.texto}</p>
+                  <h3 className="text-lg font-black text-ink">{p.titulo}</h3>
+                  <p className="mt-1.5 leading-relaxed text-zinc-800">{p.texto}</p>
                 </div>
               </motion.li>
             ))}
@@ -214,7 +217,7 @@ export default function ParaEmpresas() {
               <div className="min-w-0">
                 <span className="grid size-14 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/20"><Handshake size={28} aria-hidden="true" /></span>
                 <h2 id="pe-contato" className="mt-4 text-3xl font-black tracking-tight text-balance sm:text-4xl">Vamos fazer essa parceria?</h2>
-                <p className="mt-3 max-w-xl text-emerald-50/90">Conte o tipo e a quantidade aproximada de material. A equipe responde e combina a coleta com você.</p>
+                <p className="mt-3 max-w-xl text-emerald-50">Conte o tipo e a quantidade aproximada de material. A equipe responde e combina a coleta com você.</p>
                 <ul className="mt-5 flex flex-col gap-2 text-sm font-semibold text-emerald-50 sm:flex-row sm:gap-6">
                   <li className="inline-flex items-center gap-2"><MessageCircle size={16} aria-hidden="true" /> {CONTATO.whatsappExibicao}</li>
                   <li className="inline-flex min-w-0 items-center gap-2"><Mail size={16} className="shrink-0" aria-hidden="true" /> <span className="break-all">{CONTATO.email}</span></li>

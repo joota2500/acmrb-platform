@@ -223,7 +223,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
           </span>
           <span className="leading-tight">
             <span className="block text-lg font-black tracking-tight">Reciclaê</span>
-            <span className="block text-xs font-semibold text-emerald-100/80">ACMRB · Painel administrativo</span>
+            <span className="block text-xs font-semibold text-emerald-100">ACMRB · Painel administrativo</span>
           </span>
         </Link>
 
@@ -241,7 +241,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
           </h2>
           <ul className="mt-7 flex flex-col gap-3.5">
             {SEGURANCA.map(({ icone: I, texto }) => (
-              <li key={texto} className="flex items-center gap-3 text-[0.95rem] font-semibold text-emerald-50/95">
+              <li key={texto} className="flex items-center gap-3 text-[0.95rem] font-semibold text-emerald-50">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/12">
                   <I size={18} aria-hidden="true" />
                 </span>
@@ -251,7 +251,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
           </ul>
         </div>
 
-        <div className="flex items-center justify-between gap-4 text-sm text-emerald-50/75">
+        <div className="flex items-center justify-between gap-4 text-sm text-emerald-100">
           <p className="max-w-xs leading-relaxed">Acesso restrito. Todas as tentativas ficam registradas.</p>
           <Link
             href="/"
@@ -302,7 +302,7 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
                 </h1>
               </div>
             </header>
-            <p className="mt-1.5 text-[0.75rem] leading-snug text-ink-soft sm:mt-2.5 sm:text-sm">{t.sub}</p>
+            <p className="mt-1.5 text-[0.75rem] leading-snug text-zinc-800 sm:mt-2.5 sm:text-sm">{t.sub}</p>
 
             <form onSubmit={handleSubmit(entrar)} className="mt-3 flex flex-col gap-2 sm:mt-5 sm:gap-3.5" noValidate>
               <div className="flex flex-col gap-1">

@@ -228,7 +228,7 @@ export default function MobileMenu({
                     <AvatarUsuario perfil={perfil} className="size-12 text-lg" />
                     <div className="min-w-0">
                       <p className="truncate font-bold text-white">{perfil.nome ?? "Usuário"}</p>
-                      {user?.email && <p className="truncate text-sm text-emerald-200/80">{user.email}</p>}
+                      {user?.email && <p className="truncate text-sm text-emerald-100">{user.email}</p>}
                       <span className="mt-1 inline-block rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-emerald-200">{nomePapel(perfil.tipo)}</span>
                     </div>
                   </div>

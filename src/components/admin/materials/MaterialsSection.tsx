@@ -363,7 +363,7 @@ export default function MaterialsSection() {
 
           </div>
 
-          <p className="text-white/80 text-sm">
+          <p className="text-white text-sm">
 
             Valor estimado
 
@@ -420,7 +420,7 @@ export default function MaterialsSection() {
 
           </div>
 
-          <p className="text-white/80 text-sm">
+          <p className="text-white text-sm">
 
             Peso total
 
@@ -475,7 +475,7 @@ export default function MaterialsSection() {
 
           </div>
 
-          <p className="text-white/80 text-sm">
+          <p className="text-white text-sm">
 
             Registros
 
@@ -527,7 +527,7 @@ export default function MaterialsSection() {
 
           </div>
 
-          <p className="text-white/80 text-sm">
+          <p className="text-white text-sm">
 
             Entradas hoje
 

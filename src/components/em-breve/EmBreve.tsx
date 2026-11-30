@@ -86,7 +86,7 @@ export default function EmBreve() {
           <h1 id="embreve-titulo" className="text-2xl font-black text-ink sm:text-4xl">
             Em breve na plataforma
           </h1>
-          <p className="max-w-xl text-base leading-relaxed text-ink-soft">
+          <p className="max-w-xl text-base leading-relaxed text-zinc-800">
             Novidades que a ACMRB está preparando. Marque as que você mais quer ver primeiro.
           </p>
         </header>
@@ -113,7 +113,7 @@ export default function EmBreve() {
                   </Badge>
                 </div>
                 <h2 className="text-lg font-black text-zinc-900">{r.titulo}</h2>
-                <p className="flex-1 text-sm leading-relaxed text-zinc-600 texto-justo">{r.resumo}</p>
+                <p className="flex-1 text-sm leading-relaxed text-zinc-800 texto-justo">{r.resumo}</p>
 
                 <button
                   type="button"
@@ -157,7 +157,7 @@ export default function EmBreve() {
           })}
         </ul>
 
-        <p className="mt-8 text-center text-sm text-zinc-600">
+        <p className="mt-8 text-center text-sm text-zinc-800">
           Tem uma ideia?{" "}
           <Link href="/#contato" className="font-extrabold text-brand underline">
             Fale com a gente

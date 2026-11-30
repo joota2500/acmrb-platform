@@ -161,7 +161,7 @@ export default function ProjetosPage() {
                     md:text-xl
                     leading-8
                     md:leading-9
-                    text-zinc-600
+                    text-zinc-800
                     text-justify
                   "
                 >
@@ -182,7 +182,7 @@ export default function ProjetosPage() {
                     text-base
                     md:text-lg
                     leading-8
-                    text-zinc-500
+                    text-zinc-700
                     text-justify
                   "
                 >
@@ -331,7 +331,7 @@ export default function ProjetosPage() {
                     className="
                       mt-6
                       max-w-md
-                      text-zinc-300
+                      text-gray-100
                       leading-8
                       text-base
                       md:text-lg
@@ -385,7 +385,7 @@ export default function ProjetosPage() {
                         className="
                           mt-2
                           text-sm
-                          text-zinc-400
+                          text-gray-200
                         "
                       >
                         Sustentabilidade
@@ -422,7 +422,7 @@ export default function ProjetosPage() {
                         className="
                           mt-2
                           text-sm
-                          text-zinc-400
+                          text-gray-200
                         "
                       >
                         Plataforma ativa

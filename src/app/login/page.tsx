@@ -378,7 +378,7 @@ export default function LoginPage() {
           </span>
           <span className="leading-tight">
             <span className="block text-lg font-black tracking-tight">Reciclaê</span>
-            <span className="block text-xs font-semibold text-emerald-100/80">ACMRB · Baturité – CE</span>
+            <span className="block text-xs font-semibold text-emerald-100">ACMRB · Baturité – CE</span>
           </span>
         </Link>
 
@@ -386,7 +386,7 @@ export default function LoginPage() {
           <h2 className="text-4xl font-black leading-tight tracking-tight xl:text-5xl">
             Reciclar transforma a nossa cidade.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-emerald-50/90">
+          <p className="mt-4 text-base leading-relaxed text-emerald-50">
             Crie sua conta de visitante e fique mais perto da associação dos catadores de Baturité.
           </p>
           <ul className="mt-7 flex flex-col gap-3.5">
@@ -401,7 +401,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <div className="relative flex items-center justify-between gap-4 text-sm text-emerald-50/80">
+        <div className="relative flex items-center justify-between gap-4 text-sm text-emerald-50">
           <p className="max-w-sm leading-relaxed">{AVISO_VISITANTE}</p>
           <Link
             href="/"

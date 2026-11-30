@@ -63,7 +63,7 @@ function Marca({ compacta }: { compacta?: boolean }) {
       {!compacta && (
         <span className="min-w-0 leading-tight">
           <span className="block text-lg font-black tracking-tight text-white">ACMRB</span>
-          <span className="block truncate text-xs text-emerald-200/80">Painel administrativo</span>
+          <span className="block truncate text-xs text-emerald-100">Painel administrativo</span>
         </span>
       )}
     </div>
@@ -84,11 +84,11 @@ function BotaoBuscar({ onBuscar, compacta }: { onBuscar: () => void; compacta?: 
       <button
         type="button"
         onClick={onBuscar}
-        className="flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl bg-white/8 px-3 text-sm text-emerald-100/80 ring-1 ring-white/10 transition-colors hover:bg-white/12 hover:text-white focus-visible:outline-2 focus-visible:outline-emerald-300"
+        className="flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl bg-white/8 px-3 text-sm text-emerald-100 ring-1 ring-white/10 transition-colors hover:bg-white/12 hover:text-white focus-visible:outline-2 focus-visible:outline-emerald-300"
       >
         <Search size={16} aria-hidden="true" />
         <span className="flex-1 text-left">Buscar seção…</span>
-        <kbd className="hidden rounded-md bg-white/10 lg:inline px-1.5 py-0.5 text-[10px] font-bold text-emerald-100/80">Ctrl K</kbd>
+        <kbd className="hidden rounded-md bg-white/10 lg:inline px-1.5 py-0.5 text-[10px] font-bold text-emerald-100">Ctrl K</kbd>
       </button>
     </div>
   );
@@ -128,7 +128,7 @@ function Menu({
           {compacta ? (
             <div className="mx-3 mb-2 h-px bg-white/10" aria-hidden="true" />
           ) : (
-            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-widest text-emerald-200/60">{grupo.titulo}</p>
+            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-widest text-emerald-200">{grupo.titulo}</p>
           )}
           <ul className="space-y-0.5">
             {grupo.itens.map((item) => {
@@ -148,7 +148,7 @@ function Menu({
                       compacta ? "justify-center px-0" : "px-3",
                       ativo
                         ? "bg-white text-brand-dark shadow-md"
-                        : "text-emerald-50/85 hover:bg-white/10 hover:text-white",
+                        : "text-emerald-100 hover:bg-white/10 hover:text-white",
                     )}
                   >
                     <span

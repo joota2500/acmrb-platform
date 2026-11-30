@@ -230,9 +230,9 @@ export default function VisaoGeral({ papel, nome }: Props) {
         <span className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-300/15 blur-2xl" aria-hidden="true" />
         <span className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
         <div className="relative min-w-0">
-          <p className="text-sm font-semibold capitalize text-emerald-100/80">{hoje}</p>
+          <p className="text-sm font-semibold capitalize text-emerald-100">{hoje}</p>
           <h1 className="mt-1 text-2xl font-black leading-tight tracking-tight sm:text-3xl">{saudacao()}, {nome.split(" ")[0]} 👋</h1>
-          <p className="mt-1.5 max-w-xl text-sm text-emerald-50/90 sm:text-base">Resumo da operação da ACMRB com os dados cadastrados no sistema.</p>
+          <p className="mt-1.5 max-w-xl text-sm text-emerald-50 sm:text-base">Resumo da operação da ACMRB com os dados cadastrados no sistema.</p>
         </div>
         <Button type="button" variante="claro" tamanho="pequeno" className="relative self-start sm:self-center" onClick={() => void recarregar()} disabled={carregando}>
           <RefreshCw size={16} className={carregando ? "animate-spin motion-reduce:animate-none" : undefined} aria-hidden="true" />

@@ -195,7 +195,7 @@ export default function ContactSection() {
                 </span>
                 <h3 className="mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{c.titulo}</h3>
                 <strong className="mt-1 break-words text-[0.68rem] text-brand sm:text-sm">{c.valor}</strong>
-                <p className="mt-1 flex-1 text-[0.68rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">{c.texto}</p>
+                <p className="mt-1 flex-1 text-[0.7rem] leading-snug text-zinc-800 sm:mt-2 sm:text-sm sm:leading-relaxed">{c.texto}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5">
                   <Button
                     href={c.href}
@@ -232,7 +232,7 @@ export default function ContactSection() {
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
           <motion.div {...aparecer()} className="rounded-3xl border border-black/5 bg-white p-6 shadow-pop sm:p-8">
             <h3 className="text-xl font-black text-ink">Envie sua mensagem</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+            <p className="mt-2 text-sm leading-relaxed text-zinc-800">
               Nada é salvo no site: a mensagem é montada e aberta no seu WhatsApp ou no seu e-mail para você enviar.
             </p>
 

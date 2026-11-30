@@ -68,7 +68,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#166534",
-  colorScheme: "light dark",
+  // o site foi desenhado no tema claro; o modo escuro do sistema pintava o fundo de preto
+  // e deixava o texto cinza (tokens text-ink), difícil de ler
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
@@ -80,7 +82,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={inter.variable} suppressHydrationWarning>
-      <body className="antialiased bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+      <body className="antialiased bg-gray-50 text-gray-900">
         <ProvedorConsulta>
         <AuthProvider>
           {children}

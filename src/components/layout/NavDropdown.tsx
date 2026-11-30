@@ -126,7 +126,7 @@ export default function NavDropdown({
             aria-hidden="true"
           />
           {item.descricao && (
-            <p className="relative m-0 px-3 pb-1.5 pt-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-emerald-300/80">
+            <p className="relative m-0 px-3 pb-1.5 pt-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-emerald-200">
               {item.descricao}
             </p>
           )}
@@ -178,7 +178,7 @@ export default function NavDropdown({
                         {f.name}
                       </span>
                       {f.descricao && (
-                        <span className="mt-0.5 text-xs leading-snug text-emerald-100/70">
+                        <span className="mt-0.5 text-xs leading-snug text-emerald-100">
                           {f.descricao}
                         </span>
                       )}

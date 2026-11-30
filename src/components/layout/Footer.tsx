@@ -145,7 +145,7 @@ export default function Footer() {
         </div>
 
         {/* Faixa inferior: em linha no desktop, empilhada e centralizada no celular */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t border-white/12 pt-3.5 text-xs text-green-300 max-[768px]:grid max-[768px]:justify-items-center max-[768px]:gap-1.5 max-[768px]:py-4 max-[768px]:text-center max-[480px]:text-[0.72rem]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t border-white/12 pt-3.5 text-xs text-green-100 max-[768px]:grid max-[768px]:justify-items-center max-[768px]:gap-1.5 max-[768px]:py-4 max-[768px]:text-center max-[480px]:text-[0.72rem]">
           <p className="m-0 flex-[1_1_320px] max-[768px]:max-w-136 max-[768px]:flex-none max-[768px]:text-center max-[768px]:leading-snug [text-align-last:auto]">
             © {ano} ACMRB — Associação dos Catadores de Materiais Recicláveis de Baturité.
             Todos os direitos reservados.
@@ -157,11 +157,11 @@ export default function Footer() {
             </a>
             {/* Links discretos para páginas secundárias */}
             <span aria-hidden="true"> · </span>
-            <Link href="/em-breve" className="font-bold text-white no-underline opacity-75 hover:underline hover:opacity-100 focus-visible:underline focus-visible:opacity-100">
+            <Link href="/em-breve" className="font-bold text-green-50 no-underline hover:text-white hover:underline focus-visible:text-white focus-visible:underline">
               Em breve
             </Link>
             <span aria-hidden="true"> · </span>
-            <Link href="/privacidade" className="font-bold text-white no-underline opacity-75 hover:underline hover:opacity-100 focus-visible:underline focus-visible:opacity-100">
+            <Link href="/privacidade" className="font-bold text-green-50 no-underline hover:text-white hover:underline focus-visible:text-white focus-visible:underline">
               Privacidade
             </Link>
           </p>

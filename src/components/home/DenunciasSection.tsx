@@ -141,7 +141,7 @@ export default function DenunciasSection() {
               </span>
               <div>
                 <h4 className="text-[0.75rem] font-black leading-tight text-ink sm:text-base">{t.title}</h4>
-                <p className="mt-1 text-[0.68rem] leading-snug text-ink-soft sm:text-sm sm:leading-relaxed">{t.text}</p>
+                <p className="mt-1 text-[0.7rem] leading-snug text-zinc-800 sm:text-sm sm:leading-relaxed">{t.text}</p>
               </div>
             </motion.li>
           ))}
@@ -164,7 +164,7 @@ export default function DenunciasSection() {
                 <p.icon size={20} />
               </span>
               <h4 className="relative mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-base">{p.title}</h4>
-              <p className="relative mt-1 text-[0.68rem] leading-snug text-ink-soft sm:text-sm sm:leading-relaxed">{p.text}</p>
+              <p className="relative mt-1 text-[0.7rem] leading-snug text-zinc-800 sm:text-sm sm:leading-relaxed">{p.text}</p>
             </motion.li>
           ))}
         </ol>
@@ -179,7 +179,7 @@ export default function DenunciasSection() {
               {dicas.map((d) => (
                 <li key={d.text} className="flex items-start gap-3">
                   <d.icon size={18} className="mt-0.5 shrink-0 text-leaf-bright" aria-hidden="true" />
-                  <p className="text-sm leading-relaxed text-ink-soft">{d.text}</p>
+                  <p className="text-sm leading-relaxed text-zinc-800">{d.text}</p>
                 </li>
               ))}
             </ul>
@@ -193,7 +193,7 @@ export default function DenunciasSection() {
             <h3 className="flex items-center gap-2 text-lg font-black text-danger">
               <Phone size={20} aria-hidden="true" /> Emergência ou incêndio?
             </h3>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            <p className="mt-3 text-sm leading-relaxed text-zinc-800">
               Em situações de risco imediato, como incêndios em andamento, não espere: ligue para o Corpo de Bombeiros.
             </p>
             <a

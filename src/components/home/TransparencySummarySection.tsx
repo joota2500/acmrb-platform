@@ -178,11 +178,11 @@ export default function TransparencySummarySection() {
                   )}
                 </p>
 
-                <p className="mt-2 text-[0.68rem] leading-snug text-emerald-100/80 sm:text-sm sm:leading-relaxed">{ind.descricao}</p>
+                <p className="mt-2 text-[0.68rem] leading-snug text-emerald-50 sm:text-sm sm:leading-relaxed">{ind.descricao}</p>
 
                 {/* Progresso até a meta */}
                 <div className="mt-5">
-                  <div className="flex items-center justify-between text-xs text-emerald-100/80">
+                  <div className="flex items-center justify-between text-xs text-emerald-50">
                     <span>Meta: {formatar(ind.meta, ind.unidade)}</span>
                     <strong className="text-emerald-300">{m.loading || apurando ? "—" : `${pct.toFixed(0)}%`}</strong>
                   </div>
@@ -215,7 +215,7 @@ export default function TransparencySummarySection() {
         >
           <div className="max-w-2xl">
             <h3 className="text-2xl font-black text-white">Veja o detalhamento completo</h3>
-            <p className="mt-2 leading-relaxed text-emerald-100/90">
+            <p className="mt-2 leading-relaxed text-emerald-50">
               Na página de transparência você encontra os materiais por tipo, as metas, os demais indicadores sociais e
               ambientais e as notícias de prestação de contas da associação.
             </p>

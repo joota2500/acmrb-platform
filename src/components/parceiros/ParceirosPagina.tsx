@@ -166,7 +166,7 @@ export default function ParceirosPagina() {
               <li key={t.rotulo} className="flex flex-col gap-1 rounded-card border border-black/5 bg-white p-3 shadow-pop sm:p-5">
                 <span className="grid size-8 place-items-center rounded-xl bg-brand-mint text-leaf sm:size-10"><Icone size={18} aria-hidden="true" /></span>
                 <strong className="mt-1 text-lg font-black tabular-nums text-ink sm:text-3xl">{t.valor}</strong>
-                <span className="text-[0.68rem] leading-tight text-ink-soft sm:text-sm">{t.rotulo}</span>
+                <span className="text-[0.7rem] leading-tight text-zinc-800 sm:text-sm">{t.rotulo}</span>
               </li>
             );
           })}
@@ -213,7 +213,7 @@ export default function ParceirosPagina() {
           <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-red-200 bg-danger-soft p-8 text-center" role="alert">
             <AlertTriangle size={30} className="text-danger" aria-hidden="true" />
             <strong className="text-lg text-ink">Não foi possível carregar os parceiros</strong>
-            <p className="text-sm text-ink-soft">Verifique sua conexão e tente novamente.</p>
+            <p className="text-sm text-zinc-800">Verifique sua conexão e tente novamente.</p>
             <Button type="button" onClick={carregar} className="mt-2"><RefreshCw size={16} aria-hidden="true" /> Tentar de novo</Button>
           </div>
         )}
@@ -267,7 +267,7 @@ export default function ParceirosPagina() {
                           </div>
                         </div>
 
-                        {e.descricao && <p lang="pt-BR" className="texto-justo text-sm leading-relaxed text-ink-soft">{e.descricao}</p>}
+                        {e.descricao && <p lang="pt-BR" className="texto-justo text-sm leading-relaxed text-zinc-800">{e.descricao}</p>}
 
                         <dl className="flex flex-col gap-2.5 text-sm">
                           {e.responsavel_nome && (
@@ -281,7 +281,7 @@ export default function ParceirosPagina() {
 
                         {e.materiais_aceitos.length > 0 && (
                           <div>
-                            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink-soft"><Package size={14} aria-hidden="true" /> Materiais aceitos</span>
+                            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-zinc-700"><Package size={14} aria-hidden="true" /> Materiais aceitos</span>
                             <ul className="mt-2 flex flex-wrap gap-1.5">{e.materiais_aceitos.map((m) => <li key={m} className={ETIQUETA}>{m}</li>)}</ul>
                           </div>
                         )}
@@ -383,7 +383,7 @@ export default function ParceirosPagina() {
                             <div className="flex min-w-0 flex-col gap-1.5">
                               <strong className="text-base font-extrabold text-ink [overflow-wrap:anywhere]">{a.nome_exibicao}</strong>
                               {a.bairro && <span className="inline-flex items-center gap-1 text-xs text-ink-muted"><MapPin size={12} aria-hidden="true" /> {a.bairro}</span>}
-                              {a.descricao && <p lang="pt-BR" className="text-sm leading-relaxed text-ink-soft">{a.descricao}</p>}
+                              {a.descricao && <p lang="pt-BR" className="text-sm leading-relaxed text-zinc-800">{a.descricao}</p>}
                               {a.tipos_apoio.length > 0 && <ul className="flex flex-wrap gap-1.5">{a.tipos_apoio.map((t) => <li key={t} className={ETIQUETA}>{t}</li>)}</ul>}
                               {(site || insta) && (
                                 <div className="flex gap-4">

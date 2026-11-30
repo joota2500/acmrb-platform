@@ -278,7 +278,7 @@ export default function QuemSomosPage() {
                         </span>
                       )}
                       <h3 className={cn("mt-3 text-lg font-black", marco ? "text-white" : "text-ink")}>{item.titulo}</h3>
-                      <p lang="pt-BR" className={cn("mt-2 leading-relaxed", marco ? "text-emerald-100" : "text-ink-soft")}>
+                      <p lang="pt-BR" className={cn("mt-2 leading-relaxed", marco ? "text-emerald-100" : "text-zinc-800")}>
                         {item.texto}
                       </p>
                     </div>
@@ -341,7 +341,7 @@ export default function QuemSomosPage() {
                       <Icone size={24} className="hidden sm:block" />
                     </span>
                     <h3 className="mt-2 text-[0.72rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{v.titulo}</h3>
-                    <p lang="pt-BR" className="mt-1 text-[0.62rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">
+                    <p lang="pt-BR" className="mt-1 text-[0.7rem] leading-snug text-zinc-800 sm:mt-2 sm:text-sm sm:leading-relaxed">
                       {v.texto}
                     </p>
                   </motion.li>
@@ -375,7 +375,7 @@ export default function QuemSomosPage() {
                         <Icone className="size-4 sm:size-6" />
                       </span>
                       <h3 className="mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{a.titulo}</h3>
-                      <p lang="pt-BR" className="mt-1 text-[0.68rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">
+                      <p lang="pt-BR" className="mt-1 text-[0.7rem] leading-snug text-zinc-800 sm:mt-2 sm:text-sm sm:leading-relaxed">
                         {a.texto}
                       </p>
                     </motion.li>

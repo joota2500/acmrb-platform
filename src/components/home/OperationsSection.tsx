@@ -181,7 +181,7 @@ export default function OperationsSection() {
                   <Icone className="size-4 sm:size-6" />
                 </span>
                 <h4 className="mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{p.titulo}</h4>
-                <p lang="pt-BR" className="mt-1 text-[0.68rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">
+                <p lang="pt-BR" className="mt-1 text-[0.7rem] leading-snug text-zinc-800 sm:mt-2 sm:text-sm sm:leading-relaxed">
                   {p.texto}
                 </p>
                 <ul className="mt-2 space-y-1.5 border-t border-line pt-2 sm:mt-4 sm:space-y-2 sm:pt-4">
@@ -213,7 +213,7 @@ export default function OperationsSection() {
                   </span>
                 </span>
                 <h4 className="mt-4 text-lg font-black text-ink">{e.titulo}</h4>
-                <p lang="pt-BR" className="mt-2 text-sm leading-relaxed text-ink-soft">
+                <p lang="pt-BR" className="mt-2 text-sm leading-relaxed text-zinc-800">
                   {e.texto}
                 </p>
               </motion.li>
@@ -234,7 +234,7 @@ export default function OperationsSection() {
                   </span>
                   <div>
                     <h4 className="font-black text-white">{c.titulo}</h4>
-                    <p lang="pt-BR" className="mt-1 text-sm leading-relaxed text-emerald-100/80">
+                    <p lang="pt-BR" className="mt-1 text-sm leading-relaxed text-emerald-50">
                       {c.texto}
                     </p>
                   </div>

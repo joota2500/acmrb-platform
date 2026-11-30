@@ -280,7 +280,7 @@ export default function NoticiaDetalhe({ noticia: n, anterior, proxima, relacion
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={n.galeria[ampliada].url} alt={n.galeria[ampliada].legenda || `Foto ${ampliada + 1}`} className="mx-auto max-h-[80vh] max-w-full object-contain" />
             <figcaption className="mt-3 text-sm text-gray-200">
-              {n.galeria[ampliada].legenda} <span className="text-gray-400">({ampliada + 1}/{n.galeria.length})</span>
+              {n.galeria[ampliada].legenda} <span className="text-gray-200">({ampliada + 1}/{n.galeria.length})</span>
             </figcaption>
           </figure>
           {n.galeria.length > 1 && (

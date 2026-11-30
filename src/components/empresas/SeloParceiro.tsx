@@ -76,7 +76,7 @@ function SeloExemplo({ claro = false }: { claro?: boolean }) {
           </div>
         </div>
       </div>
-      <figcaption className={`text-center text-xs font-semibold ${claro ? "text-emerald-100/80" : "text-ink-muted"}`}>
+      <figcaption className={`text-center text-xs font-semibold ${claro ? "text-emerald-50" : "text-ink-muted"}`}>
         Prévia do selo — este é só um exemplo, ainda não é o selo oficial.
       </figcaption>
     </figure>
@@ -101,7 +101,7 @@ export default function SeloParceiro() {
             <h1 className="text-[2rem] font-black leading-[1.1] tracking-tight text-balance sm:text-5xl lg:text-[3.2rem]">
               Selo e Certificado de <span className="text-amber-300">Parceiro ACMRB</span>
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-emerald-50/90 sm:text-lg">
+            <p className="max-w-2xl text-base leading-relaxed text-emerald-50 sm:text-lg">
               Estamos preparando o Selo e o Certificado de Parceiro da ACMRB (Reciclaê). Eles serão emitidos pela associação e terão vínculo com a autarquia AMAB, para reconhecer empresas e instituições que apoiam a reciclagem e as catadoras e catadores de Baturité.
             </p>
             <Botoes claro />
@@ -114,14 +114,16 @@ export default function SeloParceiro() {
       </section>
 
       {/* ===== 2. O que vai ser ===== */}
-      <section className={SECAO} aria-labelledby="sp-oque">
+      <section className={`${SECAO} bg-surface-alt`} aria-labelledby="sp-oque">
         <Container>
           <motion.div {...aparecer()}>
             <TituloSecao id="sp-oque" etiqueta="O que estamos preparando" titulo="Um reconhecimento para quem caminha com a gente" />
           </motion.div>
-          <p className="mx-auto mb-8 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            O selo e o certificado ainda não estão prontos para emissão. Esta página é uma prévia do que virá: um jeito de valorizar a parceria e deixar registrado o apoio à associação. Quando o modelo oficial for definido, as empresas interessadas poderão solicitar por aqui e pelos canais de contato.
-          </p>
+          <div className="mx-auto mb-8 max-w-3xl rounded-card border-l-4 border-leaf bg-white p-5 shadow-card sm:p-7">
+            <p className="m-0 text-base leading-relaxed text-zinc-800 sm:text-lg">
+              O <strong className="font-extrabold text-brand">selo e o certificado</strong> ainda não estão prontos para emissão. Esta página é uma <strong className="font-extrabold text-brand">prévia</strong> do que virá: um jeito de valorizar a parceria e deixar registrado o apoio à associação. Quando o modelo oficial for definido, as empresas interessadas poderão solicitar por aqui e pelos <strong className="font-extrabold text-brand">canais de contato</strong>.
+            </p>
+          </div>
           <ul className="grid grid-cols-2 gap-2 sm:gap-5">
             {CARTOES.map((c, i) => (
               <motion.li key={c.titulo} {...aparecer(i * 0.1)}>
@@ -129,8 +131,8 @@ export default function SeloParceiro() {
                   <span className="grid size-10 place-items-center rounded-full bg-brand-mint text-brand sm:size-14">
                     <c.icone className="size-5 sm:size-7" aria-hidden="true" />
                   </span>
-                  <h3 className="text-sm font-extrabold leading-tight text-ink sm:text-xl">{c.titulo}</h3>
-                  <p className="text-xs leading-snug text-ink-soft sm:text-base sm:leading-relaxed">{c.texto}</p>
+                  <h3 className="text-sm font-black leading-tight text-ink sm:text-xl">{c.titulo}</h3>
+                  <p className="text-xs leading-snug text-zinc-800 sm:text-base sm:leading-relaxed">{c.texto}</p>
                 </div>
               </motion.li>
             ))}
@@ -151,7 +153,7 @@ export default function SeloParceiro() {
                 <h2 id="sp-contato" className="mt-4 text-3xl font-black tracking-tight text-balance sm:text-4xl">
                   Entre em contato para saber mais
                 </h2>
-                <p className="mt-3 max-w-xl text-emerald-50/90">
+                <p className="mt-3 max-w-xl text-emerald-50">
                   Se a sua empresa quer acompanhar o lançamento ou já registrar interesse no selo e no certificado, fale com a ACMRB pelo WhatsApp ou pelo e-mail. A equipe responde e explica os próximos passos.
                 </p>
                 <ul className="mt-5 flex flex-col gap-2 text-sm font-semibold text-emerald-50 sm:flex-row sm:gap-6">
