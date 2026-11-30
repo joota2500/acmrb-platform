@@ -168,25 +168,25 @@ export default function OperationsSection() {
 
         {/* ===== 2. Públicos atendidos ===== */}
         <h3 className="mb-6 text-xl font-black text-ink sm:text-2xl">Para quem trabalhamos</h3>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
           {publicos.map((p, i) => {
             const Icone = p.icone;
             return (
               <motion.article
                 key={p.titulo}
                 {...aparecer(0.08 * i)}
-                className="flex flex-col rounded-card border border-black/5 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                className="flex flex-col rounded-xl border border-black/5 bg-white p-2.5 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:rounded-card sm:p-6"
               >
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand-mint text-leaf" aria-hidden="true">
-                  <Icone size={24} />
+                <span className="grid size-8 place-items-center rounded-lg bg-brand-mint text-leaf sm:size-12 sm:rounded-2xl" aria-hidden="true">
+                  <Icone className="size-4 sm:size-6" />
                 </span>
-                <h4 className="mt-4 text-lg font-black text-ink">{p.titulo}</h4>
-                <p lang="pt-BR" className="mt-2 text-sm leading-relaxed text-ink-soft">
+                <h4 className="mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{p.titulo}</h4>
+                <p lang="pt-BR" className="mt-1 text-[0.68rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">
                   {p.texto}
                 </p>
-                <ul className="mt-4 space-y-2 border-t border-line pt-4">
+                <ul className="mt-2 space-y-1.5 border-t border-line pt-2 sm:mt-4 sm:space-y-2 sm:pt-4">
                   {p.beneficios.map((b) => (
-                    <li key={b} className="flex items-start gap-2 text-sm font-medium text-ink">
+                    <li key={b} className="flex items-start gap-2 text-[0.68rem] font-medium text-ink sm:text-sm">
                       <Check size={16} className="mt-0.5 shrink-0 text-leaf-bright" aria-hidden="true" />
                       {b}
                     </li>
@@ -199,7 +199,7 @@ export default function OperationsSection() {
 
         {/* ===== 3. Linha do tempo das etapas ===== */}
         <h3 className="mb-8 mt-16 text-xl font-black text-ink sm:text-2xl">Como funciona</h3>
-        <ol className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <ol className="relative grid grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-4 lg:gap-6">
           {/* linha que liga as etapas (só no desktop) */}
           <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-8 hidden h-0.5 bg-linear-to-r from-leaf-bright/20 via-leaf-bright to-leaf-bright/20 lg:block" />
           {etapas.map((e, i) => {
@@ -224,7 +224,7 @@ export default function OperationsSection() {
         {/* ===== 4. Compromissos ===== */}
         <motion.div {...aparecer()} className="mt-16 rounded-3xl bg-emerald-950 p-6 sm:p-10">
           <h3 className="text-xl font-black text-white sm:text-2xl">Nossos compromissos</h3>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {compromissos.map((c) => {
               const Icone = c.icone;
               return (

@@ -47,7 +47,7 @@ export default function TranspSocial({ metricas, associadosAtivos, parceirosAtiv
         {visiveis.length === 0 ? (
           <EmptyState title="Em apuração" description="Os indicadores sociais estão em apuração e serão publicados em breve." />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {visiveis.map((i, idx) => {
               const Icone = i.icone;
               return (

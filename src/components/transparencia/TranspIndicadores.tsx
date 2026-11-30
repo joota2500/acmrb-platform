@@ -81,7 +81,7 @@ export default function TranspIndicadores({ totalPeso, metricas, metas }: Props)
           descricao="Cada indicador mostra o valor atual e o avanço em relação à meta pública definida pela ACMRB. Quando um dado ainda está sendo levantado, ele aparece como “Em apuração”."
         />
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
           {principais.map((p, i) => {
             const pct = p.meta > 0 ? Math.min(100, (p.valor / p.meta) * 100) : 0;
             const Icone = p.icone;
@@ -90,7 +90,7 @@ export default function TranspIndicadores({ totalPeso, metricas, metas }: Props)
               <motion.article
                 key={p.titulo}
                 {...aparecer(i * 0.08)}
-                className="relative flex flex-col overflow-hidden rounded-card border border-black/5 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="relative flex flex-col overflow-hidden rounded-xl border border-black/5 bg-white p-2.5 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:rounded-card sm:p-6 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${tom.faixa}`} />
                 <div className={`grid size-11 place-items-center rounded-2xl ${tom.icone}`}><Icone size={22} aria-hidden="true" /></div>

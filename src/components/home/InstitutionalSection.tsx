@@ -153,31 +153,31 @@ export default function InstitutionalSection() {
         </motion.div>
 
         {/* ===== Números rápidos ===== */}
-        <ul className="mb-8 grid gap-4 md:grid-cols-3" aria-label="Números da associação">
+        <ul className="mb-8 grid grid-cols-3 gap-2 sm:gap-4" aria-label="Números da associação">
           {stats.map(({ icon: Icon, valor, rotulo }, i) => (
             <motion.li
               key={rotulo}
               {...aparecer(0.06 * i)}
-              className="flex items-center gap-4 rounded-card border border-black/5 bg-white p-5 shadow-card"
+              className="flex flex-col items-center gap-2 rounded-xl border border-black/5 bg-white p-2.5 text-center shadow-card sm:flex-row sm:rounded-card sm:p-5 sm:text-left sm:gap-4"
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-mint text-leaf" aria-hidden="true">
-                <Icon size={22} />
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-mint text-leaf sm:size-12 sm:rounded-2xl" aria-hidden="true">
+                <Icon className="size-4 sm:size-5.5" />
               </span>
-              <div>
-                <strong className="block text-xl font-black text-brand">{valor}</strong>
-                <span className="text-sm text-ink-soft">{rotulo}</span>
+              <div className="min-w-0">
+                <strong className="block text-[0.8rem] font-black text-brand sm:text-xl">{valor}</strong>
+                <span className="text-[0.62rem] leading-snug text-ink-soft sm:text-sm">{rotulo}</span>
               </div>
             </motion.li>
           ))}
         </ul>
 
         {/* ===== Grupos de links: grade (md+) e sanfona (celular) ===== */}
-        <nav className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Navegação institucional">
+        <nav className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4" aria-label="Navegação institucional">
           {groups.map(({ title, icon: Icon, items }) => {
             const isOpen = aberto === title;
             const idLista = `inst-lista-${title.replace(/\s/g, "-").toLowerCase()}`;
             return (
-              <div key={title} className="rounded-card border border-black/5 bg-white p-5 shadow-card">
+              <div key={title} className="rounded-xl border border-black/5 bg-white p-3 shadow-card sm:rounded-card sm:p-5">
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -188,7 +188,7 @@ export default function InstitutionalSection() {
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-white" aria-hidden="true">
                     <Icon size={20} />
                   </span>
-                  <h3 className="flex-1 text-lg font-black text-ink">{title}</h3>
+                  <h3 className="flex-1 text-[0.8rem] font-black leading-tight text-ink sm:text-lg">{title}</h3>
                   <ChevronDown
                     size={18}
                     aria-hidden="true"
@@ -229,7 +229,7 @@ export default function InstitutionalSection() {
             </Link>
           </div>
 
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
             {docs.length > 0
               ? docs.map((d) => (
                   <li key={d.id}>
@@ -259,7 +259,7 @@ export default function InstitutionalSection() {
         </motion.div>
 
         {/* ===== Dados oficiais ===== */}
-        <ul className="mt-6 grid gap-4 lg:grid-cols-3" aria-label="Dados oficiais">
+        <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4" aria-label="Dados oficiais">
           <li className="flex items-center gap-3 rounded-card border border-black/5 bg-white p-5 shadow-card">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true">
               <Hash size={18} />

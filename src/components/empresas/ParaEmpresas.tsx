@@ -132,16 +132,16 @@ export default function ParaEmpresas() {
           <motion.div {...aparecer()}>
             <TituloSecao id="pe-ajudar" etiqueta="Como ajudar" titulo="Três jeitos de a sua empresa participar" />
           </motion.div>
-          <ul className="grid gap-5 md:grid-cols-3">
+          <ul className="grid grid-cols-3 gap-2 sm:gap-5">
             {AJUDAS.map((a, i) => (
               <motion.li key={a.titulo} {...aparecer(i * 0.1)}>
-                <div className="group relative flex h-full flex-col gap-4 overflow-hidden rounded-card border border-black/5 bg-white p-6 pt-7 shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-card-hover sm:p-7 sm:pt-8 motion-reduce:hover:translate-y-0">
+                <div className="group relative flex h-full flex-col gap-2 overflow-hidden rounded-xl border border-black/5 bg-white p-2.5 pt-4 shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-card-hover sm:gap-4 sm:rounded-card sm:p-7 sm:pt-8 motion-reduce:hover:translate-y-0">
                   <span className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${CORES[i].faixa}`} aria-hidden="true" />
-                  <span className={`grid size-14 place-items-center rounded-full transition-transform duration-300 group-hover:scale-110 ${CORES[i].circulo}`}>
-                    <a.icone size={26} aria-hidden="true" />
+                  <span className={`grid size-8 place-items-center rounded-full transition-transform duration-300 group-hover:scale-110 sm:size-14 ${CORES[i].circulo}`}>
+                    <a.icone className="size-4 sm:size-6.5" aria-hidden="true" />
                   </span>
-                  <h3 className="text-xl font-extrabold text-ink">{a.titulo}</h3>
-                  <p className="leading-relaxed text-ink-soft">{a.texto}</p>
+                  <h3 className="text-[0.7rem] font-extrabold leading-tight text-ink sm:text-xl">{a.titulo}</h3>
+                  <p className="text-[0.62rem] leading-snug text-ink-soft sm:text-base sm:leading-relaxed">{a.texto}</p>
                 </div>
               </motion.li>
             ))}

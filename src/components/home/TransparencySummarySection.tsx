@@ -148,7 +148,7 @@ export default function TransparencySummarySection() {
         )}
 
         {/* ---------- Indicadores ---------- */}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-busy={m.loading}>
+        <div className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4" aria-busy={m.loading}>
           {indicadores.map((ind, i) => {
             const Icone = ind.icone;
             const apurando = ind.valor <= 0;
@@ -159,13 +159,13 @@ export default function TransparencySummarySection() {
               <motion.article
                 key={ind.titulo}
                 {...aparecer(i * 0.08)}
-                className="rounded-card border border-white/10 bg-white/6 p-6 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:bg-white/10"
+                className="rounded-xl border border-white/10 bg-white/6 p-2.5 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:bg-white/10 sm:rounded-card sm:p-6"
               >
                 <div className="flex items-center gap-3">
                   <span className={`grid size-11 place-items-center rounded-xl ${ind.corIcone}`} aria-hidden="true">
                     <Icone size={22} />
                   </span>
-                  <h3 className="font-bold text-emerald-50">{ind.titulo}</h3>
+                  <h3 className="text-[0.75rem] font-bold leading-tight text-emerald-50 sm:text-base">{ind.titulo}</h3>
                 </div>
 
                 <p className="mt-5 min-h-12 text-4xl font-black tracking-tight text-white">
@@ -178,7 +178,7 @@ export default function TransparencySummarySection() {
                   )}
                 </p>
 
-                <p className="mt-2 text-sm leading-relaxed text-emerald-100/80">{ind.descricao}</p>
+                <p className="mt-2 text-[0.68rem] leading-snug text-emerald-100/80 sm:text-sm sm:leading-relaxed">{ind.descricao}</p>
 
                 {/* Progresso até a meta */}
                 <div className="mt-5">

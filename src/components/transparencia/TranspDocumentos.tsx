@@ -63,7 +63,7 @@ export default function TranspDocumentos({ documentos }: { documentos: Documento
                 ))}
               </div>
             )}
-            <ul className="grid gap-3 md:grid-cols-2 sm:gap-4">
+            <ul className="grid grid-cols-2 gap-2 sm:gap-4">
               {lista.map((d) => (
                 <li key={d.id}>
                   <a

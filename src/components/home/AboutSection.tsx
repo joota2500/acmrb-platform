@@ -96,23 +96,23 @@ export default function AboutSection() {
         </div>
 
         {/* ===== Cards de valores (entrada escalonada) ===== */}
-        <div className="mt-16 grid gap-5 md:grid-cols-3 lg:mt-20">
+        <div className="mt-16 grid grid-cols-3 gap-2 sm:gap-5 lg:mt-20">
           {valores.map((v, i) => {
             const Icone = v.icone;
             return (
               <motion.article
                 key={v.titulo}
                 {...aparecer(0.08 * i)}
-                className="group rounded-card border border-black/5 bg-surface-alt p-6 transition duration-300 hover:-translate-y-1 hover:border-leaf-bright/30 hover:bg-white hover:shadow-card-hover sm:p-8"
+                className="group rounded-xl border border-black/5 bg-surface-alt p-2.5 transition duration-300 hover:-translate-y-1 hover:border-leaf-bright/30 hover:bg-white hover:shadow-card-hover sm:rounded-card sm:p-8"
               >
                 <span
-                  className="grid size-14 place-items-center rounded-2xl bg-brand text-white shadow-md transition group-hover:bg-leaf"
+                  className="grid size-8 place-items-center rounded-lg bg-brand text-white shadow-md transition group-hover:bg-leaf sm:size-14 sm:rounded-2xl"
                   aria-hidden="true"
                 >
-                  <Icone size={26} />
+                  <Icone className="size-4 sm:size-6.5" />
                 </span>
-                <h3 className="mt-5 text-xl font-black text-ink">{v.titulo}</h3>
-                <p lang="pt-BR" className="mt-3 leading-relaxed text-ink-soft">
+                <h3 className="mt-2 text-[0.7rem] font-black leading-tight text-ink sm:mt-5 sm:text-xl">{v.titulo}</h3>
+                <p lang="pt-BR" className="mt-1 text-[0.62rem] leading-snug text-ink-soft sm:mt-3 sm:text-base sm:leading-relaxed">
                   {v.texto}
                 </p>
               </motion.article>

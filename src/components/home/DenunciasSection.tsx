@@ -129,19 +129,19 @@ export default function DenunciasSection() {
 
         {/* ===== O que pode ser denunciado ===== */}
         <h3 className="mb-6 text-xl font-black text-ink sm:text-2xl">O que pode ser denunciado</h3>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3" role="list">
           {tipos.map((t, i) => (
             <motion.li
               key={t.title}
               {...aparecer(i * 0.05)}
-              className="flex gap-4 rounded-card border border-amber-200/60 bg-white p-5 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+              className="flex gap-2 rounded-xl border border-amber-200/60 bg-white p-2.5 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:gap-4 sm:rounded-card sm:p-5"
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-warning" aria-hidden="true">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-100 text-warning sm:size-12 sm:rounded-2xl" aria-hidden="true">
                 <t.icon size={22} />
               </span>
               <div>
-                <h4 className="font-black text-ink">{t.title}</h4>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{t.text}</p>
+                <h4 className="text-[0.75rem] font-black leading-tight text-ink sm:text-base">{t.title}</h4>
+                <p className="mt-1 text-[0.68rem] leading-snug text-ink-soft sm:text-sm sm:leading-relaxed">{t.text}</p>
               </div>
             </motion.li>
           ))}
@@ -149,12 +149,12 @@ export default function DenunciasSection() {
 
         {/* ===== Passo a passo ===== */}
         <h3 className="mb-6 mt-14 text-xl font-black text-ink sm:text-2xl">Como denunciar</h3>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           {passos.map((p, i) => (
             <motion.li
               key={p.title}
               {...aparecer(i * 0.08)}
-              className="relative overflow-hidden rounded-card bg-white p-6 shadow-card"
+              className="relative overflow-hidden rounded-xl bg-white p-2.5 shadow-card sm:rounded-card sm:p-6"
             >
               {/* número grande de fundo */}
               <span aria-hidden="true" className="absolute -right-1 -top-3 text-7xl font-black text-amber-100">
@@ -163,8 +163,8 @@ export default function DenunciasSection() {
               <span className="relative grid size-11 place-items-center rounded-xl bg-brand text-white" aria-hidden="true">
                 <p.icon size={20} />
               </span>
-              <h4 className="relative mt-4 font-black text-ink">{p.title}</h4>
-              <p className="relative mt-1 text-sm leading-relaxed text-ink-soft">{p.text}</p>
+              <h4 className="relative mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-base">{p.title}</h4>
+              <p className="relative mt-1 text-[0.68rem] leading-snug text-ink-soft sm:text-sm sm:leading-relaxed">{p.text}</p>
             </motion.li>
           ))}
         </ol>
@@ -175,7 +175,7 @@ export default function DenunciasSection() {
             <h3 className="flex items-center gap-2 text-lg font-black text-ink">
               <ShieldCheck size={20} className="text-leaf" aria-hidden="true" /> Dicas para uma boa denúncia
             </h3>
-            <ul className="mt-5 grid gap-4 sm:grid-cols-2" role="list">
+            <ul className="mt-5 grid grid-cols-2 gap-2 sm:gap-4" role="list">
               {dicas.map((d) => (
                 <li key={d.text} className="flex items-start gap-3">
                   <d.icon size={18} className="mt-0.5 shrink-0 text-leaf-bright" aria-hidden="true" />

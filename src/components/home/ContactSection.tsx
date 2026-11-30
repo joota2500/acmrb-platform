@@ -193,22 +193,22 @@ export default function ContactSection() {
         </motion.div>
 
         {/* ===== 2. Canais de contato ===== */}
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
           {canais.map((c, i) => {
             const Icon = c.icon;
             return (
               <motion.li
                 key={c.titulo}
                 {...aparecer(i * 0.06)}
-                className="flex flex-col rounded-card border border-black/5 bg-surface-alt p-6 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-card-hover"
+                className="flex flex-col rounded-xl border border-black/5 bg-surface-alt p-2.5 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-card-hover sm:rounded-card sm:p-6"
               >
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand text-white shadow-md" aria-hidden="true">
+                <span className="grid size-8 place-items-center rounded-lg bg-brand text-white shadow-md sm:size-12 sm:rounded-2xl" aria-hidden="true">
                   <Icon size={22} />
                 </span>
-                <h3 className="mt-4 text-lg font-black text-ink">{c.titulo}</h3>
-                <strong className="mt-1 break-words text-sm text-brand">{c.valor}</strong>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">{c.texto}</p>
-                <div className="mt-5 flex items-center gap-2">
+                <h3 className="mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{c.titulo}</h3>
+                <strong className="mt-1 break-words text-[0.68rem] text-brand sm:text-sm">{c.valor}</strong>
+                <p className="mt-1 flex-1 text-[0.68rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">{c.texto}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5">
                   <Button
                     href={c.href}
                     variante="secundario"

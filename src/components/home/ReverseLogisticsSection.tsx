@@ -189,25 +189,25 @@ export default function ReverseLogisticsSection() {
 
         {/* ===== 2. Parceiros ===== */}
         <h3 className="mb-6 text-xl font-black text-ink sm:text-2xl">Com quem fazemos parceria</h3>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
           {parceiros.map((p, i) => {
             const Icone = p.icone;
             return (
               <motion.article
                 key={p.titulo}
                 {...aparecer(0.08 * i)}
-                className="flex flex-col rounded-card border border-black/5 border-t-4 border-t-leaf-bright bg-surface-alt p-6 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-card-hover"
+                className="flex flex-col rounded-xl border border-black/5 border-t-4 border-t-leaf-bright bg-surface-alt p-2.5 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-card-hover sm:rounded-card sm:p-6"
               >
-                <span className="grid size-12 place-items-center rounded-2xl bg-white text-leaf shadow-card" aria-hidden="true">
-                  <Icone size={24} />
+                <span className="grid size-8 place-items-center rounded-lg bg-white text-leaf shadow-card sm:size-12 sm:rounded-2xl" aria-hidden="true">
+                  <Icone className="size-4 sm:size-6" />
                 </span>
-                <h4 className="mt-4 text-lg font-black leading-snug text-ink">{p.titulo}</h4>
-                <p lang="pt-BR" className="mt-2 text-sm leading-relaxed text-ink-soft">
+                <h4 className="mt-2 text-[0.75rem] font-black leading-snug text-ink sm:mt-4 sm:text-lg">{p.titulo}</h4>
+                <p lang="pt-BR" className="mt-1 text-[0.68rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">
                   {p.texto}
                 </p>
-                <ul className="mt-4 space-y-2 border-t border-line pt-4">
+                <ul className="mt-2 space-y-1.5 border-t border-line pt-2 sm:mt-4 sm:space-y-2 sm:pt-4">
                   {p.beneficios.map((b) => (
-                    <li key={b} className="flex items-start gap-2 text-sm font-medium text-ink">
+                    <li key={b} className="flex items-start gap-2 text-[0.68rem] font-medium text-ink sm:text-sm">
                       <Check size={16} className="mt-0.5 shrink-0 text-leaf-bright" aria-hidden="true" />
                       {b}
                     </li>

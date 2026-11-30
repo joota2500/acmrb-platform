@@ -359,23 +359,23 @@ export default function QuemSomosPage() {
                 <TituloSecao id="qs-atuacao" etiqueta="O que fazemos" titulo="Nossas frentes de atuação" />
               </motion.div>
 
-              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
                 {atuacao.map((a, i) => {
                   const Icone = icone(a.icone);
                   return (
                     <motion.li
                       key={a.ordem}
                       {...aparecer(i * 0.05)}
-                      className="group rounded-card border border-black/5 border-t-4 border-t-leaf-bright bg-surface-alt p-6 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-card-hover"
+                      className="group rounded-xl border border-black/5 border-t-4 border-t-leaf-bright bg-surface-alt p-2.5 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-card-hover sm:rounded-card sm:p-6"
                     >
                       <span
-                        className="grid size-12 place-items-center rounded-2xl bg-brand text-white shadow-md transition group-hover:bg-leaf"
+                        className="grid size-8 place-items-center rounded-lg bg-brand text-white shadow-md transition group-hover:bg-leaf sm:size-12 sm:rounded-2xl"
                         aria-hidden="true"
                       >
-                        <Icone size={24} />
+                        <Icone className="size-4 sm:size-6" />
                       </span>
-                      <h3 className="mt-4 text-lg font-black text-ink">{a.titulo}</h3>
-                      <p lang="pt-BR" className="mt-2 text-sm leading-relaxed text-ink-soft">
+                      <h3 className="mt-2 text-[0.75rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{a.titulo}</h3>
+                      <p lang="pt-BR" className="mt-1 text-[0.68rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">
                         {a.texto}
                       </p>
                     </motion.li>
