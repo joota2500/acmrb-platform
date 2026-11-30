@@ -10,7 +10,7 @@
  * inacabados e então gera UM QR + chave. Visitantes não passam por aqui.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LogOut, ShieldCheck, Smartphone } from "lucide-react";
@@ -19,10 +19,10 @@ import Button from "@/components/ui/Button";
 import { cn } from "@/utils/cn";
 import { esquemaCodigoMfa } from "@/lib/validacoes";
 import {
+  desafiarEConfirmar,
   limparNaoVerificados,
   listarFatores,
   mensagemErroMfa,
-  renovarSessaoMfa,
   totpVerificados,
 } from "@/lib/mfaPainel";
 
@@ -35,6 +35,7 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
   const [variosFatores, setVariosFatores] = useState(false);
   const [cadastro, setCadastro] = useState<{ id: string; qr: string; segredo: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const enrolando = useRef(false);
   const form = useForm({
     resolver: zodResolver(esquemaCodigoMfa),
     defaultValues: { codigo: "" },
@@ -74,6 +75,8 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
   }, [checar]);
 
   async function iniciarCadastro() {
+    if (enrolando.current || ocupado) return;
+    enrolando.current = true;
     setOcupado(true);
     setErro("");
     try {
@@ -104,51 +107,78 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
         setErro(mensagemErroMfa(error, "cadastrar"));
         return;
       }
+      // Usa o id devolvido pelo enroll (não outro fator da lista).
       setCadastro({ id: data.id, qr: data.totp.qr_code, segredo: data.totp.secret });
       reset({ codigo: "" });
+    } catch (erro) {
+      setErro(mensagemErroMfa(erro as { message?: string }, "cadastrar"));
     } finally {
+      enrolando.current = false;
       setOcupado(false);
     }
   }
 
   async function confirmarCadastro(dados: { codigo: string }) {
-    if (!cadastro) return;
-    setErro("");
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: cadastro.id, code: dados.codigo.trim() });
-    if (error) {
-      setErro(mensagemErroMfa(error, "verificar"));
+    if (!cadastro) {
+      setErro("O cadastro do app expirou nesta tela. Toque em “Tentar de novo” e leia o QR outra vez.");
       return;
     }
-    await renovarSessaoMfa();
-    setCadastro(null);
-    setAviso("App autenticador cadastrado. Nas próximas entradas o painel vai pedir só o código.");
-    setEstado("ok");
+    setErro("");
+    setOcupado(true);
+    try {
+      const resultado = await desafiarEConfirmar(cadastro.id, dados.codigo);
+      if (!resultado.ok) {
+        setErro(resultado.erro);
+        return;
+      }
+      setCadastro(null);
+      if (resultado.precisaRevalidar) {
+        await checar();
+        return;
+      }
+      setAviso("App autenticador cadastrado. Nas próximas entradas o painel vai pedir só o código.");
+      setEstado("ok");
+    } catch (erro) {
+      setErro(mensagemErroMfa(erro as { message?: string }, "verificar"));
+    } finally {
+      setOcupado(false);
+    }
   }
 
   async function verificar(dados: { codigo: string }) {
     setErro("");
-    const { lista, erro: erroLista } = await listarFatores();
-    if (erroLista || !lista) {
-      setErro(erroLista ?? mensagemErroMfa(null, "listar"));
-      return;
+    setOcupado(true);
+    try {
+      const { lista, erro: erroLista } = await listarFatores();
+      if (erroLista || !lista) {
+        setErro(erroLista ?? mensagemErroMfa(null, "listar"));
+        return;
+      }
+      const verificados = totpVerificados(lista);
+      if (verificados.length === 0) {
+        setCadastro(null);
+        setEstado("cadastrar");
+        setErro("Não encontramos um autenticador confirmado nesta conta. Você pode cadastrar o Google Authenticator agora.");
+        return;
+      }
+      // Sempre o fator verificado mais antigo (o original), nunca um cadastro inacabado.
+      const fator = verificados[0];
+      setVariosFatores(verificados.length > 1);
+      const resultado = await desafiarEConfirmar(fator.id, dados.codigo);
+      if (!resultado.ok) {
+        setErro(resultado.erro);
+        return;
+      }
+      if (resultado.precisaRevalidar) {
+        await checar();
+        return;
+      }
+      setEstado("ok");
+    } catch (erro) {
+      setErro(mensagemErroMfa(erro as { message?: string }, "verificar"));
+    } finally {
+      setOcupado(false);
     }
-    const verificados = totpVerificados(lista);
-    if (verificados.length === 0) {
-      setCadastro(null);
-      setEstado("cadastrar");
-      setErro("Não encontramos um autenticador confirmado nesta conta. Você pode cadastrar o Google Authenticator agora.");
-      return;
-    }
-    // Sempre o fator verificado mais antigo (o original), nunca um cadastro inacabado.
-    const fator = verificados[0];
-    setVariosFatores(verificados.length > 1);
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: fator.id, code: dados.codigo.trim() });
-    if (error) {
-      setErro(mensagemErroMfa(error, "verificar"));
-      return;
-    }
-    await renovarSessaoMfa();
-    setEstado("ok");
   }
 
   const botaoSair = (
@@ -215,7 +245,7 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
               />
               {errors.codigo && <p role="alert" className="text-xs font-medium text-danger">{errors.codigo.message}</p>}
               {erro && <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-[0.82rem] font-medium text-danger">{erro}</p>}
-              <Button type="submit" larguraTotal disabled={codigo.length !== 6 || isSubmitting} carregando={isSubmitting}>
+              <Button type="submit" larguraTotal disabled={codigo.replace(/\D/g, "").length !== 6 || isSubmitting || ocupado} carregando={isSubmitting || ocupado}>
                 Confirmar e entrar no painel
               </Button>
               <Button type="button" variante="secundario" larguraTotal onClick={() => void checar()} disabled={isSubmitting || ocupado}>
@@ -276,10 +306,10 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
               {erro}
             </p>
           )}
-          <Button type="submit" larguraTotal className="h-10 sm:h-12" disabled={codigo.length !== 6 || isSubmitting} carregando={isSubmitting}>
+          <Button type="submit" larguraTotal className="h-10 sm:h-12" disabled={codigo.replace(/\D/g, "").length !== 6 || isSubmitting || ocupado} carregando={isSubmitting || ocupado}>
             Verificar
           </Button>
-          <Button type="button" variante="secundario" larguraTotal className="h-10 sm:h-12" onClick={() => void checar()} disabled={isSubmitting}>
+          <Button type="button" variante="secundario" larguraTotal className="h-10 sm:h-12" onClick={() => void checar()} disabled={isSubmitting || ocupado}>
             Tentar de novo
           </Button>
           {botaoSair}

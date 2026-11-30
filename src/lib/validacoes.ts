@@ -153,9 +153,14 @@ export const esquemaMensagemChat = z
 
 export const esquemaFormChat = z.object({ texto: esquemaMensagemChat });
 
-export const esquemaCodigoMfa = z
-  .string()
-  .regex(/^\d{6}$/, "Digite o código de 6 dígitos.");
+/** Formulário do código TOTP: o resolver do react-hook-form recebe o objeto { codigo }. */
+export const esquemaCodigoMfa = z.object({
+  codigo: z
+    .string()
+    .trim()
+    .transform((valor) => valor.replace(/\D/g, ""))
+    .refine((valor) => /^\d{6}$/.test(valor), "Digite o código de 6 dígitos."),
+});
 
 /* ---------- Formulários prontos ---------- */
 

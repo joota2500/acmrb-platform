@@ -85,3 +85,48 @@ export function mensagemErroMfa(erro: { code?: string; message?: string } | null
   }
   return "Não foi possível verificar a segurança agora. Tente de novo, sem sair da conta.";
 }
+
+/** Só os 6 dígitos do código (sem espaços ou traços). */
+export function soDigitosDoCodigo(valor: string): string {
+  return valor.replace(/\D/g, "").slice(0, 6);
+}
+
+/**
+ * Cria o desafio do fator (o id devolvido pelo enroll ou o verificado)
+ * e confirma com esse challengeId + código. Depois renova a sessão
+ * e confere se o nível ficou aal2.
+ */
+export async function desafiarEConfirmar(factorId: string, codigoBruto: string): Promise<{ ok: true; precisaRevalidar?: boolean } | { ok: false; erro: string }> {
+  const codigo = soDigitosDoCodigo(codigoBruto);
+  if (!/^\d{6}$/.test(codigo)) {
+    return { ok: false, erro: "Digite o código de 6 dígitos." };
+  }
+  const { data: desafio, error: erroDesafio } = await supabase.auth.mfa.challenge({ factorId });
+  if (erroDesafio || !desafio?.id) {
+    return { ok: false, erro: mensagemErroMfa(erroDesafio, "verificar") };
+  }
+  const { error: erroVerificar } = await supabase.auth.mfa.verify({
+    factorId,
+    challengeId: desafio.id,
+    code: codigo,
+  });
+  if (erroVerificar) {
+    return { ok: false, erro: mensagemErroMfa(erroVerificar, "verificar") };
+  }
+  await renovarSessaoMfa();
+  let aal = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal.data?.currentLevel !== "aal2") {
+    await renovarSessaoMfa();
+    aal = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  }
+  if (aal.error) {
+    return { ok: false, erro: mensagemErroMfa(aal.error, "listar") };
+  }
+  // O fator já foi confirmado; se o JWT ainda não veio como aal2,
+  // o portão reavalia e pede o código de novo em vez de ficar no QR.
+  if (aal.data?.currentLevel !== "aal2") {
+    return { ok: true, precisaRevalidar: true };
+  }
+  return { ok: true };
+}
+
