@@ -55,6 +55,8 @@ import { cn } from "@/utils/cn";
 import { esquemaContato, type DadosContato } from "@/lib/validacoes";
 import FaixaCta from "./FaixaCta";
 import TituloSecao from "./TituloSecao";
+import { checarLimite } from "@/services/limiteAcao";
+import { avisar } from "@/utils/alertas";
 
 // Mapa carregado só no navegador (Leaflet usa "window")
 const MapaSede = dynamic(() => import("@/components/mapa/MapaSede"), {
@@ -106,9 +108,14 @@ export default function ContactSection() {
     }
   }
 
-  function enviar(dados: DadosContato) {
+  async function enviar(dados: DadosContato) {
     if (!user) {
       setPrecisaLogin(true);
+      return;
+    }
+    const lim = await checarLimite("contato");
+    if (!lim.ok) {
+      void avisar(lim.mensagem ?? "Muitas tentativas, tente de novo em alguns segundos.", "aviso");
       return;
     }
     const titulo = `[Site ACMRB] ${dados.assunto}`;

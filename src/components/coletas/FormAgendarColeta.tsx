@@ -38,6 +38,7 @@ import PedirLogin from "@/components/coletas/PedirLogin";
 import {
   dataBR, MATERIAIS_COLETA, PERIODOS, enviarFoto, esquemaSolicitacao, listarCalendario, validarFoto, type Periodo,
 } from "@/services/coletas";
+import { checarLimite, mensagemDoLimite } from "@/services/limiteAcao";
 import { CAMPOS_COLETA_ETAPA, esquemaFormColeta, type DadosFormColeta } from "@/lib/validacoes";
 import { chaves } from "@/lib/consultas";
 
@@ -250,13 +251,15 @@ export default function FormAgendarColeta() {
     }
     setEnviando(true);
     try {
+      const lim = await checarLimite("coleta");
+      if (!lim.ok) throw new Error(lim.mensagem ?? "Muitas tentativas, tente de novo em alguns segundos.");
       const foto_path = foto ? await enviarFoto(user.id, foto) : null;
       const { data: novo, error } = await supabase
         .from("coleta_solicitacoes")
         .insert({ ...r.data, auth_user_id: user.id, foto_path })
         .select("id")
         .single();
-      if (error || !novo) throw new Error("Não foi possível enviar o pedido. Tente de novo em instantes.");
+      if (error || !novo) throw new Error(mensagemDoLimite(error, "Não foi possível enviar o pedido. Tente de novo em instantes."));
       setSucessoId(novo.id);
       void qc.invalidateQueries({ queryKey: ["minhas-coletas"] });
     } catch (e) {

@@ -103,20 +103,51 @@ export async function limitar(admin: SupabaseClient, chave: string, max: number,
   }
 }
 
+/** Texto amigável do 429: em segundos (e em minutos quando a espera é longa). */
+export function textoLimite(restanteSeg: number): string {
+  const s = Math.max(1, Math.ceil(restanteSeg));
+  if (s < 60) return `Muitas tentativas, tente de novo em ${s} segundo${s === 1 ? "" : "s"}.`;
+  const min = Math.ceil(s / 60);
+  return `Muitas tentativas, tente de novo em ${min} minuto${min === 1 ? "" : "s"} (${s} segundos).`;
+}
+
 export function respostaLimite(restanteSeg: number) {
-  const r = NextResponse.json(
-    { erro: `Muitas requisições. Tente novamente em ${Math.max(1, Math.ceil(restanteSeg / 60))} min.` },
-    { status: 429 },
-  );
-  r.headers.set("Retry-After", String(Math.max(1, restanteSeg)));
+  const mensagem = textoLimite(restanteSeg);
+  const r = NextResponse.json({ erro: mensagem, mensagem, segundos: Math.max(1, Math.ceil(restanteSeg)) }, { status: 429 });
+  r.headers.set("Retry-After", String(Math.max(1, Math.ceil(restanteSeg))));
   return r;
 }
 
-/** Uso nas rotas: `const bloqueio = await limitarRota(req, "cnpj", 30, 60); if (bloqueio) return bloqueio;` */
+/** Id da conta logada, se o pedido trouxer o token. Sem token ou token inválido: null. */
+export async function idUsuarioDoPedido(req: Request): Promise<string | null> {
+  const admin = clienteServidor();
+  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!admin || !token) return null;
+  try {
+    const { data } = await admin.auth.getUser(token);
+    return data.user?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Limite por rede (hash do IP) e, se houver login, também por conta.
+ * Se faltar chave/migration, não bloqueia. Uso:
+ * `const bloqueio = await limitarRota(req, "cnpj", 30, 60); if (bloqueio) return bloqueio;`
+ */
 export async function limitarRota(req: Request, nome: string, max: number, janelaSeg: number): Promise<NextResponse | null> {
   const admin = clienteServidor();
+  if (!admin) return null;
   const ip = hashDoIp(req);
-  if (!admin || !ip) return null;
-  const r = await limitar(admin, `${nome}:${ip}`, max, janelaSeg);
-  return r.permitido ? null : respostaLimite(r.restanteSeg);
+  if (ip) {
+    const r = await limitar(admin, `${nome}:${ip}`, max, janelaSeg);
+    if (!r.permitido) return respostaLimite(r.restanteSeg);
+  }
+  const uid = await idUsuarioDoPedido(req);
+  if (uid) {
+    const r = await limitar(admin, `${nome}:uid:${uid}`, max, janelaSeg);
+    if (!r.permitido) return respostaLimite(r.restanteSeg);
+  }
+  return null;
 }

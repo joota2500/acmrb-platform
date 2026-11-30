@@ -21,7 +21,7 @@
 import { NextResponse } from "next/server";
 import { clienteServidor } from "@/lib/supabaseServidor";
 import { analisarUA } from "@/utils/userAgent";
-import { geoDaRequisicao, hashar, hashDoIp, limitar, mascararEmail } from "@/lib/segurancaServidor";
+import { geoDaRequisicao, hashar, hashDoIp, limitar, mascararEmail, textoLimite } from "@/lib/segurancaServidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ type Tipo = (typeof TIPOS)[number];
 const EMAIL = /^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{1,20}$/;
 
 const liberado = () => NextResponse.json({ permitido: true });
-const texto = (min: number) => `Muitas tentativas. Tente novamente em ${Math.max(1, Math.ceil(min / 60))} min.`;
+const texto = (seg: number) => textoLimite(seg);
 
 export async function POST(req: Request) {
   const admin = clienteServidor();
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
         const seg = Number(data ?? 0);
         if (seg > 0) {
           return NextResponse.json(
-            { permitido: false, segundos: seg, mensagem: `Acesso bloqueado por segurança após várias tentativas. Tente novamente em ${Math.max(1, Math.ceil(seg / 60))} min ou use "Esqueci minha senha".` },
+            { permitido: false, segundos: seg, mensagem: `Acesso bloqueado por segurança após várias tentativas. ${textoLimite(seg)} Use "Esqueci minha senha" se precisar.` },
             { status: 429 },
           );
         }

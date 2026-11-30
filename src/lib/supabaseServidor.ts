@@ -66,6 +66,10 @@ export async function autorizar(req: Request, somenteDeus = false): Promise<Auto
   const email = data.user?.email;
   if (error || !email || !data.user) return { resposta: erro("Sessão inválida ou expirada. Entre novamente.", 401) };
 
+  // Limite também por conta (além do limite por rede acima)
+  const limConta = await limitar(admin, `admin:uid:${data.user.id}`, 180, 60);
+  if (!limConta.permitido) return { resposta: respostaLimite(limConta.restanteSeg) };
+
   const { data: linha } = await admin
     .from("admins")
     .select("id, email, role, auth_user_id")

@@ -10,6 +10,7 @@
 
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
+import { checarLimite, mensagemDoLimite } from "@/services/limiteAcao";
 
 /* ---------- Constantes ---------- */
 
@@ -187,6 +188,8 @@ export async function listarMensagens(solicitacaoId: string) {
 }
 
 export async function enviarMensagem(solicitacaoId: string, autorId: string, tipo: Mensagem["autor_tipo"], nome: string, texto: string) {
+  const lim = await checarLimite("mensagem");
+  if (!lim.ok) throw new Error(lim.mensagem ?? "Muitas tentativas, tente de novo em alguns segundos.");
   const { error } = await supabase.from("coleta_mensagens").insert({
     solicitacao_id: solicitacaoId,
     autor_id: autorId,
@@ -194,7 +197,7 @@ export async function enviarMensagem(solicitacaoId: string, autorId: string, tip
     autor_nome: nome.slice(0, 80),
     texto: texto.trim().slice(0, 2000),
   });
-  if (error) throw new Error("Mensagem não enviada. Tente de novo.");
+  if (error) throw new Error(mensagemDoLimite(error, "Mensagem não enviada. Tente de novo."));
 }
 
 export const marcarLidas = (solicitacaoId: string) =>

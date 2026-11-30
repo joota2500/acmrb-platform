@@ -5,6 +5,7 @@
  */
 
 import { supabase } from "@/lib/supabase";
+import { checarLimite, mensagemDoLimite } from "@/services/limiteAcao";
 
 export type LadoChat = "visitante" | "admin";
 
@@ -60,10 +61,12 @@ export async function listarMensagensChat(conversaId: string): Promise<MensagemC
 }
 
 export async function enviarMensagemChat(conversaId: string, autorId: string, lado: LadoChat, nome: string, texto: string) {
+  const lim = await checarLimite("mensagem");
+  if (!lim.ok) throw new Error(lim.mensagem ?? "Muitas tentativas, tente de novo em alguns segundos.");
   const { error } = await supabase
     .from("chat_mensagens")
     .insert({ conversa_id: conversaId, autor_id: autorId, autor_tipo: lado, autor_nome: nome || null, texto: texto.trim().slice(0, 2000) });
-  if (error) throw new Error("Não foi possível enviar a mensagem.");
+  if (error) throw new Error(mensagemDoLimite(error, "Não foi possível enviar a mensagem."));
 }
 
 export const marcarLidasChat = (conversaId: string) => supabase.rpc("chat_marcar_lidas", { p_conversa: conversaId });
