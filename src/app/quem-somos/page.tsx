@@ -20,7 +20,7 @@
  *
  * Tudo em Tailwind, no mesmo padrão da home: TituloSecao, FaixaCta e os
  * componentes de src/components/ui. Responsivo (360 / 768 / 1280):
- *  - Celular: 1 coluna, botões em largura total, linha do tempo à esquerda.
+ *  - Celular: valores em 3 colunas compactas, botões em largura total, linha do tempo à esquerda.
  *  - Tablet: grades em 2 colunas.
  *  - Desktop: hero com foto ao lado, grades de 3–4 colunas e linha do
  *    tempo alternando os lados.
@@ -327,20 +327,21 @@ export default function QuemSomosPage() {
               </div>
             )}
 
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-5">
               {valores.map((v, i) => {
                 const Icone = icone(v.icone);
                 return (
                   <motion.li
                     key={v.ordem}
                     {...aparecer(i * 0.05)}
-                    className="rounded-card border border-black/5 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                    className="rounded-xl border border-black/5 bg-white p-2.5 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:rounded-card sm:p-6"
                   >
-                    <span className="grid size-12 place-items-center rounded-2xl bg-brand-mint text-leaf" aria-hidden="true">
-                      <Icone size={24} />
+                    <span className="grid size-8 place-items-center rounded-lg bg-brand-mint text-leaf sm:size-12 sm:rounded-2xl" aria-hidden="true">
+                      <Icone size={18} className="sm:hidden" />
+                      <Icone size={24} className="hidden sm:block" />
                     </span>
-                    <h3 className="mt-4 text-lg font-black text-ink">{v.titulo}</h3>
-                    <p lang="pt-BR" className="mt-2 text-sm leading-relaxed text-ink-soft">
+                    <h3 className="mt-2 text-[0.72rem] font-black leading-tight text-ink sm:mt-4 sm:text-lg">{v.titulo}</h3>
+                    <p lang="pt-BR" className="mt-1 text-[0.62rem] leading-snug text-ink-soft sm:mt-2 sm:text-sm sm:leading-relaxed">
                       {v.texto}
                     </p>
                   </motion.li>
