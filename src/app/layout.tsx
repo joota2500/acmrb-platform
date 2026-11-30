@@ -77,6 +77,7 @@ export const viewport: Viewport = {
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
+  // sem maximumScale / userScalable=false: a pessoa continua podendo ampliar a tela
 };
 
 export default function RootLayout({

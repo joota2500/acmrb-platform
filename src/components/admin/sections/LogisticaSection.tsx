@@ -367,7 +367,7 @@ export default function LogisticaSection() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome, responsável ou material"
-            className="h-full min-w-0 flex-1 border-0 bg-transparent text-[0.9rem] text-ink outline-none"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none"
           />
         </label>
         <Button type="button" variante="secundario" tamanho="pequeno" onClick={carregar} aria-label="Atualizar lista" title="Atualizar lista" className="h-11">

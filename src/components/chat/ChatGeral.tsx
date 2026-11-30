@@ -245,7 +245,7 @@ export default function ChatGeral({ conversaId, usuarioId, lado, nome, vazio, cl
           maxLength={2000}
           placeholder="Digite uma mensagem"
           // text-ink + color-scheme light: no modo escuro do celular a letra não fica branca no fundo branco
-          className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-[1.3rem] border border-zinc-200 bg-white px-3.5 py-2.5 text-base leading-snug text-ink caret-ink outline-none [color-scheme:light] [field-sizing:content] placeholder:text-ink-muted focus:border-brand focus:shadow-focus sm:min-h-12 sm:text-[0.95rem]"
+          className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-[1.3rem] border border-zinc-200 bg-white px-3.5 py-2.5 text-base leading-snug text-ink caret-ink outline-none [color-scheme:light] [field-sizing:content] placeholder:text-ink-muted focus:border-brand focus:shadow-focus sm:min-h-12"
           aria-invalid={!!errors.texto}
           {...textoReg}
           ref={(el) => {

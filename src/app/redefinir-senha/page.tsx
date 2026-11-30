@@ -78,7 +78,7 @@ export default function RedefinirSenhaPage() {
     setEstado("concluido");
   }
 
-  const campo = "w-full h-12 rounded-2xl border border-zinc-200 px-4 focus:outline-none focus:ring-2 focus:ring-brand/40";
+  const campo = "w-full h-12 rounded-2xl border border-zinc-200 px-4 text-base focus:outline-none focus:ring-2 focus:ring-brand/40";
 
   return (
     <main className="min-h-dvh bg-surface-alt flex items-center justify-center p-4">

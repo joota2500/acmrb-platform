@@ -37,7 +37,7 @@ const TITULO_BLOCO = "float-left w-full border-b border-line pb-3 text-[0.95rem]
 const CAMPO = "relative flex min-w-0 flex-col gap-1.5";
 const ROTULO = "text-[0.8rem] font-bold text-zinc-700";
 const CONTROLE =
-  "w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-[0.92rem] text-ink outline-none transition focus:border-brand focus:shadow-focus";
+  "w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-brand focus:shadow-focus";
 const LINHA = "grid items-end gap-4 sm:grid-cols-2";
 const DICA = "text-[0.8rem] text-ink-muted";
 const ERRO = "text-[0.78rem] font-semibold text-danger";
@@ -255,7 +255,7 @@ export default function NoticiaEditor({ inicial, editandoId, salvando, onSalvar,
             <div className="flex items-center gap-1.5 rounded-control border border-line bg-white px-3.5 transition focus-within:border-brand focus-within:shadow-focus">
               <small className="whitespace-nowrap text-ink-muted">/noticias/</small>
               <input
-                className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-[0.92rem] text-ink outline-none"
+                className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-base text-ink outline-none"
                 value={d.slug}
                 onChange={(e) => { setSlugManual(true); set("slug", gerarSlug(e.target.value)); }}
                 aria-invalid={slugOcupado}
@@ -311,7 +311,7 @@ export default function NoticiaEditor({ inicial, editandoId, salvando, onSalvar,
                 </span>
               ))}
               <input
-                className="min-w-36 flex-1 border-0 bg-transparent p-1 text-[0.92rem] text-ink outline-none"
+                className="min-w-36 flex-1 border-0 bg-transparent p-1 text-base text-ink outline-none"
                 value={tagTexto}
                 onChange={(e) => (e.target.value.includes(",") ? adicionarTags(e.target.value) : setTagTexto(e.target.value))}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); adicionarTags(tagTexto); } }}
@@ -381,7 +381,7 @@ export default function NoticiaEditor({ inicial, editandoId, salvando, onSalvar,
                 <li key={g.url + i} className="flex flex-col gap-2 rounded-control border border-line bg-white p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={g.url} alt={`Foto ${i + 1}`} className="aspect-[4/3] w-full rounded-lg bg-zinc-100 object-contain" />
-                  <input className="rounded-lg border border-line px-2.5 py-1.5 text-[0.8rem] outline-none focus:border-brand" value={g.legenda ?? ""} placeholder="Legenda"
+                  <input className="rounded-lg border border-line px-2.5 py-1.5 text-base outline-none focus:border-brand" value={g.legenda ?? ""} placeholder="Legenda"
                     onChange={(e) => set("galeria", d.galeria.map((x, j) => (j === i ? { ...x, legenda: e.target.value } : x)))} />
                   <div className="flex justify-end gap-1">
                     <button type="button" className={BOTAO_GALERIA} onClick={() => moverGaleria(i, -1)} aria-label="Mover para cima"><ArrowUp size={14} /></button>

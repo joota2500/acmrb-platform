@@ -341,7 +341,7 @@ export default function ApoiadoresSection() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome, bairro ou CNPJ"
-            className="h-full min-w-0 flex-1 border-0 bg-transparent text-[0.9rem] text-ink outline-none"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none"
           />
         </label>
         <select value={fCategoria} onChange={(e) => setFCategoria(e.target.value)} aria-label="Filtrar por categoria" className={SELECT}>

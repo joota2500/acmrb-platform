@@ -315,7 +315,7 @@ export default function AssociadosSection() {
 
   /* ----- Estilos reutilizados ----- */
   const campo =
-    "w-full h-12 px-4 rounded-2xl border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+    "w-full h-12 px-4 rounded-2xl border border-zinc-200 bg-white text-base text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
   const rotulo = "block text-sm font-semibold text-zinc-700 mb-1.5";
   const erroTxt = (nome: keyof FormValores) =>
     errors[nome]?.message ? (

@@ -206,15 +206,16 @@ export default function Captcha({ controle, className }: Props) {
   if (!CAPTCHA_ATIVO) return null;
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <div className="relative min-h-[65px] w-full">
+    <div className={cn("flex shrink-0 flex-col gap-1.5", className)}>
+      {/* altura reservada (65px, tamanho do Turnstile flexível) para a tela não pular quando o widget carrega */}
+      <div className="relative h-[65px] min-h-[65px] w-full overflow-hidden">
         {/* aparece enquanto o Cloudflare não desenha a caixinha por cima */}
         <span className="absolute inset-0 flex items-center gap-2 rounded-lg border border-dashed border-line bg-surface-alt px-3 text-xs text-ink-muted">
           <span className="size-3.5 animate-spin rounded-full border-2 border-brand/30 border-t-brand" aria-hidden="true" />
           Carregando verificação “não sou um robô”…
         </span>
         {/* o Cloudflare desenha a caixinha aqui dentro */}
-        <div ref={caixa} className="relative min-h-[65px] w-full" />
+        <div ref={caixa} className="relative h-[65px] min-h-[65px] w-full" />
       </div>
       {falha && (
         <p role="alert" className="text-xs leading-snug text-danger">

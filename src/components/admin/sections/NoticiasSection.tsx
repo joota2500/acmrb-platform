@@ -246,7 +246,7 @@ export default function NoticiasSection() {
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por título, resumo ou tag"
             aria-label="Buscar notícias"
-            className="h-full min-w-0 flex-1 border-0 bg-transparent text-[0.9rem] text-ink outline-none"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none"
           />
         </label>
         <select value={fStatus} onChange={(e) => setFStatus(e.target.value as typeof fStatus)} aria-label="Filtrar por situação" className={SELECT}>

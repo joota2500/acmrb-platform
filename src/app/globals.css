@@ -148,6 +148,8 @@
   /* o conteúdo âncora não fica escondido atrás do header fixo */
   html {
     scroll-padding-top: 88px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   * {
     box-sizing: border-box;

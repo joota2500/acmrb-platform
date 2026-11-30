@@ -35,7 +35,7 @@ interface Conta {
 }
 
 const campo =
-  "w-full h-12 rounded-2xl border border-zinc-200 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-brand/40";
+  "w-full h-12 rounded-2xl border border-zinc-200 px-4 bg-white text-base focus:outline-none focus:ring-2 focus:ring-brand/40";
 
 export default function MinhaContaSection() {
   const { mostrar } = useToast();

@@ -190,7 +190,7 @@ export default function MensagensSection() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome, telefone, cidade…"
-            className="h-full min-w-0 flex-1 border-0 bg-transparent text-[0.9rem] text-ink outline-none"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none"
           />
         </label>
         <select value={filtro} onChange={(e) => setFiltro(e.target.value as Filtro)} aria-label="Filtrar conversas" className={SELECT}>

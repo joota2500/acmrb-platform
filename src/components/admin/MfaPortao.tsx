@@ -152,7 +152,6 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
               <input
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                autoFocus
                 aria-label="Código de verificação"
                 aria-invalid={!!errors.codigo || !!erro || undefined}
                 placeholder="000000"
@@ -198,7 +197,6 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
           <input
             inputMode="numeric"
             autoComplete="one-time-code"
-            autoFocus
             aria-label="Código de verificação"
             aria-invalid={!!errors.codigo || !!erro || undefined}
             placeholder="000000"

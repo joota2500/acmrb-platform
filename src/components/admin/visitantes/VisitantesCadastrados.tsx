@@ -185,7 +185,7 @@ export default function VisitantesCadastrados() {
         <label className="flex h-11 min-w-0 items-center gap-2 rounded-control border border-line bg-white px-3 text-ink-muted focus-within:border-brand focus-within:shadow-focus sm:col-span-2 lg:col-span-1">
           <Search size={16} aria-hidden="true" className="shrink-0" />
           <span className="sr-only">Buscar por nome ou e-mail</span>
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome ou e-mail" className="h-full min-w-0 flex-1 border-0 bg-transparent text-[0.9rem] text-ink outline-none" />
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome ou e-mail" className="h-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none" />
         </label>
         <select value={situacao} onChange={(e) => { setSituacao(e.target.value as Situacao); setPagina(0); }} aria-label="Situação da conta" className={SELECT}>
           <option value="todos">Todas as situações</option>

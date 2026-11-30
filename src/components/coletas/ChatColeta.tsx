@@ -167,7 +167,7 @@ export default function ChatColeta({ solicitacaoId, usuarioId, lado, nome, bloqu
             maxLength={2000}
             value={texto}
             placeholder="Escreva uma mensagem…"
-            className="max-h-32 min-h-[2.6rem] min-w-0 flex-1 resize-y rounded-[0.9rem] border border-zinc-200 bg-white px-3 py-2.5 text-base text-ink caret-ink outline-none [color-scheme:light] placeholder:text-ink-muted focus:border-brand focus:shadow-focus sm:text-[0.92rem]"
+            className="max-h-32 min-h-[2.6rem] min-w-0 flex-1 resize-y rounded-[0.9rem] border border-zinc-200 bg-white px-3 py-2.5 text-base text-ink caret-ink outline-none [color-scheme:light] placeholder:text-ink-muted focus:border-brand focus:shadow-focus"
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={(e) => {
               // Enter envia; Shift+Enter quebra linha

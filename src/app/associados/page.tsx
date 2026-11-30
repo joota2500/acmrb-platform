@@ -208,7 +208,7 @@ export default function AssociadosPage() {
                       placeholder="Buscar por nome"
                       value={busca}
                       onChange={(e) => setBusca(e.target.value)}
-                      className="h-11 w-full rounded-control border border-line bg-white pl-11 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:shadow-focus focus:outline-none"
+                      className="h-11 w-full rounded-control border border-line bg-white pl-11 pr-4 text-base text-ink placeholder:text-ink-muted focus:border-brand focus:shadow-focus focus:outline-none"
                     />
                   </label>
 

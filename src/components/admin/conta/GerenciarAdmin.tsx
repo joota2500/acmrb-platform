@@ -16,7 +16,7 @@ import Button from "@/components/ui/Button";
 type Mostrar = (tipo: "sucesso" | "erro" | "aviso", mensagem: string) => void;
 
 const campo =
-  "w-full h-11 rounded-2xl border border-zinc-200 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-brand/40";
+  "w-full h-11 rounded-2xl border border-zinc-200 px-4 bg-white text-base focus:outline-none focus:ring-2 focus:ring-brand/40";
 const botao = "h-10 px-3 rounded-xl text-sm font-bold inline-flex items-center gap-2 border border-zinc-200 hover:bg-zinc-50 disabled:opacity-60";
 
 export default function GerenciarAdmin({ alvo, mostrar, onAlterado }: {

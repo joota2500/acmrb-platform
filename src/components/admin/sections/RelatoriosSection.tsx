@@ -107,7 +107,7 @@ export default function RelatoriosSection() {
     carregar();
   }
 
-  const campo = "mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none";
+  const campo = "mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-base focus:border-emerald-500 focus:outline-none";
 
   return (
     <section className="space-y-6">

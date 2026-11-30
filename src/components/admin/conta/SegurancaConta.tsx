@@ -23,7 +23,7 @@ import Captcha, { MSG_CAPTCHA, MSG_CAPTCHA_FALHOU, ehErroCaptcha, useCaptcha } f
 type Mostrar = (tipo: "sucesso" | "erro" | "aviso", mensagem: string) => void;
 
 const campo =
-  "w-full h-12 rounded-2xl border border-zinc-200 px-4 bg-white focus:outline-none focus:ring-2 focus:ring-brand/40";
+  "w-full h-12 rounded-2xl border border-zinc-200 px-4 bg-white text-base focus:outline-none focus:ring-2 focus:ring-brand/40";
 const botao =
   "w-full sm:w-auto h-11 px-5 rounded-2xl font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60";
 

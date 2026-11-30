@@ -185,7 +185,7 @@ export default function ParceirosPagina() {
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por nome, material ou responsável"
-              className="h-11 w-full rounded-control border border-line bg-white pl-11 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:shadow-focus focus:outline-none"
+              className="h-11 w-full rounded-control border border-line bg-white pl-11 pr-4 text-base text-ink placeholder:text-ink-muted focus:border-brand focus:shadow-focus focus:outline-none"
             />
           </label>
           <label>

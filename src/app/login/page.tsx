@@ -92,7 +92,7 @@ function mensagemErroCadastro(error: { status?: number; code?: string; message: 
 const CAIXA_CAMPO =
   "flex h-11 items-center max-sm:h-10.5 gap-2.5 rounded-control border bg-white px-3.5 text-ink-muted transition focus-within:border-brand focus-within:text-brand focus-within:shadow-focus";
 const ENTRADA =
-  "h-full w-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-zinc-400 sm:text-[0.95rem]";
+  "h-full w-full min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-zinc-400";
 const ROTULO = "text-[0.8rem] font-bold leading-tight text-ink-soft sm:text-[0.82rem]";
 const LINK =
   "inline-flex items-center justify-center gap-1.5 rounded-md text-[0.85rem] font-bold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -434,9 +434,9 @@ export default function LoginPage() {
               "w-full sm:rounded-[1.5rem] sm:border sm:border-black/5 sm:bg-white sm:p-7 sm:shadow-[0_20px_50px_-24px_rgb(46_94_78/0.35)]",
               modo === "cadastro" ? "max-w-[34rem]" : "max-w-[27rem]",
             )}
-            initial={reduzir ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
+            initial={reduzir ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25 }}
             aria-labelledby="login-titulo"
           >
             <header>
@@ -485,8 +485,8 @@ export default function LoginPage() {
                       ? "border-red-200 bg-danger-soft text-danger"
                       : "border-brand-line bg-brand-mint text-brand-dark",
                   )}
-                  initial={reduzir ? false : { opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={reduzir ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                 >
                   {aviso.tipo === "erro" ? <AlertCircle size={18} aria-hidden="true" /> : <CheckCircle2 size={18} aria-hidden="true" />}
