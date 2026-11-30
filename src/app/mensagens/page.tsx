@@ -13,7 +13,13 @@ export const metadata: Metadata = {
 
 export default function MensagensPage() {
   return (
-    <PaginaInterna etiqueta="Área do visitante" titulo="Mensagens">
+    <PaginaInterna
+      etiqueta="Área do visitante"
+      titulo="Mensagens"
+      descricao="Converse com a equipe da ACMRB. As respostas aparecem nesta mesma conversa."
+      compacto
+      esconderRodapeNoCelular
+    >
       <MensagensVisitante />
     </PaginaInterna>
   );
