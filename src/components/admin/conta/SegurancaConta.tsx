@@ -13,10 +13,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, LogOut, Mail, MailCheck, ShieldCheck, ShieldOff } from "lucide-react";
+import { Loader2, LogOut, Mail, MailCheck, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { chamarApi, ESPERA_EMAIL_SEG, urlRedefinir } from "@/services/apiAdmin";
-import { confirmar } from "@/utils/alertas";
 import Button from "@/components/ui/Button";
 import { esquemaTrocarEmail, esquemaCodigoMfa, type DadosTrocarEmail } from "@/lib/validacoes";
 import Captcha, { MSG_CAPTCHA, MSG_CAPTCHA_FALHOU, ehErroCaptcha, useCaptcha } from "@/components/ui/Captcha";
@@ -133,23 +132,6 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
     carregarFatores();
   }
 
-  async function desativarMfa() {
-    if (!fatorAtivo) return;
-    const confirmou = await confirmar({
-      titulo: "Desativar a verificação em duas etapas?",
-      mensagem: "Sua conta ficará protegida só pela senha.",
-      textoConfirmar: "Desativar",
-      perigo: true,
-    });
-    if (!confirmou) return;
-    setMfaOcupado(true);
-    const { error } = await supabase.auth.mfa.unenroll({ factorId: fatorAtivo });
-    setMfaOcupado(false);
-    if (error) return mostrar("erro", "Não foi possível desativar.");
-    mostrar("sucesso", "Verificação em duas etapas desativada.");
-    carregarFatores();
-  }
-
   return (
     <section className="bg-white rounded-3xl border border-black/5 p-5 sm:p-6 space-y-6 lg:col-span-2">
       <h2 className="text-lg font-black text-zinc-900">Segurança</h2>
@@ -201,16 +183,15 @@ export default function SegurancaConta({ email, mostrar, onEmailTrocado }: {
             {fatorAtivo ? "Ativa" : "Desativada"}
           </span>
         </h3>
-        <p className="text-sm text-zinc-500 mt-1 text-justify hyphens-auto" lang="pt-BR">
-          Com ela ativa, além da senha o painel pede um código do app autenticador
-          (Google Authenticator, Authy, Microsoft Authenticator…).
+        <p className="text-sm text-zinc-800 mt-1 text-justify hyphens-auto" lang="pt-BR">
+          O app autenticador é obrigatório para entrar no painel (administrador e ADM DEUS).
+          Visitantes do site não precisam. Use Google Authenticator, Authy ou Microsoft Authenticator.
         </p>
 
         {fatorAtivo ? (
-          <button type="button" onClick={desativarMfa} disabled={mfaOcupado}
-            className={`${botao} mt-3 bg-red-50 text-red-700 hover:bg-red-100`}>
-            <ShieldOff size={16} aria-hidden="true" /> Desativar
-          </button>
+          <p className="mt-3 rounded-xl bg-brand-mint px-3 py-2 text-sm font-medium text-brand">
+            Verificação em duas etapas ativa. Não é possível desligar nas contas do painel.
+          </p>
         ) : cadastro ? (
           <form onSubmit={mfaForm.handleSubmit(confirmarMfa)} className="mt-3 flex flex-col sm:flex-row gap-4 sm:items-start" noValidate>
             {/* eslint-disable-next-line @next/next/no-img-element */}
