@@ -68,6 +68,34 @@ const cabecalhosSeguranca = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
+  // Impede que páginas de outros sites abram a nossa em um popup compartilhado
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+];
+
+const cabecalhosPrivados = [
+  ...cabecalhosSeguranca,
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+  { key: "Cache-Control", value: "private, no-store" },
+];
+
+const paginasPrivadas = [
+  "/admin",
+  "/admin/:path*",
+  "/login",
+  "/login/:path*",
+  "/redefinir-senha",
+  "/redefinir-senha/:path*",
+  "/minha-conta",
+  "/minha-conta/:path*",
+  "/minhas-coletas",
+  "/minhas-coletas/:path*",
+  "/mensagens",
+  "/mensagens/:path*",
+  "/api-docs",
+  "/api-docs/:path*",
+  "/acesso-bloqueado",
+  "/offline",
 ];
 
 const nextConfig = {
@@ -82,7 +110,10 @@ const nextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/:path*", headers: cabecalhosSeguranca }];
+    return [
+      { source: "/:path*", headers: cabecalhosSeguranca },
+      ...paginasPrivadas.map((source) => ({ source, headers: cabecalhosPrivados })),
+    ];
   },
 };
 
