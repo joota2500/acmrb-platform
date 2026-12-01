@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Container from "@/components/ui/Container";
 import { cn } from "@/utils/cn";
 
@@ -65,6 +66,12 @@ export default function TranspNav() {
             {s.rotulo}
           </a>
         ))}
+        <Link
+          href="/projetos"
+          className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-ink-soft no-underline transition hover:bg-brand-soft hover:text-leaf"
+        >
+          Projetos
+        </Link>
       </Container>
     </nav>
   );

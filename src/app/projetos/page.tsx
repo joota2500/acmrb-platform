@@ -5,6 +5,8 @@
  * define o SEO. A página deixou de ser "em breve".
  */
 
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ProjetoCard from "@/components/projetos/ProjetoCard";
@@ -22,6 +24,15 @@ export default async function ProjetosPage() {
         <section className="relative pt-24 pb-16 md:pt-28 md:pb-20">
           <div className="absolute inset-0 bg-linear-to-b from-brand-mint to-transparent opacity-70" aria-hidden="true" />
           <div className="relative mx-auto max-w-7xl px-4 md:px-5">
+            <nav aria-label="Você está em" className="mb-5">
+              <ol className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-600">
+                <li><Link href="/" className="hover:text-ink hover:underline">Início</Link></li>
+                <li aria-hidden="true"><ChevronRight size={14} /></li>
+                <li><Link href="/transparencia" className="hover:text-ink hover:underline">Transparência</Link></li>
+                <li aria-hidden="true"><ChevronRight size={14} /></li>
+                <li aria-current="page" className="font-semibold text-ink">Projetos</li>
+              </ol>
+            </nav>
             <p className="text-sm font-bold tracking-wide text-brand uppercase">Campanhas e ações</p>
             <h1 className="mt-3 max-w-3xl text-3xl font-black leading-tight text-ink md:text-5xl">
               Projetos e campanhas de educação ambiental

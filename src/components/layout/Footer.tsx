@@ -29,40 +29,54 @@ const ITEM_CONTATO =
 const TITULO_COLUNA = "mb-2 block list-none text-[0.8rem] font-bold uppercase tracking-wider text-white max-[480px]:mb-1.5 max-[480px]:text-[0.62rem] max-[480px]:tracking-wide";
 
 type Item = { rotulo: string; href: string };
+type Grupo = { titulo: string; itens: Item[] };
 
-const COLUNAS: { titulo: string; itens: Item[] }[] = [
-  {
-    titulo: "Institucional",
-    itens: [
-      { rotulo: "Quem Somos", href: "/quem-somos" },
-      { rotulo: "Associados", href: "/associados" },
-      { rotulo: "Projetos", href: "/projetos" },
-      { rotulo: "Notícias", href: "/noticias" },
-      { rotulo: "Transparência", href: "/transparencia" },
-    ],
-  },
-  {
-    titulo: "Sustentabilidade",
-    itens: [
-      { rotulo: "Logística Reversa", href: "/#logistica-reversa" },
-      { rotulo: "Educação Ambiental", href: "/#operacao" },
-      { rotulo: "Economia Circular", href: "/#logistica-reversa" },
-      { rotulo: "Indicadores ESG", href: "/transparencia#indicadores" },
-    ],
-  },
-  {
-    titulo: "Participe",
-    itens: [
-      { rotulo: "Agendar coleta", href: "/agendar-coleta" },
-      { rotulo: "Calendário de coleta", href: "/calendario-coleta" },
-      { rotulo: "Mapa de apoiadores", href: "/#parceiros" },
-      { rotulo: "Parceiros", href: "/parceiros" },
-      { rotulo: "Para empresas", href: "/para-empresas" },
-      { rotulo: "Selo e certificado", href: "/selo-parceiro" },
-      { rotulo: "Denúncia ambiental", href: "/#denuncias" },
-      { rotulo: "Contato", href: "/#contato" },
-    ],
-  },
+// Cada célula pode ter mais de um grupo (Institucional + Transparência
+// ficam na primeira coluna, para Projetos ficar dentro de Transparência).
+const COLUNAS: Grupo[][] = [
+  [
+    {
+      titulo: "Institucional",
+      itens: [
+        { rotulo: "Quem Somos", href: "/quem-somos" },
+        { rotulo: "Associados", href: "/associados" },
+        { rotulo: "Notícias", href: "/noticias" },
+      ],
+    },
+    {
+      titulo: "Transparência",
+      itens: [
+        { rotulo: "Prestação de contas", href: "/transparencia" },
+        { rotulo: "Projetos", href: "/projetos" },
+      ],
+    },
+  ],
+  [
+    {
+      titulo: "Sustentabilidade",
+      itens: [
+        { rotulo: "Logística Reversa", href: "/#logistica-reversa" },
+        { rotulo: "Educação Ambiental", href: "/#operacao" },
+        { rotulo: "Economia Circular", href: "/#logistica-reversa" },
+        { rotulo: "Indicadores ESG", href: "/transparencia#indicadores" },
+      ],
+    },
+  ],
+  [
+    {
+      titulo: "Participe",
+      itens: [
+        { rotulo: "Agendar coleta", href: "/agendar-coleta" },
+        { rotulo: "Calendário de coleta", href: "/calendario-coleta" },
+        { rotulo: "Mapa de apoiadores", href: "/#parceiros" },
+        { rotulo: "Parceiros", href: "/parceiros" },
+        { rotulo: "Para empresas", href: "/para-empresas" },
+        { rotulo: "Selo e certificado", href: "/selo-parceiro" },
+        { rotulo: "Denúncia ambiental", href: "/#denuncias" },
+        { rotulo: "Contato", href: "/#contato" },
+      ],
+    },
+  ],
 ];
 
 export default function Footer() {
@@ -112,16 +126,20 @@ export default function Footer() {
             className="grid grid-cols-3 gap-2 max-[1024px]:order-last max-[1024px]:col-span-full max-[768px]:order-none sm:gap-5"
             aria-label="Links do rodapé"
           >
-            {COLUNAS.map((col) => (
-              <div key={col.titulo} className="min-w-0">
-                <p className={TITULO_COLUNA}>{col.titulo}</p>
-                <ul className="m-0 grid list-none gap-1 p-0 sm:gap-1.5">
-                  {col.itens.map((i) => (
-                    <li key={i.rotulo}>
-                      <Link href={i.href} className={LINK}>{i.rotulo}</Link>
-                    </li>
-                  ))}
-                </ul>
+            {COLUNAS.map((grupos) => (
+              <div key={grupos[0].titulo} className="flex min-w-0 flex-col gap-3 max-[480px]:gap-2.5 sm:gap-4">
+                {grupos.map((col) => (
+                  <div key={col.titulo}>
+                    <p className={TITULO_COLUNA}>{col.titulo}</p>
+                    <ul className="m-0 grid list-none gap-1 p-0 sm:gap-1.5">
+                      {col.itens.map((i) => (
+                        <li key={i.rotulo}>
+                          <Link href={i.href} className={LINK}>{i.rotulo}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             ))}
           </nav>

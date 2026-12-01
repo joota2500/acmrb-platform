@@ -13,7 +13,8 @@ describe("Site público", () => {
 
   it("navega do menu para a página de transparência e volta", () => {
     cy.visit("/");
-    cy.contains("a", "Transparência").click();
+    cy.contains("button", "Transparência").click();
+    cy.contains("a", "Prestação de contas").should("be.visible").click();
     cy.location("pathname").should("eq", "/transparencia");
     cy.contains(/transparência/i).should("exist");
     cy.get('header button[aria-label="ACMRB - voltar ao início"]').click();

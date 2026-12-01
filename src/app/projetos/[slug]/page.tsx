@@ -8,7 +8,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Target } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronRight, Target } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import JsonLd from "@/components/seo/JsonLd";
@@ -68,15 +68,27 @@ export default async function ProjetoDetalhePage({ params }: Props) {
       <Header />
       <JsonLd
         dados={jsonLdMigalhas([
+          { nome: "Transparência", caminho: "/transparencia" },
           { nome: "Projetos", caminho: "/projetos" },
           { nome: projeto.titulo, caminho: `/projetos/${projeto.slug}` },
         ])}
       />
       <main className="min-h-screen bg-[#F4F7F3]">
         <article className="mx-auto max-w-4xl px-4 pt-24 pb-16 md:px-5 md:pt-28 md:pb-20">
+          <nav aria-label="Você está em">
+            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-600">
+              <li><Link href="/" className="hover:text-ink hover:underline">Início</Link></li>
+              <li aria-hidden="true"><ChevronRight size={14} /></li>
+              <li><Link href="/transparencia" className="hover:text-ink hover:underline">Transparência</Link></li>
+              <li aria-hidden="true"><ChevronRight size={14} /></li>
+              <li><Link href="/projetos" className="hover:text-ink hover:underline">Projetos</Link></li>
+              <li aria-hidden="true"><ChevronRight size={14} /></li>
+              <li aria-current="page" className="max-w-[14rem] truncate font-semibold text-ink sm:max-w-md">{projeto.titulo}</li>
+            </ol>
+          </nav>
           <Link
             href="/projetos"
-            className="inline-flex items-center gap-2 rounded-2xl border border-black/5 bg-white px-4 py-2.5 text-sm font-semibold text-ink no-underline shadow-sm transition hover:shadow-md"
+            className="mt-5 inline-flex items-center gap-2 rounded-2xl border border-black/5 bg-white px-4 py-2.5 text-sm font-semibold text-ink no-underline shadow-sm transition hover:shadow-md"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Todos os projetos

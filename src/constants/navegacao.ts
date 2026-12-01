@@ -11,18 +11,18 @@
  *
  * Estrutura do menu:
  *   Início (só celular)
- *   A Associação ▾  → Quem somos · Associados · Projetos
+ *   A Associação ▾  → Quem somos · Associados
  *   Coleta ▾        → Agendar coleta · Calendário de coleta · Denúncia ambiental
  *   Parceiros ▾     → Nossos parceiros · Para empresas · Selo e certificado · Mapa de apoiadores
- *   Transparência
+ *   Transparência ▾ → Prestação de contas · Projetos
  *   Notícias
  *   Contato
  *   [Agendar coleta]  ← botão de destaque (CTA_MENU)
  *
- * "Projetos" fica em "A Associação" (e no rodapé).
+ * "Projetos" fica em "Transparência" (menu, rodapé e trilha de navegação).
  */
 
-import { Award, CalendarDays, FolderKanban, Handshake, MapPin, Megaphone, MessageCircle, Recycle, Users, Building2, Briefcase, type LucideIcon } from "lucide-react";
+import { Award, CalendarDays, FolderKanban, Handshake, MapPin, Megaphone, MessageCircle, Recycle, ShieldCheck, Users, Building2, Briefcase, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   id: string;
@@ -44,7 +44,6 @@ export const navigation: NavItem[] = [
     children: [
       { id: "quem-somos", name: "Quem somos", href: "/quem-somos", icone: Building2, descricao: "Nossa história, missão e diretoria" },
       { id: "associados", name: "Associados", href: "/associados", icone: Users, descricao: "Catadoras e catadores da associação" },
-      { id: "projetos", name: "Projetos", href: "/projetos", icone: FolderKanban, descricao: "Campanhas e ações ambientais" },
     ],
   },
   {
@@ -70,7 +69,16 @@ export const navigation: NavItem[] = [
       { id: "mapa", name: "Mapa de apoiadores", href: "#parceiros", icone: MapPin, descricao: "Pontos de entrega e apoio no mapa" },
     ],
   },
-  { id: "transparencia", name: "Transparência", href: "/transparencia" },
+  {
+    id: "transparencia",
+    name: "Transparência",
+    href: "/transparencia",
+    descricao: "Prestação de contas e projetos",
+    children: [
+      { id: "transparencia-central", name: "Prestação de contas", href: "/transparencia", icone: ShieldCheck, descricao: "Indicadores, materiais e documentos públicos" },
+      { id: "projetos", name: "Projetos", href: "/projetos", icone: FolderKanban, descricao: "Campanhas e ações ambientais" },
+    ],
+  },
   { id: "noticias", name: "Notícias", href: "/noticias" },
   {
     id: "contato",

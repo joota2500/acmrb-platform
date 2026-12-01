@@ -1,7 +1,6 @@
 /**
- * Layout de /projetos — só para SEO (a página é componente cliente e não pode
- * exportar metadata). Define título, descrição, canonical e a trilha
- * de navegação (BreadcrumbList) que o Google usa.
+ * Layout de /projetos — SEO da lista (título, descrição, canonical) e a
+ * trilha de navegação (BreadcrumbList): Transparência → Projetos.
  */
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
@@ -17,7 +16,12 @@ export const metadata: Metadata = metaPagina({
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <JsonLd dados={jsonLdMigalhas([{ nome: "Projetos", caminho: "/projetos" }])} />
+      <JsonLd
+        dados={jsonLdMigalhas([
+          { nome: "Transparência", caminho: "/transparencia" },
+          { nome: "Projetos", caminho: "/projetos" },
+        ])}
+      />
       {children}
     </>
   );

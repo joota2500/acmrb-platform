@@ -165,7 +165,7 @@ export default function Header() {
           >
             {navigation.filter((link) => !link.soMobile).map((link) =>
               link.children?.length ? (
-                // Item com submenu (A Associação, Coleta, Parceiros)
+                // Item com submenu (Associação, Coleta, Parceiros, Transparência)
                 <NavDropdown key={link.id} item={link} onNavigate={navigateTo} ativo={itemAtivo(link, pathname)} />
               ) : (
                 <Link

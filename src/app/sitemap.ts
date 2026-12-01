@@ -18,7 +18,7 @@ const PAGINAS: { caminho: string; prioridade: number; frequencia: MetadataRoute.
   { caminho: "/", prioridade: 1, frequencia: "weekly" },
   { caminho: "/quem-somos", prioridade: 0.9, frequencia: "monthly" },
   { caminho: "/noticias", prioridade: 0.8, frequencia: "daily" },
-  { caminho: "/projetos", prioridade: 0.7, frequencia: "weekly" },
+  { caminho: "/projetos", prioridade: 0.7, frequencia: "weekly" }, // no menu, fica em Transparência
   { caminho: "/agendar-coleta", prioridade: 0.8, frequencia: "monthly" },
   { caminho: "/calendario-coleta", prioridade: 0.8, frequencia: "monthly" },
   { caminho: "/transparencia", prioridade: 0.7, frequencia: "weekly" },
