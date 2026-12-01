@@ -12,20 +12,15 @@
 import { NextResponse } from "next/server";
 import { autorizar } from "@/lib/supabaseServidor";
 import { COOKIE_PAINEL_SESSAO } from "@/constants/rotasAcesso";
+import { opcoesCookieSessaoPainel, valorCookieSessaoPainel } from "@/lib/cookieSessaoPainel";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   const corpo = await req.json().catch(() => ({}));
-  const r = await autorizar(req, corpo?.exigir === "deus");
+  const r = await autorizar(req, corpo?.exigir === "deus", { exigirAal2: false });
   if (r.resposta) return r.resposta;
   const resp = NextResponse.json({ ok: true, role: r.ator.role }, { headers: { "Cache-Control": "no-store" } });
-  resp.cookies.set(COOKIE_PAINEL_SESSAO, "1", {
-    path: "/",
-    maxAge: 60 * 60 * 24 * 180,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    httpOnly: true,
-  });
+  resp.cookies.set(COOKIE_PAINEL_SESSAO, await valorCookieSessaoPainel(), opcoesCookieSessaoPainel(60 * 60 * 24 * 180));
   return resp;
 }

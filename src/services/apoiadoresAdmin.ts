@@ -260,10 +260,10 @@ export const excluirRepasse = (id: string) => exec(supabase.from("repasses_logis
 // ---------- Upload de logo (bucket "parceiros", até 2 MB) ----------
 
 const LIMITE_LOGO = 2 * 1024 * 1024;
-const TIPOS_LOGO = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+const TIPOS_LOGO = ["image/png", "image/jpeg", "image/webp"];
 
 export async function enviarLogo(arquivo: File, pasta: "apoiadores" | "logistica") {
-  if (!TIPOS_LOGO.includes(arquivo.type)) throw new Error("Use PNG, JPG, WEBP ou SVG.");
+  if (!TIPOS_LOGO.includes(arquivo.type)) throw new Error("Use PNG, JPG ou WEBP.");
   if (arquivo.size > LIMITE_LOGO) throw new Error("A imagem precisa ter até 2 MB.");
   const ext = arquivo.name.split(".").pop()?.toLowerCase() || "png";
   const caminho = `${pasta}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -349,7 +349,12 @@ export interface ConsultaGeo {
 export async function geocodificar(c: ConsultaGeo): Promise<ResultadoGeo[]> {
   const params = new URLSearchParams();
   Object.entries(c).forEach(([k, v]) => v && String(v).trim() && params.set(k, String(v).trim()));
-  const r = await fetch(`/api/geocodificar?${params}`);
+  const { data: sessao } = await supabase.auth.getSession();
+  const token = sessao.session?.access_token;
+  const r = await fetch(`/api/geocodificar?${params}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: "no-store",
+  });
   if (!r.ok) throw new Error(await lerErro(r, "Busca de endereço indisponível agora."));
   const b = (await r.json()) as { resultados: ResultadoGeo[] };
   return b.resultados ?? [];

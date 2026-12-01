@@ -36,13 +36,21 @@ export default function NavDropdown({
   const raizRef = useRef<HTMLDivElement>(null);
   const botaoRef = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Aberto por clique: não fecha só porque o ponteiro saiu (hover continua
+  // fechando sozinho). Fecha com Esc, clique fora ou segundo clique no botão.
+  const fixo = useRef(false);
   const idMenu = useId();
+
+  const fechar = () => {
+    fixo.current = false;
+    setAberto(false);
+  };
 
   // Fecha ao clicar fora
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: MouseEvent) => {
-      if (!raizRef.current?.contains(e.target as Node)) setAberto(false);
+      if (!raizRef.current?.contains(e.target as Node)) fechar();
     };
     document.addEventListener("mousedown", fora);
     return () => document.removeEventListener("mousedown", fora);
@@ -54,6 +62,7 @@ export default function NavDropdown({
   };
   // pequeno atraso evita fechar ao atravessar o espaço até o painel
   const sair = () => {
+    if (fixo.current) return;
     timer.current = setTimeout(() => setAberto(false), 140);
   };
 
@@ -70,11 +79,11 @@ export default function NavDropdown({
       onMouseLeave={sair}
       onBlur={(e) => {
         if (!raizRef.current?.contains(e.relatedTarget as Node))
-          setAberto(false);
+          fechar();
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && aberto) {
-          setAberto(false);
+          fechar();
           botaoRef.current?.focus();
         }
       }}
@@ -90,7 +99,16 @@ export default function NavDropdown({
         aria-haspopup="true"
         aria-expanded={aberto}
         aria-controls={idMenu}
-        onClick={() => setAberto((v) => !v)}
+        onClick={() => {
+          // Segundo clique (já fixo) fecha. O primeiro abre e "prende"
+          // para o mouse sair sem fechar — o Cypress também depende disso.
+          if (aberto && fixo.current) {
+            fechar();
+            return;
+          }
+          fixo.current = true;
+          setAberto(true);
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -145,7 +163,7 @@ export default function NavDropdown({
                     )}
                     tabIndex={aberto ? 0 : -1}
                     onClick={(e) => {
-                      setAberto(false);
+                      fechar();
                       if (onNavigate(f.href)) e.preventDefault();
                     }}
                     onKeyDown={(e) => {

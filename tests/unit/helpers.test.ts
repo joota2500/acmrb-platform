@@ -47,11 +47,26 @@ describe("normalizarCaminho e origemDaRequisicao", () => {
     expect(normalizarCaminho("/curto")).toBeNull();
   });
 
-  it("lê a origem do host encaminhado", () => {
-    const req = new Request("https://interno.exemplo/x", {
-      headers: { "x-forwarded-host": "site.exemplo", "x-forwarded-proto": "https" },
+  it("aceita o host encaminhado só quando ele é um host conhecido", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.exemplo");
+    vi.stubEnv("VERCEL_URL", "");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
+    const ok = new Request("https://interno.exemplo/x", {
+      headers: { host: "interno.exemplo", "x-forwarded-host": "site.exemplo", "x-forwarded-proto": "https" },
+    });
+    expect(origemDaRequisicao(ok)).toBe("https://site.exemplo");
+    vi.unstubAllEnvs();
+  });
+
+  it("ignora um host encaminhado que não pertence ao site", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.exemplo");
+    vi.stubEnv("VERCEL_URL", "");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
+    const req = new Request("https://site.exemplo/x", {
+      headers: { host: "site.exemplo", "x-forwarded-host": "site-falso.exemplo", "x-forwarded-proto": "https" },
     });
     expect(origemDaRequisicao(req)).toBe("https://site.exemplo");
+    vi.unstubAllEnvs();
   });
 });
 

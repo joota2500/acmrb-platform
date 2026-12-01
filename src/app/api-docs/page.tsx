@@ -14,6 +14,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { COOKIE_PAINEL_SESSAO } from "@/constants/rotasAcesso";
+import { cookieSessaoPainelValido } from "@/lib/cookieSessaoPainel";
 import { documentoOpenApi } from "@/lib/openapi";
 import { siteUrl } from "@/lib/siteUrl";
 import DocumentacaoApi from "@/components/docs/DocumentacaoApi";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 
 export default async function PaginaApiDocs() {
   const jar = await cookies();
-  if (jar.get(COOKIE_PAINEL_SESSAO)?.value !== "1") notFound();
+  if (!(await cookieSessaoPainelValido(jar.get(COOKIE_PAINEL_SESSAO)?.value))) notFound();
 
   const doc = documentoOpenApi(siteUrl());
 

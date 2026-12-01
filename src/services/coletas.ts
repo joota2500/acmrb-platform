@@ -173,8 +173,12 @@ export async function listarCalendario(incluirInativos = false) {
 }
 
 export async function enviarFoto(userId: string, f: File) {
+  // A pasta no Storage tem que ser a da pessoa logada (RLS também confere).
+  const { data: auth } = await supabase.auth.getUser();
+  const dono = auth.user?.id;
+  if (!dono || dono !== userId) throw new Error("Não foi possível enviar a foto.");
   const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
-  const caminho = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const caminho = `${dono}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage.from(BUCKET_COLETAS).upload(caminho, f, { contentType: f.type, upsert: false });
   if (error) throw new Error("Não foi possível enviar a foto.");
   return caminho;
