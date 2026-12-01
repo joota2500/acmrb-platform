@@ -243,10 +243,7 @@ export default function ContactSection() {
               Nada é salvo no site: a mensagem é montada e aberta no seu WhatsApp ou no seu e-mail para você enviar.
             </p>
 
-            <form className="mt-6 flex flex-col gap-5" onSubmit={(e) => {
-                if (!user) { e.preventDefault(); setPrecisaLogin(true); return; }
-                void handleSubmit(enviar)(e);
-              }} noValidate>
+            <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit(enviar)} noValidate>
               {/* Nome */}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="contato-nome" className="text-sm font-semibold text-ink">Seu nome</label>

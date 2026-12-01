@@ -134,3 +134,8 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Cypress (gravações e capturas dos testes no navegador)
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
