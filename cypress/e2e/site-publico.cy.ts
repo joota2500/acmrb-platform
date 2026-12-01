@@ -13,8 +13,17 @@ describe("Site público", () => {
 
   it("navega do menu para a página de transparência e volta", () => {
     cy.visit("/");
-    cy.contains("button", "Transparência").click();
-    cy.contains("a", "Prestação de contas").should("be.visible").click();
+    // Transparência é um submenu no desktop. O clique prende o painel
+    // aberto (não fecha quando o Cypress tira o ponteiro). O seletor
+    // fica no menu principal para não pegar o link do rodapé.
+    cy.get('nav[aria-label="Menu principal"]')
+      .contains("button", "Transparência")
+      .should("be.visible")
+      .click();
+    cy.get('nav[aria-label="Menu principal"]')
+      .contains("a", "Prestação de contas")
+      .should("be.visible")
+      .click();
     cy.location("pathname").should("eq", "/transparencia");
     cy.contains(/transparência/i).should("exist");
     cy.get('header button[aria-label="ACMRB - voltar ao início"]').click();
