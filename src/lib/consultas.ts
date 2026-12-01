@@ -7,6 +7,7 @@
 
 export const chaves = {
   noticias: ["noticias"] as const,
+  projetos: ["projetos"] as const,
   apoiadores: ["apoiadores"] as const,
   coletasAdmin: ["coletas-admin"] as const,
   calendario: ["calendario"] as const,

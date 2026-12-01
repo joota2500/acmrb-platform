@@ -18,10 +18,10 @@ const PAGINAS: { caminho: string; prioridade: number; frequencia: MetadataRoute.
   { caminho: "/", prioridade: 1, frequencia: "weekly" },
   { caminho: "/quem-somos", prioridade: 0.9, frequencia: "monthly" },
   { caminho: "/noticias", prioridade: 0.8, frequencia: "daily" },
+  { caminho: "/projetos", prioridade: 0.7, frequencia: "weekly" },
   { caminho: "/agendar-coleta", prioridade: 0.8, frequencia: "monthly" },
   { caminho: "/calendario-coleta", prioridade: 0.8, frequencia: "monthly" },
   { caminho: "/transparencia", prioridade: 0.7, frequencia: "weekly" },
-  // /projetos fica fora enquanto a página está "em construção" (pouco conteúdo)
   { caminho: "/parceiros", prioridade: 0.6, frequencia: "monthly" },
   { caminho: "/para-empresas", prioridade: 0.6, frequencia: "monthly" },
   { caminho: "/selo-parceiro", prioridade: 0.6, frequencia: "monthly" },
@@ -77,5 +77,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     /* sem associados no sitemap desta vez */
   }
 
-  return [...fixas, ...noticias, ...associados];
+  // ----- Projetos publicados -----
+  let projetos: MetadataRoute.Sitemap = [];
+  try {
+    const { data } = await sb.from("projetos").select("slug, updated_at").eq("status", "publicado").limit(1000);
+    projetos = (data ?? [])
+      .filter((p: { slug: string | null }) => !!p.slug)
+      .map((p: { slug: string; updated_at?: string | null }) => ({
+        url: `${base}/projetos/${p.slug}`,
+        lastModified: p.updated_at ? new Date(p.updated_at) : agora,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      }));
+  } catch {
+    /* sem projetos no sitemap desta vez */
+  }
+
+  return [...fixas, ...noticias, ...associados, ...projetos];
 }

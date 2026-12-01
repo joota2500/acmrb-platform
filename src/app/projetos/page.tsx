@@ -1,452 +1,55 @@
-"use client";
+/**
+ * /projetos — lista pública de projetos e campanhas
+ * ------------------------------------------------------------
+ * Server component: busca só os publicados (RLS). O layout já
+ * define o SEO. A página deixou de ser "em breve".
+ */
 
-import Link from "next/link";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import ProjetoCard from "@/components/projetos/ProjetoCard";
+import { listarProjetosPublicos } from "@/services/projetos";
 
-import {
-  ArrowLeft,
-  Hammer,
-  Construction,
-  Recycle,
-  ArrowRight,
-} from "lucide-react";
-import Button from "@/components/ui/Button";
+export const revalidate = 60;
 
-export default function ProjetosPage() {
+export default async function ProjetosPage() {
+  const projetos = await listarProjetosPublicos();
 
   return (
+    <>
+      <Header />
+      <main className="min-h-screen bg-[#F4F7F3]">
+        <section className="relative pt-24 pb-16 md:pt-28 md:pb-20">
+          <div className="absolute inset-0 bg-linear-to-b from-brand-mint to-transparent opacity-70" aria-hidden="true" />
+          <div className="relative mx-auto max-w-7xl px-4 md:px-5">
+            <p className="text-sm font-bold tracking-wide text-brand uppercase">Campanhas e ações</p>
+            <h1 className="mt-3 max-w-3xl text-3xl font-black leading-tight text-ink md:text-5xl">
+              Projetos e campanhas de educação ambiental
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-700 md:text-lg">
+              Iniciativas da ACMRB (Reciclaê) em Baturité: educação ambiental, campanhas de reciclagem e ações com a comunidade.
+            </p>
 
-    <main className="bg-[#F4F7F3] min-h-screen overflow-hidden">
-
-      {/* HERO */}
-
-      <section
-        className="
-          relative
-          pt-28
-          pb-24
-        "
-      >
-
-        {/* FUNDO */}
-
-        <div
-          className="
-            absolute
-            inset-0
-            bg-linear-to-b
-            from-brand-mint
-            to-transparent
-            opacity-70
-          "
-        />
-
-        <div
-          className="
-            relative
-            max-w-7xl
-            mx-auto
-            px-4
-            md:px-5
-          "
-        >
-
-          {/* VOLTAR */}
-
-          <Link
-            href="/"
-            className="
-              inline-flex
-              items-center
-              gap-3
-              h-12
-              px-5
-              rounded-2xl
-              bg-white
-              border
-              border-black/5
-              shadow-sm
-              hover:shadow-md
-              transition
-              text-ink
-              font-semibold
-            "
-          >
-
-            <ArrowLeft size={18} />
-
-            Voltar para início
-
-          </Link>
-
-          {/* CARD */}
-
-          <div
-            className="
-              mt-8
-              bg-white
-              rounded-[42px]
-              border
-              border-black/5
-              overflow-hidden
-              shadow-xl
-            "
-          >
-
-            <div
-              className="
-                grid
-                xl:grid-cols-2
-              "
-            >
-
-              {/* TEXTO */}
-
-              <div
-                className="
-                  p-8
-                  md:p-14
-                  xl:p-16
-                  flex
-                  flex-col
-                  justify-center
-                "
-              >
-
-                {/* BADGE */}
-
-                <div
-                  className="
-                    inline-flex
-                    items-center
-                    gap-3
-                    px-5
-                    py-3
-                    rounded-full
-                    bg-brand-mint
-                    text-brand
-                    font-bold
-                    text-sm
-                    w-fit
-                  "
-                >
-
-                  <Construction size={18} />
-
-                  Plataforma em desenvolvimento
-
-                </div>
-
-                {/* TÍTULO */}
-
-                <h1
-                  className="
-                    mt-8
-                    text-4xl
-                    md:text-6xl
-                    font-black
-                    leading-[1.05]
-                    text-ink
-                  "
-                >
-                  Projetos e ações ambientais
-                  da ACMRB.
-                </h1>
-
-                {/* TEXTO */}
-
-                <p
-                  className="
-                    mt-8
-                    text-base
-                    md:text-xl
-                    leading-8
-                    md:leading-9
-                    text-zinc-800
-                    text-justify
-                  "
-                >
-                  Esta área reunirá futuramente
-                  projetos ambientais,
-                  ações sociais,
-                  campanhas educativas,
-                  parcerias ESG,
-                  relatórios institucionais,
-                  indicadores ambientais
-                  e iniciativas desenvolvidas
-                  pela ACMRB em Baturité.
+            {projetos.length === 0 ? (
+              <div className="mt-10 rounded-[2rem] border border-black/5 bg-white p-8 text-center shadow-sm md:p-12">
+                <p className="text-lg font-bold text-ink">Nenhum projeto publicado no momento.</p>
+                <p className="mt-2 text-sm leading-6 text-zinc-600">
+                  Em breve a associação vai divulgar aqui as campanhas e os projetos em andamento.
                 </p>
-
-                <p
-                  className="
-                    mt-6
-                    text-base
-                    md:text-lg
-                    leading-8
-                    text-zinc-700
-                    text-justify
-                  "
-                >
-                  A plataforma ainda está sendo
-                  estruturada para apresentar
-                  conteúdos completos,
-                  métricas de impacto,
-                  galerias,
-                  documentos institucionais
-                  e resultados ambientais.
-                </p>
-
-                {/* BOTÕES */}
-
-                <div
-                  className="
-                    flex
-                    flex-wrap
-                    gap-4
-                    mt-10
-                  "
-                >
-
-                  <Button
-                    href="/#parcerias"
-
-                  >
-
-                    Tornar-se parceiro
-
-                    <ArrowRight size={18} />
-
-                  </Button>
-
-                  <Link
-                    href="/quem-somos"
-                    className="
-                      h-14
-                      px-8
-                      rounded-2xl
-                      bg-zinc-100
-                      hover:bg-zinc-200
-                      transition
-                      text-ink
-                      font-bold
-                      inline-flex
-                      items-center
-                    "
-                  >
-
-                    Conhecer a ACMRB
-
-                  </Link>
-
-                </div>
-
               </div>
-
-              {/* LADO DIREITO */}
-
-              <div
-                className="
-                  relative
-                  min-h-125
-                  bg-ink
-                  overflow-hidden
-                "
-              >
-
-                {/* EFEITOS */}
-
-                <div
-                  className="
-                    absolute
-                    top-10
-                    right-10
-                    w-72
-                    h-72
-                    bg-brand/30
-                    blur-3xl
-                    rounded-full
-                  "
-                />
-
-                <div
-                  className="
-                    absolute
-                    bottom-10
-                    left-10
-                    w-72
-                    h-72
-                    bg-cyan-400/10
-                    blur-3xl
-                    rounded-full
-                  "
-                />
-
-                {/* CONTEÚDO */}
-
-                <div
-                  className="
-                    relative
-                    z-10
-                    h-full
-                    flex
-                    flex-col
-                    justify-center
-                    items-center
-                    text-center
-                    p-10
-                    text-white
-                  "
-                >
-
-                  <div
-                    className="
-                      w-32
-                      h-32
-                      rounded-full
-                      bg-white/10
-                      border
-                      border-white/10
-                      flex
-                      items-center
-                      justify-center
-                      backdrop-blur-md
-                    "
-                  >
-
-                    <Hammer size={58} />
-
-                  </div>
-
-                  <h2
-                    className="
-                      mt-10
-                      text-4xl
-                      font-black
-                      leading-tight
-                    "
-                  >
-                    Em desenvolvimento
-                  </h2>
-
-                  <p
-                    className="
-                      mt-6
-                      max-w-md
-                      text-gray-100
-                      leading-8
-                      text-base
-                      md:text-lg
-                    "
-                  >
-                    Novos projetos,
-                    dashboards ESG,
-                    relatórios ambientais
-                    e ações institucionais
-                    serão adicionados em breve.
-                  </p>
-
-                  {/* STATUS */}
-
-                  <div
-                    className="
-                      mt-10
-                      grid
-                      grid-cols-2
-                      gap-4
-                      w-full
-                      max-w-lg
-                    "
-                  >
-
-                    <div
-                      className="
-                        rounded-3xl
-                        bg-white/5
-                        border
-                        border-white/10
-                        p-5
-                      "
-                    >
-
-                      <Recycle
-                        size={28}
-                      />
-
-                      <h3
-                        className="
-                          mt-4
-                          text-3xl
-                          font-black
-                        "
-                      >
-                        ESG
-                      </h3>
-
-                      <p
-                        className="
-                          mt-2
-                          text-sm
-                          text-gray-200
-                        "
-                      >
-                        Sustentabilidade
-
-                      </p>
-
-                    </div>
-
-                    <div
-                      className="
-                        rounded-3xl
-                        bg-white/5
-                        border
-                        border-white/10
-                        p-5
-                      "
-                    >
-
-                      <Construction
-                        size={28}
-                      />
-
-                      <h3
-                        className="
-                          mt-4
-                          text-3xl
-                          font-black
-                        "
-                      >
-                        Beta
-                      </h3>
-
-                      <p
-                        className="
-                          mt-2
-                          text-sm
-                          text-gray-200
-                        "
-                      >
-                        Plataforma ativa
-
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
+            ) : (
+              <ul className="mt-10 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 xl:grid-cols-3">
+                {projetos.map((p) => (
+                  <li key={p.id}>
+                    <ProjetoCard projeto={p} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-
-        </div>
-
-      </section>
-
-    </main>
-
+        </section>
+      </main>
+      <Footer />
+    </>
   );
-
 }

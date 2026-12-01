@@ -11,7 +11,7 @@
  *
  * Estrutura do menu:
  *   Início (só celular)
- *   A Associação ▾  → Quem somos · Associados
+ *   A Associação ▾  → Quem somos · Associados · Projetos
  *   Coleta ▾        → Agendar coleta · Calendário de coleta · Denúncia ambiental
  *   Parceiros ▾     → Nossos parceiros · Para empresas · Selo e certificado · Mapa de apoiadores
  *   Transparência
@@ -19,11 +19,10 @@
  *   Contato
  *   [Agendar coleta]  ← botão de destaque (CTA_MENU)
  *
- * "Projetos" ainda está "em desenvolvimento", então não aparece no menu
- * (só no rodapé). Quando a página ficar pronta, é só incluir em "A Associação".
+ * "Projetos" fica em "A Associação" (e no rodapé).
  */
 
-import { Award, CalendarDays, Handshake, MapPin, Megaphone, MessageCircle, Recycle, Users, Building2, Briefcase, type LucideIcon } from "lucide-react";
+import { Award, CalendarDays, FolderKanban, Handshake, MapPin, Megaphone, MessageCircle, Recycle, Users, Building2, Briefcase, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   id: string;
@@ -45,6 +44,7 @@ export const navigation: NavItem[] = [
     children: [
       { id: "quem-somos", name: "Quem somos", href: "/quem-somos", icone: Building2, descricao: "Nossa história, missão e diretoria" },
       { id: "associados", name: "Associados", href: "/associados", icone: Users, descricao: "Catadoras e catadores da associação" },
+      { id: "projetos", name: "Projetos", href: "/projetos", icone: FolderKanban, descricao: "Campanhas e ações ambientais" },
     ],
   },
   {

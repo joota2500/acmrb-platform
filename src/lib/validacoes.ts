@@ -280,3 +280,51 @@ export type DadosConta = z.infer<typeof esquemaConta>;
 export type DadosContato = z.infer<typeof esquemaContato>;
 export type DadosTrocarEmail = z.infer<typeof esquemaTrocarEmail>;
 export type ErrosCampos = Partial<Record<string, string>>;
+
+/* ---------- Projetos e campanhas (painel) ---------- */
+
+export const STATUS_PROJETO = ["rascunho", "publicado", "oculto"] as const;
+
+/** Formulário de cadastrar/editar um projeto no painel. */
+export const esquemaProjeto = z
+  .object({
+    titulo: z
+      .string()
+      .trim()
+      .min(3, "Informe o título (mínimo 3 letras).")
+      .max(120, "O título pode ter no máximo 120 caracteres."),
+    slug: z
+      .string()
+      .trim()
+      .max(80, "O endereço pode ter no máximo 80 caracteres.")
+      .regex(/^[a-z0-9-]*$/, "Use só letras minúsculas, números e hífen.")
+      .optional()
+      .or(z.literal("")),
+    descricao: z
+      .string()
+      .trim()
+      .min(10, "Escreva uma descrição curta (mínimo 10 caracteres).")
+      .max(500, "A descrição pode ter no máximo 500 caracteres."),
+    conteudo: z
+      .string()
+      .trim()
+      .max(20000, "O texto está longo demais.")
+      .optional()
+      .or(z.literal("")),
+    meta: z
+      .string()
+      .trim()
+      .max(200, "A meta pode ter no máximo 200 caracteres.")
+      .optional()
+      .or(z.literal("")),
+    status: z.enum(STATUS_PROJETO, { errorMap: () => ({ message: "Escolha a situação do projeto." }) }),
+    data_inicio: z.string().optional().or(z.literal("")),
+    data_fim: z.string().optional().or(z.literal("")),
+    imagem_url: z.string().optional().or(z.literal("")),
+  })
+  .refine((d) => !d.data_inicio || !d.data_fim || d.data_fim >= d.data_inicio, {
+    message: "A data final não pode ser antes da data de início.",
+    path: ["data_fim"],
+  });
+
+export type DadosProjeto = z.infer<typeof esquemaProjeto>;
