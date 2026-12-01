@@ -74,6 +74,7 @@ const COLUNAS: Grupo[][] = [
         { rotulo: "Selo e certificado", href: "/selo-parceiro" },
         { rotulo: "Denúncia ambiental", href: "/#denuncias" },
         { rotulo: "Contato", href: "/#contato" },
+        { rotulo: "Perguntas frequentes", href: "/#faq" },
       ],
     },
   ],

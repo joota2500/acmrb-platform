@@ -30,7 +30,8 @@ import NewsSection from "@/components/home/NewsSection"; // Últimas notícias (
 import DenunciasSection from "@/components/home/DenunciasSection"; // Denúncia ambiental (direciona à AMAB)
 import ApoiadoresMapaSection from "@/components/home/ApoiadoresMapaSection"; // Parceiros e apoiadores (mapa)
 import ContactSection from "@/components/home/ContactSection"; // Formulário de contato
-import InstitutionalSection from "@/components/home/InstitutionalSection"; // Informações institucionais
+import FaqSection from "@/components/home/FaqSection"; // Perguntas frequentes (antes da institucional)
+import InstitutionalSection from "@/components/home/InstitutionalSection"; // Informações institucionais (Plataforma Institucional)
 
 // ---------- Utilitários ----------
 import { Suspense } from "react";
@@ -40,6 +41,7 @@ import Loading from "@/components/ui/LoadingState"; // Indicador de carregamento
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import { DESCRICAO_PADRAO, TITULO_PADRAO, jsonLdOrganizacao, jsonLdSite } from "@/lib/seo";
+import { jsonLdFaq } from "@/data/faq";
 
 // Título completo (sem o sufixo do template) e endereço canônico da home
 export const metadata: Metadata = {
@@ -54,7 +56,7 @@ export default function Home() {
     // horizontal causada por animações que saem da tela.
     <main className="overflow-hidden bg-white min-h-screen">
       {/* Dados estruturados: organização/negócio local + site (para o Google) */}
-      <JsonLd dados={[jsonLdOrganizacao(), jsonLdSite()]} />
+      <JsonLd dados={[jsonLdOrganizacao(), jsonLdSite(), jsonLdFaq()]} />
       {/* Cabeçalho fixo com logo, menu e menu mobile */}
       <Header />
 
@@ -77,7 +79,10 @@ export default function Home() {
         {/* 6. Logística reversa */}
         <ReverseLogisticsSection />
 
-        {/* 7. Informações institucionais */}
+        {/* 6b. FAQ: logo antes da Plataforma Institucional (o João chamou de área constitucional) */}
+        <FaqSection />
+
+        {/* 7. Informações institucionais (Plataforma Institucional) */}
         <InstitutionalSection />
 
         {/* 8. Notícias recentes (carrega dados do banco) */}

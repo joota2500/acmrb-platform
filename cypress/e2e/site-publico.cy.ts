@@ -46,4 +46,23 @@ describe("Site público", () => {
     cy.contains("a", "Voltar ao início").click();
     cy.location("pathname").should("eq", "/");
   });
+
+  it("mostra as perguntas escondidas do FAQ ao clicar em Ver mais", () => {
+    cy.visit("/");
+    cy.get("#faq").scrollIntoView();
+    cy.contains("#faq h2", "Perguntas frequentes").should("be.visible");
+    // as 3 primeiras estão à mostra; as outras 12 ficam em #faq-mais
+    cy.contains("#faq", "O que é a ACMRB?").should("be.visible");
+    cy.get("#faq-mais").should("not.be.visible");
+    cy.contains("#faq-mais", "Quais materiais a associação aceita?").should("not.be.visible");
+    cy.get('#faq button[aria-controls="faq-mais"]')
+      .should("have.attr", "aria-expanded", "false")
+      .click();
+    cy.get('#faq button[aria-controls="faq-mais"]').should("have.attr", "aria-expanded", "true");
+    cy.get("#faq-mais").should("be.visible");
+    cy.contains("#faq-mais", "Quais materiais a associação aceita?").should("be.visible");
+    cy.contains("#faq button", "Ver menos").click();
+    cy.get("#faq-mais").should("not.be.visible");
+    cy.get('#faq button[aria-controls="faq-mais"]').should("have.attr", "aria-expanded", "false");
+  });
 });
