@@ -77,7 +77,7 @@ Combinado: termina um item, marca aqui com [x] e passa para o próximo.
 - [x] 26. **GitHub Actions** — fluxo `.github/workflows/ci.yml` a cada push e PR em `branch-oficial`: tipos (`tsc`), Vitest, build e Cypress do site público. Variáveis de ambiente no fluxo são falsas, só para o build (nenhum segredo real)
 
 ### App do celular (mesmo banco)
-- [ ] 27. **API v1 + Swagger** — rotas `/api/v1` documentadas em `/api-docs` e tipos do banco gerados (`supabase gen types`)
+- [x] 27. **Documentação da API (OpenAPI)** — especificação em `src/lib/openapi.ts` (rotas públicas e de conta do visitante: parâmetros e respostas 200/400/401/403/429). Página `/api-docs` em Tailwind, só para administrador com sessão do painel (quem não está logado vê 404; noindex). Rotas do painel, cron e PWA interno não são descritas. Sem Swagger UI/Redoc (pesados e o Swagger UI pediria afrouxar a CSP). Tipos do banco (`supabase gen types`) ficam para quando o João rodar o CLI do Supabase.
 - [ ] 28. **Preparar o app** — CORS com a lista de origens do app, deep links (redefinir senha, abrir coleta), notificações push e unificação dos bancos (liga o catálogo do item 19)
 
 ### Final

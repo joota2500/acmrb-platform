@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, ChevronDown, ChevronRight, ExternalLink, LogOut, Menu, Search, type LucideIcon } from "lucide-react";
+import { Bell, BookOpen, ChevronDown, ChevronRight, ExternalLink, LogOut, Menu, Search, type LucideIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
 
 type Props = {
@@ -190,6 +190,14 @@ export default function AdminHeader({
                 className="mt-1 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
               >
                 <ExternalLink size={16} aria-hidden="true" /> Ver site
+              </Link>
+              <Link
+                role="menuitem"
+                href="/api-docs"
+                target="_blank"
+                className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
+              >
+                <BookOpen size={16} aria-hidden="true" /> Documentação da API
               </Link>
               <button
                 role="menuitem"

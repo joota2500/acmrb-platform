@@ -6,6 +6,7 @@
 - [Estrutura de pastas](ESTRUTURA.md)
 - [Progresso das melhorias](PROGRESSO.md)
 - [Acessos e segurança](ACESSOS-E-SEGURANCA.md)
+- Documentação da API (OpenAPI): no site, depois de entrar no painel, abra `/api-docs` (não é pública; quem não está logado como admin vê 404)
 
 O banco (Supabase) está explicado em `supabase/README.md`.
 
