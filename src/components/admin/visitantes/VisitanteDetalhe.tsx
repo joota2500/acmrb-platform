@@ -57,6 +57,7 @@ const COR_COLETA: Record<StatusColeta, string> = {
   enviado: "bg-sky-50 text-sky-800",
   recebido: "bg-indigo-50 text-indigo-800",
   agendado: "bg-amber-50 text-amber-800",
+  a_caminho: "bg-violet-50 text-violet-800",
   concluido: "bg-emerald-50 text-emerald-800",
   cancelado: "bg-zinc-100 text-zinc-600",
 };

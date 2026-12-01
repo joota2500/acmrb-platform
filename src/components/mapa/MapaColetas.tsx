@@ -19,6 +19,7 @@ export const COR_STATUS: Record<StatusColeta, string> = {
   enviado: "#71717a",
   recebido: "#0284c7",
   agendado: "#d97706",
+  a_caminho: "#7c3aed",
   concluido: "#2E5E4E",
   cancelado: "#dc2626",
 };

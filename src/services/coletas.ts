@@ -30,15 +30,24 @@ export const DIAS_CURTOS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"] as
 export const PERIODOS = { manha: "Manhã", tarde: "Tarde", qualquer: "Qualquer horário" } as const;
 export type Periodo = keyof typeof PERIODOS;
 
-export const STATUS_COLETA = ["enviado", "recebido", "agendado", "concluido", "cancelado"] as const;
-export type StatusColeta = (typeof STATUS_COLETA)[number];
+import {
+  STATUS_COLETA,
+  ROTULO_STATUS,
+  MENSAGEM_STATUS,
+  ETAPAS_RASTREIO,
+  etapaRastreioFeita,
+  type StatusColeta,
+  type EtapaRastreio,
+} from "@/constants/coletaStatus";
 
-export const ROTULO_STATUS: Record<StatusColeta, string> = {
-  enviado: "Enviado",
-  recebido: "Recebido",
-  agendado: "Agendado",
-  concluido: "Concluído",
-  cancelado: "Cancelado",
+export {
+  STATUS_COLETA,
+  ROTULO_STATUS,
+  MENSAGEM_STATUS,
+  ETAPAS_RASTREIO,
+  etapaRastreioFeita,
+  type StatusColeta,
+  type EtapaRastreio,
 };
 
 const BUCKET_COLETAS = "coletas";
@@ -75,6 +84,7 @@ export interface Solicitacao {
   janela_agendada: string | null;
   recebido_em: string | null;
   agendado_em: string | null;
+  a_caminho_em: string | null;
   concluido_em: string | null;
   cancelado_em: string | null;
   created_at: string;

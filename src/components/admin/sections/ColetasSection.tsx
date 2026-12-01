@@ -9,7 +9,7 @@
  *  - Mapa: pedidos no mapa (cor = status).
  *  - Rota do dia: agendados para a data escolhida, ordenados por
  *    bairro, com link de rota no Google Maps encadeando os endereços.
- * Detalhe (gaveta): ao abrir, "enviado" vira "recebido"; mostra foto,
+ * Detalhe (gaveta): ao abrir, "solicitada" vira "confirmada"; mostra foto,
  * linha do tempo, permite mudar status e data agendada; e o chat.
  * RLS: is_active_admin() (admin e deus). Fotos: bucket privado, abertas
  * por link assinado (urlFoto). Status muda direto na tabela; as triggers
@@ -53,6 +53,7 @@ const COR_STATUS: Record<StatusColeta, string> = {
   enviado: "bg-zinc-100 text-zinc-700",
   recebido: "bg-sky-100 text-sky-800",
   agendado: "bg-amber-100 text-amber-800",
+  a_caminho: "bg-violet-100 text-violet-800",
   concluido: "bg-emerald-100 text-emerald-800",
   cancelado: "bg-red-100 text-red-700",
 };
@@ -60,6 +61,7 @@ const ICONE_STATUS: Record<StatusColeta, LucideIcon> = {
   enviado: Send,
   recebido: Inbox,
   agendado: CalendarClock,
+  a_caminho: Truck,
   concluido: CheckCircle2,
   cancelado: XCircle,
 };
@@ -68,6 +70,7 @@ const ANEL_STATUS: Record<StatusColeta, string> = {
   enviado: "border-zinc-400",
   recebido: "border-sky-400",
   agendado: "border-amber-400",
+  a_caminho: "border-violet-400",
   concluido: "border-emerald-500",
   cancelado: "border-red-400",
 };
@@ -116,7 +119,7 @@ export default function ColetasSection() {
     (s) => (!fStatus || s.status === fStatus) && (!fBairro || s.bairro === fBairro) && (!fData || diaLocal(s.created_at) === fData),
   );
   const rota = lista
-    .filter((s) => s.status === "agendado" && s.data_agendada === diaRota)
+    .filter((s) => (s.status === "agendado" || s.status === "a_caminho") && s.data_agendada === diaRota)
     .sort((a, b) => a.bairro.localeCompare(b.bairro, "pt-BR") || a.endereco.localeCompare(b.endereco, "pt-BR"));
   const urlRota = linkRota(rota);
   const contagem = (st: StatusColeta) => lista.filter((s) => s.status === st).length;
@@ -161,12 +164,12 @@ export default function ColetasSection() {
       </div>
 
       {/* Indicadores (clicar filtra pelo status) */}
-      <ul className="grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 xl:grid-cols-5" aria-label="Pedidos por status">
+      <ul className="grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 xl:grid-cols-6" aria-label="Pedidos por status">
         {STATUS_COLETA.map((st) => {
           const Icone = ICONE_STATUS[st];
           const ativo = fStatus === st;
           return (
-            <li key={st} className={cn(st === "cancelado" && "max-sm:col-span-2")}>
+            <li key={st}>
               <button
                 type="button"
                 aria-pressed={ativo}
@@ -387,7 +390,7 @@ function DetalheColeta({
   useEffect(() => {
     if (s.status === "enviado") {
       void supabase.from("coleta_solicitacoes").update({ status: "recebido" }).eq("id", s.id).eq("status", "enviado")
-        .then(({ error }) => { if (!error) onSalvo("Pedido marcado como recebido."); });
+        .then(({ error }) => { if (!error) onSalvo("Pedido marcado como confirmado."); });
     }
     onLidas();
     // eslint-disable-next-line react-hooks/exhaustive-deps

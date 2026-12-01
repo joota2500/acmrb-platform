@@ -23,7 +23,7 @@ import PedirLogin from "@/components/coletas/PedirLogin";
 import ChatColeta from "@/components/coletas/ChatColeta";
 import LinhaTempoColeta from "@/components/coletas/LinhaTempoColeta";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import { PERIODOS, ROTULO_STATUS, dataBR, dataHoraBR, urlFoto, type Solicitacao } from "@/services/coletas";
+import { MENSAGEM_STATUS, PERIODOS, ROTULO_STATUS, dataBR, dataHoraBR, urlFoto, type Solicitacao } from "@/services/coletas";
 import { chaves, erroDaConsulta } from "@/lib/consultas";
 import { EsqueletoLista } from "@/components/ui/Esqueleto";
 
@@ -169,7 +169,11 @@ export default function MinhasColetas() {
 
               <LinhaTempoColeta s={aberto} />
 
-              {aberto.data_agendada && aberto.status === "agendado" && (
+              <p className="rounded-2xl bg-brand-mint/70 px-3.5 py-3 text-sm leading-6 text-[#1f4a3c]" role="status">
+                {MENSAGEM_STATUS[aberto.status]}
+              </p>
+
+              {aberto.data_agendada && (aberto.status === "agendado" || aberto.status === "a_caminho" || aberto.status === "recebido") && (
                 <p className="flex items-center gap-2 rounded-2xl bg-warning-soft px-3.5 py-3 text-sm text-amber-800">
                   <CalendarClock size={18} aria-hidden="true" /> Coleta marcada para <strong>{dataBR(aberto.data_agendada)}</strong>
                   {aberto.janela_agendada ? ` · ${aberto.janela_agendada}` : ""}
@@ -198,7 +202,7 @@ export default function MinhasColetas() {
                 />
               )}
 
-              {["enviado", "recebido", "agendado"].includes(aberto.status) && (
+              {["enviado", "recebido", "agendado", "a_caminho"].includes(aberto.status) && (
                 <button
                   type="button"
                   className="inline-flex items-center gap-1.5 self-start rounded-xl border border-red-200 px-3.5 py-2 text-sm font-bold text-danger hover:bg-danger-soft"
@@ -240,7 +244,7 @@ const VAZIO = "flex flex-col items-center gap-3 px-2 py-6 text-center text-sm te
 
 /** Selo colorido com o status do pedido */
 function StatusColeta({ status }: { status: Solicitacao["status"] }) {
-  const tom = { enviado: "neutro", recebido: "info", agendado: "aviso", concluido: "marca", cancelado: "perigo" } as const;
+  const tom = { enviado: "neutro", recebido: "info", agendado: "aviso", a_caminho: "info", concluido: "marca", cancelado: "perigo" } as const;
   return (
     <Badge tom={tom[status]} tamanho="pequeno" className="whitespace-nowrap">
       {ROTULO_STATUS[status]}
