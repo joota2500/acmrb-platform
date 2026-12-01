@@ -6,17 +6,26 @@
  * ordenados do mais preciso para o menos preciso.
  * Roda no servidor para evitar CORS e identificar a aplicação no
  * Nominatim (User-Agent). Cache em memória e limite de 20 req/min por IP.
- * Usado pelo painel (Apoiadores, Logística Reversa e Visão do Mapa).
+ * Usado pelo painel e pelo agendamento de coleta (pessoa logada).
+ * Exige sessão (token Bearer). Sem login responde 401.
  */
 
 import { NextResponse } from "next/server";
 import { excedeuLimite, geocodificar, ROTULO_PRECISAO } from "@/utils/geocodificacao";
 import { limitarRota } from "@/lib/segurancaServidor";
+import { clienteServidor } from "@/lib/supabaseServidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return NextResponse.json({ erro: "Entre na sua conta para buscar o endereço." }, { status: 401 });
+  const sb = clienteServidor();
+  if (!sb) return NextResponse.json({ erro: "Não foi possível atender agora." }, { status: 500 });
+  const { data, error } = await sb.auth.getUser(token);
+  if (error || !data.user) return NextResponse.json({ erro: "Sessão inválida ou expirada. Entre novamente." }, { status: 401 });
+
   // Limite compartilhado entre todas as instâncias (banco)
   const bloqueio = await limitarRota(req, "geocodificar", 40, 60);
   if (bloqueio) return bloqueio;

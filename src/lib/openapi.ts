@@ -106,9 +106,10 @@ export function documentoOpenApi(base: string): DocumentoOpenApi {
         get: {
           tags: ["Público"],
           resumo: "Buscar coordenadas de um endereço",
+          autenticacao: "bearer",
           descricao:
             "Devolve uma lista de pontos no mapa (latitude, longitude e nome) a partir de um texto, rua, bairro ou CEP. " +
-            "Informe pelo menos 3 caracteres em q, logradouro, bairro ou cep. Há limite de buscas por minuto.",
+            "Informe pelo menos 3 caracteres em q, logradouro, bairro ou cep. Exige visitante ou administrador logado. Há limite de buscas por minuto.",
           parametros: [
             { nome: "q", em: "query", descricao: "Texto livre (endereço completo ou pedaço)." },
             { nome: "logradouro", em: "query", descricao: "Nome da rua." },
@@ -127,6 +128,7 @@ export function documentoOpenApi(base: string): DocumentoOpenApi {
               },
             },
             "400": respostaErro("Informe um endereço, bairro ou CEP."),
+            "401": respostaErro("Entre na sua conta para buscar o endereço."),
             "429": respostaErro("Muitas buscas seguidas. Aguarde um minuto e tente de novo."),
             "502": respostaErro("Serviços de mapa indisponíveis agora."),
           },
