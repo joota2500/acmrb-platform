@@ -47,7 +47,7 @@ const ESPERA_MAX_MS = 1_500;
 /** Caminhos que nunca são barrados (a página de aviso precisa abrir para quem está bloqueado) */
 // O login do ADM DEUS também fica livre, para o dono nunca se trancar fora do painel
 const LIVRES = new RegExp(
-  `^(/(acesso-bloqueado|admin|api/admin|api/cron|api/dispositivo/estado)|${[ROTA_INTERNA_DEUS, ROTA_LOGIN_DEUS, ROTA_LOGIN_ADMIN].filter(Boolean).join("|")})(/|$)`,
+  `^(/(acesso-bloqueado|admin|api/admin|api/cron|api/dispositivo/estado|api/pwa/manifest-painel)|${[ROTA_INTERNA_DEUS, ROTA_LOGIN_DEUS, ROTA_LOGIN_ADMIN].filter(Boolean).join("|")})(/|$)`,
 );
 
 let foto: Foto | null = null;
@@ -208,6 +208,6 @@ export async function middleware(req: NextRequest) {
 export const config = {
   // Ignora arquivos estáticos e imagens (nunca precisam de checagem)
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.png|icon.svg|apple-icon.png|icons/|images/|robots.txt|sitemap.xml|manifest.webmanifest|offline.html|sw.js|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|css|js|map|txt|woff2?)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.png|icon.svg|apple-icon.png|icons/|images/|robots.txt|sitemap.xml|manifest.webmanifest|manifest-painel.webmanifest|offline.html|sw.js|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|css|js|map|txt|woff2?)$).*)",
   ],
 };

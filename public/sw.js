@@ -59,8 +59,9 @@ self.addEventListener("activate", (evento) => {
 self.addEventListener("fetch", (evento) => {
   const pedido = evento.request;
   if (pedido.method !== "GET") return;
-  // Nunca guarda manifesto (o do painel em /api já é privado; este corte é extra)
+  // Nunca guarda manifesto (público ou do painel)
   if (pedido.destination === "manifest") return;
+  if (new URL(pedido.url).pathname === "/manifest-painel.webmanifest") return;
   if (privado(pedido.url)) return;
 
   if (pedido.mode === "navigate") {

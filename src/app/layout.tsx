@@ -64,6 +64,7 @@ export const metadata: Metadata = {
   },
   // ícone da tela inicial no iPhone (o arquivo app/apple-icon.png também é incluído automaticamente)
   appleWebApp: { capable: true, title: "ACMRB", statusBarStyle: "default" },
+  other: { "apple-mobile-web-app-capable": "yes" },
   // código de verificação do Google Search Console (opcional; defina na Vercel)
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
@@ -77,6 +78,7 @@ export const viewport: Viewport = {
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   // sem maximumScale / userScalable=false: a pessoa continua podendo ampliar a tela
 };
 
