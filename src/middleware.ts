@@ -23,7 +23,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_DISPOSITIVO, COOKIE_VALIDADE_SEG, ROBOS_LIBERADOS, UUID_RE, dispositivoDoCookie } from "@/lib/dispositivo";
 import { hashDoIpEdge } from "@/lib/hashEdge";
-import { CABECALHO_CAMINHO_INSTALACAO, COOKIE_PAINEL_ENTRADA, ROTA_INTERNA_ADMIN, ROTA_INTERNA_DEUS, rotaSecreta } from "@/constants/rotasAcesso";
+import { CABECALHO_CAMINHO_INSTALACAO, COOKIE_PAINEL_ENTRADA, COOKIE_PAINEL_SESSAO, ROTA_INTERNA_ADMIN, ROTA_INTERNA_DEUS, rotaSecreta } from "@/constants/rotasAcesso";
 
 // endereços secretos de login (vêm da env, nunca do código)
 const ROTA_LOGIN_ADMIN = rotaSecreta(process.env.ROTA_SECRETA_ADMIN);
@@ -47,7 +47,7 @@ const ESPERA_MAX_MS = 1_500;
 /** Caminhos que nunca são barrados (a página de aviso precisa abrir para quem está bloqueado) */
 // O login do ADM DEUS também fica livre, para o dono nunca se trancar fora do painel
 const LIVRES = new RegExp(
-  `^(/(acesso-bloqueado|admin|api/admin|api/cron|api/dispositivo/estado|api/pwa/manifest-painel)|${[ROTA_INTERNA_DEUS, ROTA_LOGIN_DEUS, ROTA_LOGIN_ADMIN].filter(Boolean).join("|")})(/|$)`,
+  `^(/(acesso-bloqueado|admin|api/admin|api/cron|api/dispositivo/estado|api/pwa)|${[ROTA_INTERNA_DEUS, ROTA_LOGIN_DEUS, ROTA_LOGIN_ADMIN].filter(Boolean).join("|")})(/|$)`,
 );
 
 let foto: Foto | null = null;
@@ -165,7 +165,10 @@ export async function middleware(req: NextRequest) {
   if (ehDeus || ehAdmin) {
     const cabecalhos = new Headers(req.headers);
     cabecalhos.set(CABECALHO_CAMINHO_INSTALACAO, pathname.replace(/\/+$/, "") || "/");
-    const destino = ehDeus ? ROTA_INTERNA_DEUS : ROTA_INTERNA_ADMIN;
+    // Com sessão conferida, o mesmo endereço do login mostra o painel.
+    // No iOS o app instalado sai do modo app se a URL mudar para /admin.
+    const emSessao = req.cookies.get(COOKIE_PAINEL_SESSAO)?.value === "1";
+    const destino = emSessao ? "/admin" : ehDeus ? ROTA_INTERNA_DEUS : ROTA_INTERNA_ADMIN;
     resp = NextResponse.rewrite(new URL(destino, req.url), { request: { headers: cabecalhos } });
   } else if (ehInterna) {
     resp = NextResponse.rewrite(new URL("/nao-encontrado-404", req.url));

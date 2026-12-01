@@ -21,7 +21,8 @@
  */
 
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { caminhoDoPainel, ehAppInstalado, encerrarSessaoPainelNoServidor, estaNoCaminhoDoApp, recarregarCaminhoAtual } from "@/lib/appPainelPwa";
 import { Lock, ShieldCheck } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -93,7 +94,6 @@ function SemPermissao() {
 
 function PainelAdmin() {
   const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
   const { user, perfil, loading, sairPainel, isGod } = useAuth();
 
@@ -127,25 +127,45 @@ function PainelAdmin() {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      // Saiu do painel: o servidor leva de volta ao login secreto.
-      // Quem abre /admin sem sessão continua indo à home (não expõe o endereço).
+      // Saiu do painel ou perdeu a sessão.
+      // No app instalado, fica no mesmo caminho (login). Quem abre /admin
+      // no navegador, sem sessão, segue para a home (não expõe o endereço).
       try {
         if (sessionStorage.getItem("acmrb-saindo-painel") === "1") {
           sessionStorage.removeItem("acmrb-saindo-painel");
-          window.location.replace("/api/pwa/voltar-login-admin");
-          return;
         }
       } catch {
         /* ignore */
+      }
+      if (estaNoCaminhoDoApp()) {
+        try {
+          const n = Number(sessionStorage.getItem("acmrb-voltando-login") || "0");
+          if (n >= 2) return;
+          sessionStorage.setItem("acmrb-voltando-login", String(n + 1));
+        } catch {
+          /* ignore */
+        }
+        void encerrarSessaoPainelNoServidor().finally(() => recarregarCaminhoAtual());
+        return;
       }
       router.replace("/");
       return;
     }
     if (perfil?.tipo !== "admin") {
+      if (estaNoCaminhoDoApp()) {
+        void encerrarSessaoPainelNoServidor().finally(() => recarregarCaminhoAtual());
+        return;
+      }
       router.push("/");
       return;
     }
-  }, [user, perfil, loading, router]);
+    // No navegador, esconde o endereço de login trocando para /admin.
+    // No app instalado, isso não pode acontecer: sairia do modo app no iOS.
+    if (!ehAppInstalado() && window.location.pathname !== "/admin") {
+      const secao = params.get("secao");
+      router.replace(secao ? `/admin?secao=${secao}` : "/admin");
+    }
+  }, [user, perfil, loading, router, params]);
 
   // Preferência da barra recolhida (lida só no navegador)
   useEffect(() => {
@@ -163,10 +183,10 @@ function PainelAdmin() {
   const selecionar = useCallback(
     (id: SecaoId) => {
       if (id === ativa) return;
-      router.push(`${pathname}?secao=${id}`, { scroll: false });
+      router.push(`${caminhoDoPainel()}?secao=${id}`, { scroll: false });
       window.scrollTo({ top: 0 });
     },
-    [ativa, pathname, router],
+    [ativa, router],
   );
 
   const fecharGaveta = useCallback(() => setGaveta(false), []);

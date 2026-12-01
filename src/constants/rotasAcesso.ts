@@ -23,6 +23,10 @@ export const CABECALHO_CAMINHO_INSTALACAO = "x-acmrb-caminho-instalacao";
 /** Cookie httpOnly: "admin" ou "deus" (nunca o endereço secreto). Serve para o logout
  * voltar ao login certo e para o manifesto do painel em /admin. */
 export const COOKIE_PAINEL_ENTRADA = "acmrb_painel_entrada";
+/** Cookie httpOnly: "1" depois do login conferido no servidor. No caminho
+ * secreto, o middleware usa isto para mostrar o painel (e não o login),
+ * sem trocar a URL — no iOS, sair desse caminho abre a barra do Safari. */
+export const COOKIE_PAINEL_SESSAO = "acmrb_painel_sessao";
 /** Rota de saída do painel: o servidor redireciona ao login secreto. */
 export const ROTA_VOLTAR_LOGIN_ADMIN = "/api/pwa/voltar-login-admin";
 

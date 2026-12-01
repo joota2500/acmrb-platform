@@ -14,7 +14,7 @@
  *     a MESMA mensagem de senha errada (não revela se a conta existe).
  *  4. Deu certo: registra o acerto e atualiza ultimo_login.
  *  5. MfaPortao: se já existe um autenticador verificado, pede só o
- *     código; se não existe, cadastra um (QR). Só então leva para /admin.
+ *     código; se não existe, cadastra um (QR). Só então abre o painel.
  * "Esqueci minha senha" envia o link de redefinição (mensagem neutra).
  * Avisos com SweetAlert2 (src/utils/alertas.ts).
  * Visual: igual à tela /login — duas colunas no computador e cartão
@@ -39,6 +39,7 @@ import { ESPERA_EMAIL_SEG, urlRedefinir } from "@/services/apiAdmin";
 import { avisar } from "@/utils/alertas";
 import { cn } from "@/utils/cn";
 import { esquemaEntrar, type DadosEntrar } from "@/lib/validacoes";
+import { ehAppInstalado, recarregarCaminhoAtual } from "@/lib/appPainelPwa";
 
 type Modo = "admin" | "deus";
 
@@ -60,12 +61,17 @@ const SEGURANCA = [
 /** Rótulo dos campos (pequeno para a tela caber sem rolagem) */
 const ROTULO = "text-[0.82rem] font-semibold text-ink";
 
-/** Depois do login (e do código de 2 etapas, se houver) segue para o painel */
+/** Depois do login (e do código de 2 etapas, se houver) segue para o painel.
+ * No app instalado (iOS), recarrega o mesmo caminho: trocar para /admin
+ * sai do escopo do start_url e o Safari mostra a barra do navegador. */
 function IrParaPainel() {
   const router = useRouter();
   useEffect(() => {
+    if (ehAppInstalado()) {
+      recarregarCaminhoAtual();
+      return;
+    }
     router.replace("/admin");
-    router.refresh();
   }, [router]);
   return (
     <div className="grid min-h-dvh place-items-center bg-emerald-950">
@@ -88,6 +94,14 @@ export default function LoginAdmin({ modo }: { modo: Modo }) {
     defaultValues: { email: "", senha: "" },
   });
   const { register, handleSubmit, getValues, formState: { errors, isSubmitting } } = form;
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem("acmrb-voltando-login");
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   // contagem entre envios do e-mail de recuperação
   useEffect(() => {

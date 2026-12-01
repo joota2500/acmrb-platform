@@ -37,6 +37,7 @@ export const metadata: Metadata = {
   },
   description: DESCRICAO_PADRAO,
   applicationName: `${SIGLA} ${NOME_MARCA}`,
+  manifest: "/manifest.webmanifest",
   authors: [{ name: SIGLA }],
   creator: NOME_OFICIAL,
   publisher: NOME_OFICIAL,
