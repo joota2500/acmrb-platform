@@ -48,9 +48,29 @@ type Autorizacao =
   | { resposta: NextResponse; admin?: undefined; ator?: undefined }
   | { resposta?: undefined; admin: SupabaseClient; ator: AdminLogado };
 
-export async function autorizar(req: Request, somenteDeus = false): Promise<Autorizacao> {
+/** Lê a reivindicação "aal" do token já validado pelo getUser (sem revalidar a assinatura). */
+export function aalDoAccessToken(token: string): string | null {
+  try {
+    const parte = token.split(".")[1];
+    if (!parte) return null;
+    const json = Buffer.from(parte, "base64url").toString("utf8");
+    const p = JSON.parse(json) as { aal?: unknown };
+    return typeof p.aal === "string" ? p.aal : null;
+  } catch {
+    return null;
+  }
+}
+
+export type OpcoesAutorizar = { exigirAal2?: boolean };
+
+export async function autorizar(req: Request, somenteDeus = false, opcoes: OpcoesAutorizar = {}): Promise<Autorizacao> {
+  const exigirAal2 = opcoes.exigirAal2 !== false;
   const admin = clienteServidor();
-  if (!admin) return { resposta: erro(MSG_SEM_CHAVE, 500) };
+  // Mensagem detalhada só no log; a resposta ao cliente é genérica.
+  if (!admin) {
+    console.error("[autorizar] chave do servidor ausente.");
+    return { resposta: erro("Não foi possível atender agora. Tente de novo em instantes.", 500) };
+  }
 
   // Limite de uso das rotas do painel: 120 chamadas por minuto por rede
   const ip = hashDoIp(req);
@@ -65,6 +85,12 @@ export async function autorizar(req: Request, somenteDeus = false): Promise<Auto
   const { data, error } = await admin.auth.getUser(token);
   const email = data.user?.email;
   if (error || !email || !data.user) return { resposta: erro("Sessão inválida ou expirada. Entre novamente.", 401) };
+
+  // Depois do login com senha a sessão ainda está em aal1; as rotas do
+  // painel (exceto a conferência inicial) pedem o autenticador (aal2).
+  if (exigirAal2 && aalDoAccessToken(token) === "aal1") {
+    return { resposta: erro("Confirme o código do autenticador para continuar.", 403) };
+  }
 
   // Limite também por conta (além do limite por rede acima)
   const limConta = await limitar(admin, `admin:uid:${data.user.id}`, 180, 60);
