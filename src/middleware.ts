@@ -24,6 +24,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_DISPOSITIVO, COOKIE_VALIDADE_SEG, ROBOS_LIBERADOS, UUID_RE, dispositivoDoCookie } from "@/lib/dispositivo";
 import { hashDoIpEdge } from "@/lib/hashEdge";
 import { CABECALHO_CAMINHO_INSTALACAO, COOKIE_PAINEL_ENTRADA, COOKIE_PAINEL_SESSAO, ROTA_INTERNA_ADMIN, ROTA_INTERNA_DEUS, rotaSecreta } from "@/constants/rotasAcesso";
+import { cookieSessaoPainelValido } from "@/lib/cookieSessaoPainel";
 
 // endereços secretos de login (vêm da env, nunca do código)
 const ROTA_LOGIN_ADMIN = rotaSecreta(process.env.ROTA_SECRETA_ADMIN);
@@ -167,7 +168,7 @@ export async function middleware(req: NextRequest) {
     cabecalhos.set(CABECALHO_CAMINHO_INSTALACAO, pathname.replace(/\/+$/, "") || "/");
     // Com sessão conferida, o mesmo endereço do login mostra o painel.
     // No iOS o app instalado sai do modo app se a URL mudar para /admin.
-    const emSessao = req.cookies.get(COOKIE_PAINEL_SESSAO)?.value === "1";
+    const emSessao = await cookieSessaoPainelValido(req.cookies.get(COOKIE_PAINEL_SESSAO)?.value);
     const destino = emSessao ? "/admin" : ehDeus ? ROTA_INTERNA_DEUS : ROTA_INTERNA_ADMIN;
     resp = NextResponse.rewrite(new URL(destino, req.url), { request: { headers: cabecalhos } });
   } else if (ehInterna) {
