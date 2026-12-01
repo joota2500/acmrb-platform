@@ -53,6 +53,16 @@ O resumo de cada pasta do `src` está em `docs/ESTRUTURA.md`.
 Se a prévia mostrar `localhost recusou a conexão`, o servidor local não está
 ligado. Rode `npm run dev` e mantenha o terminal aberto.
 
+## Testes
+
+```bash
+npm test              # funções (Vitest)
+npm run test:e2e      # site público no navegador (Cypress; rode npm run dev antes)
+npm run typecheck     # tipos TypeScript
+```
+
+Guia completo (comandos e aba Actions do GitHub): `docs/README.md`.
+
 ## Build
 
 ```bash

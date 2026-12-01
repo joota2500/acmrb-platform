@@ -1,0 +1,49 @@
+# CI da branch-oficial: tipos, testes (Vitest), build e Cypress do site público.
+# Variáveis abaixo são FALSAS, só para o build e os testes no GitHub.
+# Nunca coloque chaves reais, .env.local ou o endereço secreto de verdade.
+
+name: CI
+
+on:
+  push:
+    branches: [branch-oficial]
+  pull_request:
+    branches: [branch-oficial]
+
+jobs:
+  checar:
+    name: Tipos, testes e build
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-anon-falsa-apenas-ci
+      SUPABASE_SERVICE_ROLE_KEY: chave-servidor-falsa-apenas-ci
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      CRON_SECRET: cron-secreto-falso-ci
+      HASH_SECRET: hash-secreto-falso-ci
+      ROTA_SECRETA_ADMIN: ci-admin-login-fake
+      ROTA_SECRETA_DEUS: ci-deus-login-fake
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint e tipos (tsc)
+        run: npm run typecheck
+
+      - name: Testes unitários (Vitest)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Testes do site público (Cypress)
+        run: npx start-server-and-test start http://127.0.0.1:3000 test:e2e

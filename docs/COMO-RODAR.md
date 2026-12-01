@@ -45,9 +45,13 @@ Se aparecer "localhost recusou a conexão", o servidor não está ligado: rode `
 
 ```bash
 npm run typecheck   # procura erros de TypeScript
+npm test            # testes automáticos das funções (Vitest)
+npm run test:e2e    # testes do site no navegador (Cypress; o site precisa estar ligado)
 npm run build       # gera a versão de produção (o mesmo que a Vercel faz)
 npm run start       # roda a versão gerada pelo build
 ```
+
+Como rodar os testes com mais detalhe (e como ver o resultado no GitHub, aba Actions): `docs/README.md`.
 
 Se der erro estranho de dependência (ex.: lightningcss):
 
