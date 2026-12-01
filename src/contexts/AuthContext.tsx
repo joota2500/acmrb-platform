@@ -57,9 +57,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: admin.role,
         nome: admin.nome,
         avatar_url: admin.avatar_url,
-        // Deus = role "deus" no banco (migration admins_papeis). O e-mail
-        // fica como reserva enquanto a migration não for rodada.
-        isGod: admin.role === "deus" || admin.email === "joaovictorrc25@gmail.com",
+        // Deus = role "deus" no banco (migration admins_papeis). Sem reserva por e-mail.
+        isGod: admin.role === "deus",
       });
       return;
     }
