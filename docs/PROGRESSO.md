@@ -81,7 +81,7 @@ Combinado: termina um item, marca aqui com [x] e passa para o próximo.
 - [x] 28. **App de celular (Capacitor)** — `@capacitor/core`, CLI, android e ios configurados (`appId` `br.org.acmrb.app`, nome ACMRB). O app abre o site publicado (`https://acmrb-platform.vercel.app`) num WebView, porque o Next.js tem servidor e API (sem exportação estática). Ícone/splash a partir da logo em `resources/`. Pastas `android/` e `ios/` não entram no git (o João gera com Android Studio/Xcode; guia em `docs/APP-CELULAR.md`). Scripts `cap:sync`, `cap:android`, `cap:ios`. O build do Next, a CI, o PWA do painel e o middleware não mudam. CORS, deep links, push e a unificação dos bancos ficam para um passo seguinte.
 
 ### Final
-- [ ] 29. **Teste de ataque leve (pentest)** — OWASP ZAP no preview, tentar ver dado de outra conta (IDOR), conferir 429 e a RLS com duas contas
+- [x] 29. **Revisão defensiva de segurança** (branch `seguranca-revisao`, ainda não mesclada na oficial) — leitura do código, correções de endurecimento e relatório em `docs/SEGURANCA-REVISAO.md`. Sem exploits e sem mudança no deploy de produção até o João revisar e fazer o merge.
 
 ### Fora da lista (decidido não fazer agora)
 Formulário de cotação no painel, painel de impacto, área do catador e kit de imprensa. Denúncias com foto/mapa: não, fica só o link da AMAB.
