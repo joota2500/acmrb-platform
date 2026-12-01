@@ -105,7 +105,7 @@ export default function ChatColeta({ solicitacaoId, usuarioId, lado, nome, bloqu
   }
 
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden rounded-[1.1rem] border border-emerald-100 bg-[#f7faf8]" aria-label="Conversa sobre o pedido">
+    <section className="flex min-h-0 flex-col overflow-hidden rounded-[1.1rem] border border-emerald-100 bg-surface-alt" aria-label="Conversa sobre o pedido">
       <div
         className="flex h-[clamp(240px,45dvh,420px)] flex-col gap-2 overflow-y-auto overscroll-contain p-4 max-[480px]:h-[clamp(220px,50dvh,360px)] max-[480px]:p-2.5"
         role="log"

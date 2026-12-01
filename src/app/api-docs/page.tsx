@@ -32,7 +32,7 @@ export default async function PaginaApiDocs() {
   const doc = documentoOpenApi(siteUrl());
 
   return (
-    <main className="min-h-screen bg-[#F4F7F3]">
+    <main className="min-h-screen bg-surface-alt">
       <div className="border-b border-black/5 bg-white">
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3 md:px-6">
           <Link
@@ -42,7 +42,7 @@ export default async function PaginaApiDocs() {
             <ArrowLeft size={16} aria-hidden="true" />
             Voltar ao painel
           </Link>
-          <p className="m-0 text-sm text-zinc-500">Visível só para administrador com sessão ativa.</p>
+          <p className="m-0 text-sm text-ink-muted">Visível só para administrador com sessão ativa.</p>
         </div>
       </div>
       <DocumentacaoApi doc={doc} />

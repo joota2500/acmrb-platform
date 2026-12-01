@@ -9,9 +9,9 @@ import {
 } from "@/types/projetos";
 
 const COR_SITUACAO = {
-  em_breve: "bg-sky-100 text-sky-800",
-  em_andamento: "bg-emerald-100 text-emerald-800",
-  encerrado: "bg-zinc-100 text-zinc-700",
+  em_breve: "bg-warning-soft text-warning",
+  em_andamento: "bg-brand-mint text-leaf",
+  encerrado: "bg-surface-alt text-ink-soft",
 } as const;
 
 /**
@@ -44,7 +44,7 @@ export default function ProjetoCard({ projeto }: { projeto: Projeto }) {
         </div>
         <div className="flex flex-1 flex-col gap-2 p-5">
           <h2 className="text-lg font-black leading-snug text-ink">{projeto.titulo}</h2>
-          <p className="line-clamp-3 flex-1 text-sm leading-6 text-zinc-600">{projeto.descricao}</p>
+          <p className="line-clamp-3 flex-1 text-sm leading-6 text-ink-soft">{projeto.descricao}</p>
           {projeto.meta && (
             <p className="flex items-start gap-1.5 text-sm font-semibold text-brand">
               <Target size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -52,7 +52,7 @@ export default function ProjetoCard({ projeto }: { projeto: Projeto }) {
             </p>
           )}
           {periodo && (
-            <p className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
               <CalendarDays size={14} aria-hidden="true" />
               {periodo}
             </p>

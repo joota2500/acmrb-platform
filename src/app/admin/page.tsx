@@ -67,7 +67,7 @@ const CHAVE_RECOLHIDA = "acmrb-admin-menu-recolhido";
 /** Tela de espera (mesma mensagem de antes) */
 function Validando() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#f5f7f4] p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-surface-alt p-4">
       <div className="w-full max-w-md rounded-3xl border border-line bg-white px-8 py-8 text-center shadow-card">
         <div className="mx-auto mb-5 flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl bg-brand-mint text-brand motion-reduce:animate-none">
           <ShieldCheck size={26} aria-hidden="true" />

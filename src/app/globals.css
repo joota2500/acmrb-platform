@@ -104,7 +104,7 @@
 /* Cores de fundo e texto da página (usadas no body, logo abaixo) */
 :root {
   --background: var(--color-surface-alt);
-  --foreground: #0f172a;
+  --foreground: var(--color-ink);
 }
 
 /* Texto justificado (volta para a esquerda em telas muito estreitas, ver abaixo) */
@@ -125,7 +125,7 @@
   }
   & p,
   & li {
-    color: #3f3f46;
+    color: var(--color-ink-soft);
     line-height: 1.7;
     text-align: justify;
     hyphens: auto;

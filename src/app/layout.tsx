@@ -73,7 +73,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#166534",
+  themeColor: "#2e5e4e", // --color-brand (barra do navegador / PWA)
   // o site foi desenhado no tema claro; o modo escuro do sistema pintava o fundo de preto
   // e deixava o texto cinza (tokens text-ink), difícil de ler
   colorScheme: "light",
@@ -90,7 +90,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={inter.variable} suppressHydrationWarning>
-      <body className="antialiased bg-gray-50 text-gray-900">
+      <body className="antialiased bg-surface-alt text-ink">
         <ProvedorConsulta>
         <AuthProvider>
           {children}

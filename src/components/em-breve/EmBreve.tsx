@@ -131,7 +131,7 @@ export default function EmBreve() {
                 </button>
                 <ul
                   id={`embreve-${r.id}`}
-                  className={cn("flex-col gap-1.5 rounded-2xl bg-[#f7faf8] py-3 pl-7 pr-4 text-sm text-zinc-700", expandido ? "flex" : "hidden")}
+                  className={cn("flex-col gap-1.5 rounded-2xl bg-surface-alt py-3 pl-7 pr-4 text-sm text-zinc-700", expandido ? "flex" : "hidden")}
                   hidden={!expandido}
                 >
                   {r.detalhes.map((d) => (

@@ -27,9 +27,9 @@ export const revalidate = 60;
 type Props = { params: Promise<{ slug: string }> };
 
 const COR_SITUACAO = {
-  em_breve: "bg-sky-100 text-sky-800",
-  em_andamento: "bg-emerald-100 text-emerald-800",
-  encerrado: "bg-zinc-100 text-zinc-700",
+  em_breve: "bg-warning-soft text-warning",
+  em_andamento: "bg-brand-mint text-leaf",
+  encerrado: "bg-surface-alt text-ink-soft",
 } as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -73,10 +73,10 @@ export default async function ProjetoDetalhePage({ params }: Props) {
           { nome: projeto.titulo, caminho: `/projetos/${projeto.slug}` },
         ])}
       />
-      <main className="min-h-screen bg-[#F4F7F3]">
+      <main className="min-h-screen bg-surface-alt">
         <article className="mx-auto max-w-4xl px-4 pt-24 pb-16 md:px-5 md:pt-28 md:pb-20">
           <nav aria-label="Você está em">
-            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-600">
+            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-soft">
               <li><Link href="/" className="hover:text-ink hover:underline">Início</Link></li>
               <li aria-hidden="true"><ChevronRight size={14} /></li>
               <li><Link href="/transparencia" className="hover:text-ink hover:underline">Transparência</Link></li>
@@ -99,8 +99,8 @@ export default async function ProjetoDetalhePage({ params }: Props) {
               {ROTULO_SITUACAO[situacao]}
             </span>
             <h1 className="mt-3 text-3xl font-black leading-tight text-ink md:text-5xl">{projeto.titulo}</h1>
-            <p className="mt-4 text-base leading-7 text-zinc-700 md:text-lg">{projeto.descricao}</p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-zinc-600">
+            <p className="mt-4 text-base leading-7 text-ink-soft md:text-lg">{projeto.descricao}</p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
               {periodo && (
                 <p className="inline-flex items-center gap-1.5">
                   <CalendarDays size={16} aria-hidden="true" /> {periodo}
@@ -118,12 +118,12 @@ export default async function ProjetoDetalhePage({ params }: Props) {
             <div className="mt-8 overflow-hidden rounded-[1.6rem] border border-black/5 bg-white">
               {/* a imagem vem do Storage público (bucket projetos) */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={projeto.imagem_url} alt="" className="max-h-[28rem] w-full object-cover" />
+              <img src={projeto.imagem_url} alt={projeto.titulo} className="max-h-[28rem] w-full object-cover" />
             </div>
           )}
 
           {projeto.conteudo && (
-            <div className="mt-8 whitespace-pre-wrap rounded-[1.6rem] border border-black/5 bg-white p-6 text-base leading-7 text-zinc-800 md:p-8">
+            <div className="mt-8 whitespace-pre-wrap rounded-[1.6rem] border border-black/5 bg-white p-6 text-base leading-7 text-ink md:p-8">
               {projeto.conteudo}
             </div>
           )}

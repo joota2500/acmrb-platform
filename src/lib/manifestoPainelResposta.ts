@@ -185,8 +185,8 @@ export function servirManifestoPainel(req: Request): NextResponse {
     scope: "/",
     display: "standalone" as const,
     display_override: ["standalone"],
-    background_color: "#166534",
-    theme_color: "#166534",
+    background_color: "#21463a", // --color-brand-dark
+    theme_color: "#2e5e4e", // --color-brand
     icons: ICONES,
   };
 

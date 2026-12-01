@@ -149,7 +149,7 @@ export default function AdminHeader({
         )}
 
         {/* Link para o site (computador) */}
-        <Link href="/" target="_blank" aria-label="Ver o site (abre em outra aba)" className={cn(BOTAO_ICONE, "hidden md:grid")}>
+        <Link href="/" target="_blank" rel="noopener noreferrer" aria-label="Ver o site (abre em outra aba)" className={cn(BOTAO_ICONE, "hidden md:grid")}>
           <ExternalLink size={19} aria-hidden="true" />
         </Link>
 
@@ -187,6 +187,7 @@ export default function AdminHeader({
                 role="menuitem"
                 href="/"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="mt-1 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
               >
                 <ExternalLink size={16} aria-hidden="true" /> Ver site
@@ -195,6 +196,7 @@ export default function AdminHeader({
                 role="menuitem"
                 href="/api-docs"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
               >
                 <BookOpen size={16} aria-hidden="true" /> Documentação da API

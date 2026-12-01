@@ -38,7 +38,7 @@ const COLUNAS: Grupo[][] = [
     {
       titulo: "Institucional",
       itens: [
-        { rotulo: "Quem Somos", href: "/quem-somos" },
+        { rotulo: "Quem somos", href: "/quem-somos" },
         { rotulo: "Associados", href: "/associados" },
         { rotulo: "Notícias", href: "/noticias" },
       ],
@@ -113,7 +113,7 @@ export default function Footer() {
                   href={s.href}
                   {...(s.externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   aria-label={s.rotulo}
-                  className="grid size-8 place-items-center rounded-full bg-white/8 text-green-100 transition hover:-translate-y-0.5 hover:bg-green-400 hover:text-[#14532d] motion-reduce:hover:translate-y-0"
+                  className="grid size-8 place-items-center rounded-full bg-white/8 text-green-100 transition hover:-translate-y-0.5 hover:bg-green-400 hover:text-brand-dark motion-reduce:hover:translate-y-0"
                 >
                   {s.icone}
                 </a>

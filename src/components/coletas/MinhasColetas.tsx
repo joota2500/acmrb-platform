@@ -89,7 +89,7 @@ export default function MinhasColetas() {
   return (
     <div className={cn("grid items-start gap-5 min-[900px]:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]")}>
       {novo && (
-        <p className="flex items-center gap-2 rounded-2xl bg-brand-mint px-4 py-3 text-sm font-bold text-[#1f4a3c] min-[900px]:col-span-full" role="status">
+        <p className="flex items-center gap-2 rounded-2xl bg-brand-mint px-4 py-3 text-sm font-bold text-brand-dark min-[900px]:col-span-full" role="status">
           <CheckCircle2 size={18} aria-hidden="true" /> Pedido enviado! A equipe vai analisar e responder por aqui.
         </p>
       )}
@@ -125,7 +125,7 @@ export default function MinhasColetas() {
                   type="button"
                   className={cn(
                     "flex w-full flex-col items-start gap-1 rounded-2xl border p-3 text-left transition",
-                    s.id === abertoId ? "border-brand bg-brand-soft" : "border-zinc-100 bg-[#fafcfb] hover:border-brand-line",
+                    s.id === abertoId ? "border-brand bg-brand-soft" : "border-zinc-100 bg-surface-alt hover:border-brand-line",
                   )}
                   onClick={() => {
                     setAbertoId(s.id);
@@ -169,7 +169,7 @@ export default function MinhasColetas() {
 
               <LinhaTempoColeta s={aberto} />
 
-              <p className="rounded-2xl bg-brand-mint/70 px-3.5 py-3 text-sm leading-6 text-[#1f4a3c]" role="status">
+              <p className="rounded-2xl bg-brand-mint/70 px-3.5 py-3 text-sm leading-6 text-brand-dark" role="status">
                 {MENSAGEM_STATUS[aberto.status]}
               </p>
 

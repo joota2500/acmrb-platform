@@ -81,7 +81,9 @@ Combinado: termina um item, marca aqui com [x] e passa para o próximo.
 - [x] 28. **App de celular (Capacitor)** — `@capacitor/core`, CLI, android e ios configurados (`appId` `br.org.acmrb.app`, nome ACMRB). O app abre o site publicado (`https://acmrb-platform.vercel.app`) num WebView, porque o Next.js tem servidor e API (sem exportação estática). Ícone/splash a partir da logo em `resources/`. Pastas `android/` e `ios/` não entram no git (o João gera com Android Studio/Xcode; guia em `docs/APP-CELULAR.md`). Scripts `cap:sync`, `cap:android`, `cap:ios`. O build do Next, a CI, o PWA do painel e o middleware não mudam. CORS, deep links, push e a unificação dos bancos ficam para um passo seguinte.
 
 ### Final
-- [x] 29. **Revisão defensiva de segurança** (branch `seguranca-revisao`, ainda não mesclada na oficial) — leitura do código, correções de endurecimento e relatório em `docs/SEGURANCA-REVISAO.md`. Sem exploits e sem mudança no deploy de produção até o João revisar e fazer o merge.
+- [x] 29. **Revisão defensiva de segurança** — mesclada na `branch-oficial` (PR #1). Relatório em `docs/SEGURANCA-REVISAO.md`.
+
+- [x] **Revisão de padronização (fechamento desta etapa)** — fontes (Inter via next/font), paleta e tokens do Tailwind, textos, links, dependências e rotas públicas conferidos. Ajustes: cores soltas trocadas por tokens da marca, `rel` nos links do painel que abrem em nova aba, textos/alts alinhados e item 29 atualizado após o merge.
 
 ### Fora da lista (decidido não fazer agora)
 Formulário de cotação no painel, painel de impacto, área do catador e kit de imprensa. Denúncias com foto/mapa: não, fica só o link da AMAB.

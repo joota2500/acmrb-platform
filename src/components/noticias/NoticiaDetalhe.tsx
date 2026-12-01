@@ -267,7 +267,7 @@ export default function NoticiaDetalhe({ noticia: n, anterior, proxima, relacion
 
       {/* ---------- Foto ampliada (galeria) ---------- */}
       {ampliada !== null && n.galeria[ampliada] && (
-        <div className="fixed inset-0 z-95 flex items-center justify-center bg-gray-900/90 p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Foto ampliada" onClick={() => setAmpliada(null)}>
+        <div className="fixed inset-0 z-95 flex items-center justify-center bg-ink/90 p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Foto ampliada" onClick={() => setAmpliada(null)}>
           <button type="button" className={BOTAO_LB + " right-4 top-4"} onClick={() => setAmpliada(null)} aria-label="Fechar"><X size={22} /></button>
           {n.galeria.length > 1 && (
             <button type="button" className={BOTAO_LB + " left-2 top-1/2 -translate-y-1/2 sm:left-4"} aria-label="Foto anterior"
@@ -278,8 +278,8 @@ export default function NoticiaDetalhe({ noticia: n, anterior, proxima, relacion
           <figure className="max-w-5xl text-center" onClick={(e) => e.stopPropagation()}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={n.galeria[ampliada].url} alt={n.galeria[ampliada].legenda || `Foto ${ampliada + 1}`} className="mx-auto max-h-[80vh] max-w-full object-contain" />
-            <figcaption className="mt-3 text-sm text-gray-200">
-              {n.galeria[ampliada].legenda} <span className="text-gray-200">({ampliada + 1}/{n.galeria.length})</span>
+            <figcaption className="mt-3 text-sm text-white/90">
+              {n.galeria[ampliada].legenda} <span className="text-white/80">({ampliada + 1}/{n.galeria.length})</span>
             </figcaption>
           </figure>
           {n.galeria.length > 1 && (
