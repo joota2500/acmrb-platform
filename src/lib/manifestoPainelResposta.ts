@@ -76,18 +76,48 @@ function valorCookie(header: string, nome: string): string | null {
   return null;
 }
 
-/** Origem que o aparelho está usando (host encaminhado), não só req.url. */
-export function origemDaRequisicao(req: Request): string {
-  const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "")
-    .split(",")[0]
-    ?.trim();
-  const proto = (req.headers.get("x-forwarded-proto") ?? "https").split(",")[0]?.trim() || "https";
-  if (host) return `${proto}://${host}`;
+/** Hosts que esta instância considera seus (domínio oficial, Vercel e o da própria requisição). */
+function hostsConhecidos(req: Request, url: URL): Set<string> {
+  const hosts = new Set<string>();
+  const add = (v: string | undefined | null) => {
+    if (!v) return;
+    const limpo = v.replace(/^https?:\/\//, "").split("/")[0].trim().toLowerCase();
+    if (limpo) hosts.add(limpo);
+  };
+  add(url.host);
+  add(req.headers.get("host"));
+  add(process.env.VERCEL_URL);
+  add(process.env.VERCEL_PROJECT_PRODUCTION_URL);
   try {
-    return new URL(req.url).origin;
+    const site = process.env.NEXT_PUBLIC_SITE_URL;
+    if (site) add(new URL(site).host);
+  } catch {
+    /* endereço malformado na env: ignora */
+  }
+  return hosts;
+}
+
+function protoSeguro(bruto: string, emProducao: boolean): "http" | "https" {
+  const p = bruto.split(",")[0]?.trim().toLowerCase();
+  if (p === "http" && !emProducao) return "http";
+  return "https";
+}
+
+/** Origem que o aparelho está usando. Só aceita host encaminhado se for um host conhecido. */
+export function origemDaRequisicao(req: Request): string {
+  let url: URL;
+  try {
+    url = new URL(req.url);
   } catch {
     return "";
   }
+  const conhecidos = hostsConhecidos(req, url);
+  const encaminhado = (req.headers.get("x-forwarded-host") ?? "").split(",")[0]?.trim().toLowerCase() ?? "";
+  const hostCabecalho = (req.headers.get("host") ?? url.host).split(",")[0]?.trim().toLowerCase() ?? url.host;
+  const host = encaminhado && conhecidos.has(encaminhado) ? encaminhado : hostCabecalho;
+  const emProducao = process.env.NODE_ENV === "production";
+  const proto = protoSeguro(req.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", ""), emProducao);
+  return host ? `${proto}://${host}` : url.origin;
 }
 
 function origemDoReferer(referer: string): string | null {
