@@ -78,7 +78,7 @@ Combinado: termina um item, marca aqui com [x] e passa para o próximo.
 
 ### App do celular (mesmo banco)
 - [x] 27. **Documentação da API (OpenAPI)** — especificação em `src/lib/openapi.ts` (rotas públicas e de conta do visitante: parâmetros e respostas 200/400/401/403/429). Página `/api-docs` em Tailwind, só para administrador com sessão do painel (quem não está logado vê 404; noindex). Rotas do painel, cron e PWA interno não são descritas. Sem Swagger UI/Redoc (pesados e o Swagger UI pediria afrouxar a CSP). Tipos do banco (`supabase gen types`) ficam para quando o João rodar o CLI do Supabase.
-- [ ] 28. **Preparar o app** — CORS com a lista de origens do app, deep links (redefinir senha, abrir coleta), notificações push e unificação dos bancos (liga o catálogo do item 19)
+- [x] 28. **App de celular (Capacitor)** — `@capacitor/core`, CLI, android e ios configurados (`appId` `br.org.acmrb.app`, nome ACMRB). O app abre o site publicado (`https://acmrb-platform.vercel.app`) num WebView, porque o Next.js tem servidor e API (sem exportação estática). Ícone/splash a partir da logo em `resources/`. Pastas `android/` e `ios/` não entram no git (o João gera com Android Studio/Xcode; guia em `docs/APP-CELULAR.md`). Scripts `cap:sync`, `cap:android`, `cap:ios`. O build do Next, a CI, o PWA do painel e o middleware não mudam. CORS, deep links, push e a unificação dos bancos ficam para um passo seguinte.
 
 ### Final
 - [ ] 29. **Teste de ataque leve (pentest)** — OWASP ZAP no preview, tentar ver dado de outra conta (IDOR), conferir 429 e a RLS com duas contas
@@ -99,7 +99,7 @@ Em ordem de prioridade:
 - [x] **Leaflet** — o mapa do site já era Leaflet com OpenStreetMap (grátis, sem chave), carregado só no navegador, com popups e marcadores próprios (sem ícone quebrado) e liberado na CSP; o react-leaflet não foi necessário. Falta só o item 17 (cadastrar os pontos de entrega)
 - [x] **Framer Motion nas páginas públicas** — seções e cartões já entravam com fade/subida; agora também a troca de página (`app/template.tsx`) e reducedMotion "user" para quem pede menos movimento
 - [x] **jsPDF: certificado/selo de parceiro** (item 14) — página `/selo-parceiro` em desenvolvimento (prévia do selo + contato). O certificado em PDF de verdade e o jsPDF ficam para depois; a biblioteca não foi instalada
-- [ ] **Capacitor: app de celular** (item 28, no fim)
+- [x] **Capacitor: app de celular** (item 28) — configuração e documentação prontas; as pastas nativas o João gera no computador
 
 Ficam para depois: **next-intl** (site em outra língua) e **Resend** (envio de e-mails).
 

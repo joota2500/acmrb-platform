@@ -139,3 +139,7 @@ dist
 cypress/videos/
 cypress/screenshots/
 cypress/downloads/
+
+# Pastas nativas do Capacitor (geradas no computador com Android Studio / Xcode)
+android/
+ios/

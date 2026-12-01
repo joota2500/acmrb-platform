@@ -13,7 +13,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "cypress run --browser chrome",
-    "test:e2e:open": "cypress open"
+    "test:e2e:open": "cypress open",
+    "cap:sync": "npx cap sync",
+    "cap:android": "npx cap open android",
+    "cap:ios": "npx cap open ios",
+    "cap:add:android": "npx cap add android",
+    "cap:add:ios": "npx cap add ios"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -37,6 +42,10 @@
     "zod": "^3.23.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
     "@tailwindcss/postcss": "^4.3.2",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^22.0.0",
