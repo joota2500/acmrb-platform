@@ -30,7 +30,7 @@ import NewsSection from "@/components/home/NewsSection"; // Últimas notícias (
 import DenunciasSection from "@/components/home/DenunciasSection"; // Denúncia ambiental (direciona à AMAB)
 import ApoiadoresMapaSection from "@/components/home/ApoiadoresMapaSection"; // Parceiros e apoiadores (mapa)
 import ContactSection from "@/components/home/ContactSection"; // Formulário de contato
-import FaqSection from "@/components/home/FaqSection"; // Perguntas frequentes (antes da institucional)
+import FaqSection from "@/components/home/FaqSection"; // Perguntas frequentes (final da home, acima do rodapé)
 import InstitutionalSection from "@/components/home/InstitutionalSection"; // Informações institucionais (Plataforma Institucional)
 
 // ---------- Utilitários ----------
@@ -79,9 +79,6 @@ export default function Home() {
         {/* 6. Logística reversa */}
         <ReverseLogisticsSection />
 
-        {/* 6b. FAQ: logo antes da Plataforma Institucional (o João chamou de área constitucional) */}
-        <FaqSection />
-
         {/* 7. Informações institucionais (Plataforma Institucional) */}
         <InstitutionalSection />
 
@@ -98,6 +95,9 @@ export default function Home() {
 
         {/* 11. Contato */}
         <ContactSection />
+
+        {/* 12. FAQ no final da home, imediatamente acima do rodapé */}
+        <FaqSection />
       </div>
 
       {/* Rodapé com links, contatos e informações legais */}

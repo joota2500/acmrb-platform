@@ -7,7 +7,7 @@
  * “Ver menos” recolhe de novo. Cada item é um <details> (abre no
  * teclado com Enter/Espaço). Os textos vêm de src/data/faq.ts.
  *
- * Fica logo antes da Plataforma Institucional (InstitutionalSection).
+ * Fica no final da página inicial, imediatamente acima do rodapé.
  */
 
 import { useState } from "react";
@@ -64,7 +64,7 @@ export default function FaqSection() {
   };
 
   return (
-    <section id="faq" className="scroll-mt-24 bg-white py-16 sm:py-20 lg:py-24" aria-labelledby="faq-titulo" lang="pt-BR">
+    <section id="faq" className="scroll-mt-24 bg-brand-soft py-16 pb-14 sm:py-20 sm:pb-16 lg:py-24 lg:pb-20" aria-labelledby="faq-titulo" lang="pt-BR">
       <Container>
         <motion.div {...aparecer()}>
           <TituloSecao
