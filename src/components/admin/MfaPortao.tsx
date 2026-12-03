@@ -20,7 +20,9 @@ import MarcaPainel from "@/components/auth/MarcaPainel";
 import { cn } from "@/utils/cn";
 import { esquemaCodigoMfa } from "@/lib/validacoes";
 import {
+  confirmarCodigoNosFatores,
   desafiarEConfirmar,
+  fatoresParaTentar,
   limparNaoVerificados,
   listarFatores,
   mensagemErroMfa,
@@ -155,17 +157,17 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
         setErro(erroLista ?? mensagemErroMfa(null, "listar"));
         return;
       }
-      const verificados = totpVerificados(lista);
-      if (verificados.length === 0) {
+      const fatores = fatoresParaTentar(lista);
+      if (fatores.length === 0) {
         setCadastro(null);
         setEstado("cadastrar");
         setErro("Não encontramos um autenticador confirmado nesta conta. Você pode cadastrar o Google Authenticator agora.");
         return;
       }
-      // Sempre o fator verificado mais antigo (o original), nunca um cadastro inacabado.
-      const fator = verificados[0];
-      setVariosFatores(verificados.length > 1);
-      const resultado = await desafiarEConfirmar(fator.id, dados.codigo);
+      // Tenta o mais recente primeiro e, se o código não bater, os outros
+      // já confirmados (conta com mais de um autenticador).
+      setVariosFatores(fatores.length > 1);
+      const resultado = await confirmarCodigoNosFatores(fatores, dados.codigo);
       if (!resultado.ok) {
         setErro(resultado.erro);
         return;
@@ -288,8 +290,8 @@ export default function MfaPortao({ children, onSair }: { children: React.ReactN
           {aviso && <p className="rounded-xl bg-brand-mint px-3 py-2 text-sm font-medium text-brand">{aviso}</p>}
           {variosFatores && (
             <p className="rounded-xl bg-amber-50 px-3 py-2 text-left text-[0.82rem] font-medium text-amber-900">
-              Há mais de um autenticador nesta conta. Use o código do app que você cadastrou primeiro.
-              Se não funcionar, saia, rode a limpeza de fatores em docs/mfa-limpeza.sql e cadastre de novo só o Google Authenticator do iPhone.
+              Há mais de um autenticador nesta conta. Use o código do Google Authenticator do iPhone (conta ACMRB).
+              Se o código certo for recusado, o cadastro antigo pode estar atrapalhando: saia, peça a limpeza em docs/mfa-limpeza.sql e cadastre de novo só esse app.
             </p>
           )}
           <input

@@ -20,6 +20,19 @@
 
 
 -- -----------------------------------------------------------------------------
+-- 0) CONSULTA — só olha, não apaga nada
+--    Troque o e-mail placeholder e rode este SELECT para ver se a conta
+--    tem mais de um autenticador (várias linhas "verified" = o código do
+--    iPhone pode não bater com o cadastro antigo).
+-- -----------------------------------------------------------------------------
+-- select f.id, f.status, f.factor_type, f.friendly_name, f.created_at
+-- from auth.mfa_factors as f
+-- join auth.users as u on u.id = f.user_id
+-- where lower(u.email) = lower('EMAIL-DA-CONTA-AQUI')
+-- order by f.created_at;
+
+
+-- -----------------------------------------------------------------------------
 -- 1) SEGURO — só fatores ainda não confirmados (unverified)
 --    Pode rodar sem trocar nada. Não mexe nos autenticadores já ativos.
 -- -----------------------------------------------------------------------------

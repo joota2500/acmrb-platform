@@ -33,6 +33,25 @@ export function totpVerificados(lista: ListaFatores | null | undefined): FatorTo
   return [...mapa.values()].sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? ""));
 }
 
+/**
+ * Ordem para tentar o código: o cadastro mais recente primeiro
+ * (geralmente é o do app que a pessoa está usando agora), depois os
+ * mais antigos. Só fatores TOTP já confirmados.
+ */
+export function fatoresParaTentar(lista: ListaFatores | null | undefined): FatorTotp[] {
+  return totpVerificados(lista)
+    .slice()
+    .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+}
+
+/** Se este erro for "código errado / expirado / fator sumiu", vale tentar o próximo autenticador da conta. */
+export function deveTentarProximoFator(erro: { code?: string; message?: string } | string | null | undefined): boolean {
+  const texto = typeof erro === "string"
+    ? erro.toLowerCase()
+    : `${erro?.code ?? ""} ${erro?.message ?? ""}`.toLowerCase();
+  return /invalid.?code|verification_failed|incorrect|wrong.?code|invalid.?totp|expired|expir|factor.?not.?found|doesn't exist|does not exist|mfa_factor_not_found|código inválido|expirou|não encontramos o autenticador/.test(texto);
+}
+
 export async function listarFatores(): Promise<{ lista: ListaFatores | null; erro: string | null }> {
   const { data, error } = await supabase.auth.mfa.listFactors();
   if (error || !data) return { lista: null, erro: mensagemErroMfa(error, "listar") };
@@ -128,5 +147,39 @@ export async function desafiarEConfirmar(factorId: string, codigoBruto: string):
     return { ok: true, precisaRevalidar: true };
   }
   return { ok: true };
+}
+
+/**
+ * Tenta o mesmo código em cada fator verificado (o mais novo primeiro).
+ * Assim, se a conta tiver dois autenticadores, o código do app atual
+ * não é recusado só porque o cadastro antigo veio primeiro na lista.
+ */
+export async function confirmarCodigoNosFatores(
+  fatores: FatorTotp[],
+  codigoBruto: string,
+): Promise<{ ok: true; precisaRevalidar?: boolean } | { ok: false; erro: string }> {
+  const codigo = soDigitosDoCodigo(codigoBruto);
+  if (!/^\d{6}$/.test(codigo)) {
+    return { ok: false, erro: "Digite o código de 6 dígitos." };
+  }
+  if (fatores.length === 0) {
+    return { ok: false, erro: "Não encontramos um autenticador confirmado nesta conta. Você pode cadastrar o Google Authenticator agora." };
+  }
+  let ultimoErro = "Código inválido. Confira o Google Authenticator no iPhone (use a conta da ACMRB) e o horário do celular.";
+  for (const fator of fatores) {
+    const resultado = await desafiarEConfirmar(fator.id, codigo);
+    if (resultado.ok) return resultado;
+    ultimoErro = resultado.erro;
+    if (!deveTentarProximoFator(resultado.erro)) return resultado;
+  }
+  if (fatores.length > 1) {
+    return {
+      ok: false,
+      erro:
+        ultimoErro +
+        " Esta conta tem mais de um autenticador cadastrado; se o código do iPhone estiver certo, o cadastro antigo pode estar na frente. Peça a limpeza em docs/mfa-limpeza.sql e cadastre de novo só o Google Authenticator.",
+    };
+  }
+  return { ok: false, erro: ultimoErro };
 }
 

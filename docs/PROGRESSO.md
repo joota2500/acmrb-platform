@@ -85,6 +85,7 @@ Combinado: termina um item, marca aqui com [x] e passa para o próximo.
 
 - [x] **Revisão de padronização (fechamento desta etapa)** — fontes (Inter via next/font), paleta e tokens do Tailwind, textos, links, dependências e rotas públicas conferidos. Ajustes: cores soltas trocadas por tokens da marca, `rel` nos links do painel que abrem em nova aba, textos/alts alinhados e item 29 atualizado após o merge.
 - [x] **FAQ na página inicial** — 15 perguntas (só o que o site já confirma), 3 visíveis e botão “Ver mais” / “Ver menos”, no final da home, imediatamente acima do rodapé. Textos em `src/data/faq.ts` e JSON-LD FAQPage.
+- [x] **Autenticador (conta deus)** — se o código certo do Google Authenticator era recusado, o painel tenta todos os fatores TOTP já confirmados (o mais recente primeiro). Se ainda falhar com mais de um cadastro, a limpeza está em `docs/mfa-limpeza.sql` (o João roda no SQL Editor do Supabase).
 
 ### Fora da lista (decidido não fazer agora)
 Formulário de cotação no painel, painel de impacto, área do catador e kit de imprensa. Denúncias com foto/mapa: não, fica só o link da AMAB.
